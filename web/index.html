@@ -607,8 +607,11 @@
   @keyframes sk-drop { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(6px, 14px); opacity: 0; } }
   @keyframes sk-panic { 50% { opacity: 0; } }
   @keyframes sk-spray { from { transform: translate(0, 0); opacity: .95; } to { transform: translate(var(--sx), -14px); opacity: 0; } }
-  #splash .word { font: 800 30px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .38em; padding-left: .38em; position: relative; z-index: 1;
-    display: flex; align-items: center; margin-top: -6px; }
+  #splash .word { font: 600 40px/1 "Fredoka", "Arial Rounded MT Bold", "Varela Round", ui-rounded, system-ui, sans-serif; letter-spacing: .16em; padding-left: .16em;
+    position: relative; z-index: 1; display: flex; margin-top: -4px; color: #fff; }
+  #splash .word span { display: inline-block; text-shadow: 0 0 6px rgba(255,255,255,.9), 0 0 18px rgba(188,214,245,.9), 0 2px 0 #bcd6f5;
+    animation: snow-load 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * .14s); }
+  @keyframes snow-load { 0%, 100% { opacity: .25; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } 70% { opacity: .25; } }
   #splash .sub { font: 500 12px system-ui, sans-serif; letter-spacing: .25em; opacity: .65; position: relative; z-index: 1; }
   #splash i { position: absolute; top: -20px; color: #fff; font-style: normal; pointer-events: none; animation: splash-fall linear infinite; }
   @keyframes splash-fall { to { transform: translate(var(--dx), 110vh) rotate(360deg); } }
@@ -616,6 +619,8 @@
   @keyframes splash-pulse { 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) { #splash i { display: none; } #splash .word, #splash .scene * { animation: none !important; } }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="splash" role="status" aria-label="Cargando Skimo"><svg class="scene" viewBox="0 0 240 230" aria-hidden="true">
@@ -667,7 +672,7 @@
       <g class="panic" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M100 68 l-6 -8"/><path d="M120 62 v-10"/><path d="M140 68 l6 -8"/></g>
     </g>
   </g></g>
-</svg><div class="word"><img src="icon.svg" alt="">SNOWING</div><div class="sub">CUÑA, CUÑA… ¡CUÑAAA!</div></div>
+</svg><div class="word" aria-label="Snowing"><span style="--i:0">S</span><span style="--i:1">N</span><span style="--i:2">O</span><span style="--i:3">W</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">G</span></div></div>
 <script>
 (() => { const sp = document.getElementById("splash"); const N = innerWidth < 600 ? 45 : 90;
   for (let i = 0; i < N; i++) { const e = document.createElement("i"); e.textContent = Math.random() < .5 ? "❄" : "•";
