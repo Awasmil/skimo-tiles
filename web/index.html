@@ -134,6 +134,24 @@
     text-decoration: none; box-shadow: 0 1px 5px rgba(0,0,0,.35); white-space: nowrap; }
   #sp-img { display: block; width: 100%; height: min(64vh, 620px); object-fit: contain; background: #000; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
   #sp-img[hidden], #sp-frame[hidden] { display: none; }
+  /* Leyenda de todo lo que se muestra (Jorge 2026-11-28) */
+  #legend-all h3 { font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 8px 0 4px; }
+  #legend-all .lg { border-left: 3px solid #e8a33d; padding: 2px 0 4px 8px; margin: 0 0 8px; }
+  #legend-all .lg.off { border-left-color: rgba(127,127,127,.3); opacity: .6; }
+  #legend-all .lg > b { display: block; font-size: 13px; margin-bottom: 2px; }
+  #legend-all .legend { display: block !important; margin: 0; }
+  #legend-all .legend input { display: none; }
+  #legend-all .sw-line { display: inline-block; width: 22px; height: 4px; vertical-align: 3px; margin-right: 6px; border-radius: 2px; }
+  /* Desplegables del tiempo: icono + nombre corto dentro del botón (Jorge 2026-11-28: «no sé cuál es cuál») */
+  body .vfly button { width: 46px !important; height: 40px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 !important; }
+  body .vfly button svg.ico { width: 17px !important; height: 17px !important; }
+  body .vfly button::before { content: ""; order: 2; font: 600 8.5px/1 system-ui, -apple-system, sans-serif; letter-spacing: -.1px; white-space: nowrap; }
+  .vfly button[data-v="snow_acc"]::before { content: "Nueva"; } .vfly button[data-v="snowfall"]::before { content: "Por hora"; }
+  .vfly button[data-v="precipitation"]::before { content: "Lluvia"; } .vfly button[aria-label^="Radar"]::before { content: "Radar"; }
+  .vfly button[data-v="wind_speed_10m"]::before { content: "Viento"; } .vfly button[data-v="wind_gusts_10m"]::before { content: "Rachas"; }
+  .vfly button[data-v="temperature_2m"]::before { content: "Temp."; } .vfly button[data-v="freezing_level_height"]::before { content: "Iso 0°"; }
+  .vfly button[data-v="cloud_cover"]::before { content: "Nubes"; } .vfly button[data-v="snow_state"]::before { content: "Estado"; }
+  .vfly button[data-v="sun"]::before { content: "Sol"; } .vfly button[aria-label="Caras y horas"]::before { content: "Caras"; }
   .sp-body { display: flex; gap: 8px; }
   .sp-main { position: relative; flex: 1; min-width: 0; }
   #sp-img { cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -561,27 +579,103 @@
     background: radial-gradient(ellipse at 50% 40%, #2c5282 0%, #1e3a5f 55%, #132640 100%); color: #fff; overflow: hidden;
     transition: opacity .6s ease; }
   #splash.hide { opacity: 0; pointer-events: none; }
-  #splash img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 10px 40px rgba(0,0,0,.45); position: relative; z-index: 1;
-    animation: splash-pop .8s ease-out both; }
-  #splash .word { font: 700 30px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .42em; padding-left: .42em; position: relative; z-index: 1;
-    animation: splash-pulse 1.8s ease-in-out infinite; }
+  #splash .scene { width: min(78vw, 340px); height: auto; position: relative; z-index: 1; overflow: visible; animation: splash-pop .7s ease-out both; }
+  #splash .word img { width: 34px; height: 34px; border-radius: 9px; vertical-align: -6px; margin-right: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  #splash .scene * { transform-box: view-box; }
+  #splash .sk-move { animation: sk-move 3.2s ease-in-out infinite; transform-origin: 120px 210px; }
+  #splash .sk-wob { animation: sk-wob 1.5s ease-in-out infinite; transform-origin: 120px 206px; }
+  #splash .sk-legs { animation: sk-shake .13s linear infinite alternate; }
+  #splash .sk-up { animation: sk-lean 1.5s ease-in-out infinite; transform-origin: 120px 152px; }
+  #splash .al { animation: sk-armL .42s ease-in-out infinite alternate; transform-origin: 110px 116px; }
+  #splash .ar { animation: sk-armR .37s ease-in-out infinite alternate; transform-origin: 130px 116px; }
+  #splash .eye { animation: sk-eye 1.5s ease-in-out infinite; }
+  #splash .mouth { animation: sk-mouth .3s ease-in-out infinite alternate; transform-origin: 120px 103.5px; }
+  #splash .drop { animation: sk-drop 1.2s ease-in infinite; }
+  #splash .panic { animation: sk-panic .5s steps(2) infinite; }
+  #splash .spray { animation: sk-spray .7s ease-out infinite; }
+  #splash .s2 { animation-delay: .23s; } #splash .s3 { animation-delay: .46s; } #splash .s5 { animation-delay: .12s; } #splash .s6 { animation-delay: .35s; }
+  #splash .s1, #splash .s2, #splash .s3 { --sx: -16px; } #splash .s4, #splash .s5, #splash .s6 { --sx: 16px; }
+  @keyframes sk-move { 0%, 100% { transform: translate(-18px, -6px) scale(.94); } 50% { transform: translate(18px, 4px) scale(1.04); } }
+  @keyframes sk-wob { 0% { transform: rotate(-5deg); } 18% { transform: rotate(8deg); } 30% { transform: rotate(-3deg); } 46% { transform: rotate(13deg); }
+    60% { transform: rotate(-11deg); } 76% { transform: rotate(6deg); } 88% { transform: rotate(-8deg); } 100% { transform: rotate(-5deg); } }
+  @keyframes sk-shake { from { transform: translateX(-1.2px); } to { transform: translateX(1.2px); } }
+  @keyframes sk-lean { 0%, 100% { transform: rotate(-4deg) translateY(2px); } 45% { transform: rotate(7deg) translateY(-1px); } 70% { transform: rotate(-9deg) translateY(3px); } }
+  @keyframes sk-armL { from { transform: rotate(-28deg); } to { transform: rotate(34deg); } }
+  @keyframes sk-armR { from { transform: rotate(30deg); } to { transform: rotate(-36deg); } }
+  @keyframes sk-eye { 0%, 100% { transform: translate(-1.4px, -1px); } 50% { transform: translate(1.4px, 1px); } }
+  @keyframes sk-mouth { from { transform: scale(.8, .7); } to { transform: scale(1.1, 1.25); } }
+  @keyframes sk-drop { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(6px, 14px); opacity: 0; } }
+  @keyframes sk-panic { 50% { opacity: 0; } }
+  @keyframes sk-spray { from { transform: translate(0, 0); opacity: .95; } to { transform: translate(var(--sx), -14px); opacity: 0; } }
+  #splash .word { font: 800 30px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .38em; padding-left: .38em; position: relative; z-index: 1;
+    display: flex; align-items: center; margin-top: -6px; }
   #splash .sub { font: 500 12px system-ui, sans-serif; letter-spacing: .25em; opacity: .65; position: relative; z-index: 1; }
   #splash i { position: absolute; top: -20px; color: #fff; font-style: normal; pointer-events: none; animation: splash-fall linear infinite; }
   @keyframes splash-fall { to { transform: translate(var(--dx), 110vh) rotate(360deg); } }
   @keyframes splash-pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes splash-pulse { 50% { opacity: .55; } }
-  @media (prefers-reduced-motion: reduce) { #splash i { display: none; } #splash .word { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #splash i { display: none; } #splash .word, #splash .scene * { animation: none !important; } }
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Cargando Skimo"><img src="icon.svg" alt=""><div class="word">SNOWING</div><div class="sub">SKIMO · VAL D'ARAN</div></div>
+<div id="splash" role="status" aria-label="Cargando Skimo"><svg class="scene" viewBox="0 0 240 230" aria-hidden="true">
+  <!-- montañas al fondo, de línea como el logo -->
+  <path d="M0 150 L40 112 L62 130 L98 84 L128 118 L150 100 L196 140 L218 122 L240 138" fill="none" stroke="#bcd6f5" stroke-width="2" stroke-linejoin="round" opacity=".35"/>
+  <path d="M88 96 L98 84 L108 96" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" opacity=".5"/>
+  <!-- ladera nevada y huellas de la cuña -->
+  <ellipse cx="120" cy="214" rx="130" ry="26" fill="#ffffff" opacity=".1"/>
+  <path d="M106 150 L96 214 M134 150 L144 214" stroke="#fff" stroke-width="3" opacity=".12" stroke-linecap="round"/>
+  <g class="sk-move"><g class="sk-wob">
+    <!-- nieve que salta de los cantos -->
+    <g fill="#fff"><circle class="spray s1" cx="84" cy="200" r="2.4"/><circle class="spray s2" cx="80" cy="203" r="1.8"/><circle class="spray s3" cx="88" cy="204" r="1.5"/>
+      <circle class="spray s4" cx="156" cy="200" r="2.4"/><circle class="spray s5" cx="160" cy="203" r="1.8"/><circle class="spray s6" cx="152" cy="204" r="1.5"/></g>
+    <!-- esquís en cuña (puntas juntas delante) -->
+    <g stroke-linecap="round">
+      <path d="M76 194 L115 214" stroke="#fff" stroke-width="8"/><path d="M164 194 L125 214" stroke="#fff" stroke-width="8"/>
+      <path d="M86 197.5 l4 -1.2 l-1.6 3.8 M92 200.5 l4 -1.2 l-1.6 3.8" stroke="#e8a33d" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+      <path d="M154 197.5 l-4 -1.2 l1.6 3.8 M148 200.5 l-4 -1.2 l1.6 3.8" stroke="#e8a33d" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+    </g>
+    <g class="sk-legs">
+      <!-- piernas: rodillas juntas (casita) -->
+      <path d="M111 150 L119 178 L101 202" fill="none" stroke="#bcd6f5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M129 150 L121 178 L139 202" fill="none" stroke="#bcd6f5" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="93" y="198" width="15" height="9" rx="3" fill="#0f2238" stroke="#fff" stroke-width="1.5"/>
+      <rect x="132" y="198" width="15" height="9" rx="3" fill="#0f2238" stroke="#fff" stroke-width="1.5"/>
+    </g>
+    <!-- cuerpo echado atrás -->
+    <g class="sk-up">
+      <rect x="106" y="108" width="28" height="46" rx="11" fill="#e8a33d"/>
+      <path d="M120 112 V150" stroke="#c9852a" stroke-width="2"/>
+      <!-- brazo izquierdo + bastón -->
+      <g class="arm al"><path d="M110 116 L92 104 L80 82" fill="none" stroke="#e8a33d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="80" cy="82" r="4.5" fill="#fff"/><path d="M80 82 L52 46 M80 82 L90 95" stroke="#bcd6f5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M51 51 l6 -7" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+      <!-- brazo derecho + bastón -->
+      <g class="arm ar"><path d="M130 116 L150 108 L164 88" fill="none" stroke="#e8a33d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="164" cy="88" r="4.5" fill="#fff"/><path d="M164 88 L196 58 M164 88 L154 100" stroke="#bcd6f5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M193 54 l7 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+      <!-- cabeza: casco, gafas con ojos de pánico, boca en O -->
+      <g class="sk-head">
+        <circle cx="120" cy="92" r="15" fill="#f4dcc8"/>
+        <path d="M104.5 90 a15.5 15.5 0 0 1 31 0 z" fill="#fff"/><circle cx="120" cy="74.5" r="3" fill="#e8a33d"/>
+        <rect x="106" y="88" width="28" height="11" rx="5.5" fill="#1e3a5f" stroke="#bcd6f5" stroke-width="1.5"/>
+        <circle cx="113.5" cy="93.5" r="4" fill="#fff"/><circle cx="126.5" cy="93.5" r="4" fill="#fff"/>
+        <circle class="eye" cx="113.5" cy="93.5" r="1.6" fill="#1e3a5f"/><circle class="eye" cx="126.5" cy="93.5" r="1.6" fill="#1e3a5f"/>
+        <ellipse class="mouth" cx="120" cy="103.5" rx="3.4" ry="4.2" fill="#7a2a1a"/>
+        <path class="drop" d="M138 84 q3 5 0 7 q-3 -2 0 -7z" fill="#bcd6f5"/>
+      </g>
+      <g class="panic" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M100 68 l-6 -8"/><path d="M120 62 v-10"/><path d="M140 68 l6 -8"/></g>
+    </g>
+  </g></g>
+</svg><div class="word"><img src="icon.svg" alt="">SNOWING</div><div class="sub">CUÑA, CUÑA… ¡CUÑAAA!</div></div>
 <script>
 (() => { const sp = document.getElementById("splash"); const N = innerWidth < 600 ? 45 : 90;
   for (let i = 0; i < N; i++) { const e = document.createElement("i"); e.textContent = Math.random() < .5 ? "❄" : "•";
     const z = Math.random(); e.style.cssText = `left:${Math.random() * 100}%;font-size:${6 + z * 16}px;opacity:${.35 + z * .6};--dx:${(Math.random() - .5) * 120}px;animation-duration:${4 + (1 - z) * 7}s;animation-delay:${-Math.random() * 10}s`;
     sp.appendChild(e); }
   window.__hideSplash = () => { if (!sp.isConnected || sp.classList.contains("hide")) return; sp.classList.add("hide"); setTimeout(() => sp.remove(), 700); };
-  setTimeout(window.__hideSplash, 20000);   // por si algo falla, nunca se queda tapando
+  setTimeout(() => window.__hideSplash(), 20000);   // por si algo falla, nunca se queda tapando
+  if (/[?&]splash\b/.test(location.search)) { const h = window.__hideSplash; window.__hideSplash = () => {}; sp.onclick = h; }   // ?splash: se queda hasta tocarla
 })();
 </script>
 <!-- Contraseña de entrada (pedido por Jorge 2026-11-28). La huella la pone deploy-web.yml desde el secreto
@@ -875,6 +969,7 @@
     <div><span class="hatch" style="--c:#ff0000"></span>4 Fuerte <span class="hatch" style="--c:#800000;margin-left:6px"></span>5 Muy fuerte</div>
     <div style="color:var(--muted)"><b>Interpretación de Skimo, no del Lauegi:</b> el boletín da caras y cotas para todo Aran; aquí se rayan las laderas ≥30° que coinciden. Límite del bosque estimado en 2200 m.</div>
   </div>
+  </section><section class="sec" data-sec="leyenda"><h2>Leyenda</h2><div id="legend-all"></div>
   </section><section class="sec" data-sec="recom"><h2>Caras y horas</h2><div id="recom">–</div>
   </section><section class="sec" data-sec="offline"><h2>Sin conexión</h2>
   <div class="note" id="off-status" style="margin-top:0">Comprobando…</div>
@@ -959,6 +1054,7 @@
     "🧊": '<path d="M2 20.5l7-12 4.2 6.2 3-4 5.8 9.8z"/><path d="M2 12.5h20" stroke-dasharray="2.4 2.4"/>',
     "☀": '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',
     "🎿": '<path d="M5.2 2.8c-1.2.9-.9 2 .1 3.2L18.6 21"/><path d="M18.8 2.8c1.2.9.9 2-.1 3.2L5.4 21"/><path d="M8.5 9.5l7 0" stroke-width="1.4" opacity=".6"/>',
+    "📑": '<rect x="3.5" y="4" width="5" height="4.2" rx="1"/><path d="M12 6.1h8.5"/><rect x="3.5" y="10" width="5" height="4.2" rx="1"/><path d="M12 12.1h8.5"/><rect x="3.5" y="16" width="5" height="4.2" rx="1"/><path d="M12 18.1h8.5"/>',
     "slope": '<path d="M3 20h18V5.5z"/><path d="M14.6 20a6.5 6.5 0 0 0-1.2-3.8"/>',
     "road": '<path d="M9.3 3h5.4L21 21H3z"/><path d="M12 5v2.6M12 10.2v3M12 16v3"/>',
   };
@@ -1664,7 +1760,7 @@ ${pts}
   // Panel de capas: un icono por apartado en la columna de la derecha (pedido por Jorge 2026-11-27).
   // Se abre un apartado cada vez; el mismo icono o la ✕ lo cierran.
   const panel = document.getElementById("panel"), panelTitle = document.getElementById("panel-title");
-  const SECS = [["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
+  const SECS = [["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
     ["tiempo", "🌦️", "Mapa del tiempo"], ["recom", "🧭", "Caras y horas"], ["aludes", "⚠️", "Aludes · Lauegi"], ["offline", "📥", "Sin conexión"]];
   const secBtns = {};
   let openSec = null;
@@ -1674,9 +1770,44 @@ ${pts}
     for (const [k, b] of Object.entries(secBtns)) { b.classList.toggle("on", k === openSec); b.setAttribute("aria-expanded", k === openSec); }
     if (openSec) { panelTitle.textContent = SECS.find(s => s[0] === openSec)[2]; panel.scrollTop = 0; }
     document.body.classList.toggle("panel-open", !!openSec);
-    if (openSec === "recom") window.__recomRender?.();   // con el panel abierto se ocultan los nombres de los botones (se solapaban)
+    if (openSec === "recom") window.__recomRender?.();
+    if (openSec === "leyenda") window.__legendRender?.();   // con el panel abierto se ocultan los nombres de los botones (se solapaban)
   };
   document.getElementById("panel-x").onclick = () => setSec(null);
+  // ---------- Leyenda: todo lo que puede verse en el mapa; lo encendido arriba (Jorge 2026-11-28) ----------
+  window.__legendRender = () => {
+    const el = document.getElementById("legend-all"); if (!el) return;
+    const ck = id => !!document.getElementById(id)?.checked;
+    const clone = id => { const n = document.getElementById(id); if (!n) return ""; const c = n.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); return c.outerHTML; };
+    const line = (c, t, dash) => `<div><span class="sw-line" style="background:${dash ? `repeating-linear-gradient(90deg,${c} 0 5px,transparent 5px 8px)` : c}"></span>${t}</div>`;
+    const wxName = document.getElementById("wxvar")?.selectedOptions[0]?.textContent || "Mapa del tiempo";
+    const items = [
+      ["Mapa del tiempo · " + wxName, ck("wxtemp"), `<div class="legend"><div class="ramp" style="background:${document.getElementById("wxramp")?.style.background || ""}"></div><div class="ramp-ticks">${document.getElementById("wxticks")?.innerHTML || ""}</div><div style="color:var(--muted)">${document.getElementById("wxnote")?.innerHTML || ""}</div></div>`],
+      ["Boletín de aludes (rayado)", ck("danger"), clone("legend-danger")],
+      ["Pendiente de aludes (≥25°)", ck("slopeaval"), clone("legend-slopeaval")],
+      ["Pendiente (toda)", ck("slope"), clone("legend-slope")],
+      ["Orientación", ck("aspect"), clone("legend-aspect")],
+      ["Zonas de aludes (ICGC)", ck("avalanche"), clone("legend-avalanche")],
+      ["Pistas y remontes", !!document.querySelector(".btn-ski.on"), `<div class="legend">${line("#2ca25f", "Verde")}${line("#2b6cb0", "Azul")}${line("#d7191c", "Roja")}${line("#111", "Negra")}${line("#f07c00", "Freeride / itinerario", 1)}
+        <div><span class="sw-line" style="background:#222;box-shadow:0 0 0 2px #fff"></span>Telesilla / telecabina (rayitas = cable); punto = estación</div>${line("#222", "Telesquí (arrastre)", 1)}</div>`],
+      ["Senderos señalizados", ck("routes"), clone("legend-routes")],
+      ["Caminos y sendas", ck("paths"), clone("legend-paths")],
+      ["Puntos de agua", ck("water"), clone("legend-water")],
+      ["Mis actividades (Garmin)", ck("acts"), clone("legend-acts")],
+      ["Refugios y nombres", ck("labels"), clone("legend-labels")],
+      ["Curvas de nivel", ck("contours"), `<div class="legend"><div>Cada 20 m; las gruesas, cada 100 m con su cota.</div></div>`],
+      ["Viento (partículas)", ck("wxwind"), clone("legend-wxwind")],
+      ["Estaciones meteorológicas", true, `<div class="legend"><div>Termómetro azul: estación de AEMET con su última temperatura. Tócala para ver nieve, viento y mínima.</div></div>`],
+      ["Punto de la previsión", true, `<div class="legend"><div><img src="cursor-skis.svg" alt="" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px">En el móvil, al mover el mapa: la previsión pasa al punto del centro.</div></div>`],
+    ];
+    const blk = ([t, on, h]) => `<div class="lg${on ? "" : " off"}"><b>${t}</b>${h}</div>`;
+    const on = items.filter(i => i[1]), off = items.filter(i => !i[1]);
+    el.innerHTML = `<h3>Ahora en el mapa</h3>${on.map(blk).join("")}${off.length ? `<h3>Otras capas (apagadas)</h3>${off.map(blk).join("")}` : ""}`;
+  };
+  // con la leyenda abierta, se actualiza al encender o apagar algo
+  document.addEventListener("click", () => { if (openSec === "leyenda") setTimeout(() => window.__legendRender(), 80); }, true);
+  document.addEventListener("change", () => { if (openSec === "leyenda") setTimeout(() => window.__legendRender(), 80); }, true);
+
   const mkSecBtn = (id, ico, name) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
     b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
