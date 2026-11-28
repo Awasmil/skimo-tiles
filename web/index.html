@@ -125,8 +125,16 @@
   .sidepanel iframe { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
   /* Webcam sola: solo el recuadro de la cámara, sin pestañas, textos ni marco; una ✕ flotante para cerrar */
   .sidepanel.bare { background: transparent !important; box-shadow: none !important; padding: 0 !important; z-index: 8; }
-  .sidepanel.bare .sp-tabs, .sidepanel.bare #sp-open, .sidepanel.bare #sp-src { display: none !important; }
-  .sidepanel.bare .sp-head { position: absolute; top: 8px; right: 8px; z-index: 1; }
+  .sidepanel.bare #sp-src { display: none !important; }
+  .sidepanel.bare .sp-head { margin-bottom: 6px; gap: 6px; }
+  .sidepanel.bare .sp-tabs { gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sidepanel.bare .sp-tabs button { background: rgba(255,255,255,.95); color: #1e3a5f; box-shadow: 0 1px 5px rgba(0,0,0,.35); white-space: nowrap; }
+  .sidepanel.bare .sp-tabs button.on { background: #1e3a5f; color: #fff; box-shadow: inset 0 0 0 2px #e8a33d, 0 1px 5px rgba(0,0,0,.35); }
+  .sidepanel.bare #sp-open { background: rgba(255,255,255,.95); color: #1e3a5f; border-radius: 8px; padding: 5px 9px; font-weight: 600;
+    text-decoration: none; box-shadow: 0 1px 5px rgba(0,0,0,.35); white-space: nowrap; }
+  #sp-img { display: block; width: 100%; height: min(64vh, 620px); object-fit: contain; background: #000; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+  #sp-img[hidden], #sp-frame[hidden] { display: none; }
+  @media (max-width: 600px) { body .sidepanel.bare #sp-img { height: min(56vh, 460px); border-radius: 0; } body .sidepanel.bare .sp-head { padding: 0 6px; } }
   .sidepanel.bare #sp-close { width: 34px; height: 34px; min-width: 0 !important; min-height: 0 !important; border-radius: 50% !important;
     background: rgba(0,0,0,.55) !important; color: #fff !important; font-size: 22px !important; line-height: 1; }
   .sidepanel.bare iframe { margin: 0; border-radius: 12px; background: #000; height: min(64vh, 620px); box-shadow: 0 4px 18px rgba(0,0,0,.4); }
@@ -599,6 +607,7 @@
     <button id="sp-close" type="button" aria-label="Cerrar" style="border:0;background:none;font-size:20px;color:var(--fg);cursor:pointer">×</button>
   </div>
   <iframe id="sp-frame" title="Contenido externo" loading="lazy"></iframe>
+  <img id="sp-img" alt="Webcam" hidden>
   <div class="m-sub" id="sp-src"></div>
 </div>
 <div class="roads" id="roads" hidden>
@@ -2994,22 +3003,30 @@ ${pts}
   const SIDE = {
     // Un solo boton para webcams y la prevision de Meteoaran (antes eran dos: 📷 y ⛅; Jorge 2026-11-28 "demasiados iconos")
     // Solo la Roundshot «Bosque» de Baqueira, sin pestañas ni marco (Jorge 2026-11-28)
-    webcams: { icon: "📷", title: "Webcam Baqueira · Bosque", bare: true, tabs: [
-      ["Bosque", "https://baqueira.roundshot.com/bosque/", "Livecam Baqueira Bosque · roundshot.com"]
+    webcams: { icon: "📷", title: "Webcams Baqueira", bare: true, all: "https://www.baqueira.es/es/webcams", tabs: [
+      ["Bosque", "https://baqueira.roundshot.com/bosque/", "Livecam Baqueira Bosque · roundshot.com"],
+      ["Blanhiblar", "https://baqueira.roundshot.com/blanhiblar/", "Livecam Beret Blanhiblar · roundshot.com"],
+      ["Teso", "https://baqueira.roundshot.com/teso/", "Livecam Bonaigua Teso · roundshot.com"],
+      ["Bonaigua", "https://baqueira.roundshot.com/bonaigua/", "Livecam Baqueira Bonaigua · roundshot.com"],
+      ["1500", "https://baqueira-static.s3.eu-south-2.amazonaws.com/webcams/miniaturas/2-Baqueira-baqueira_1500_pos3-large.jpg", "Baqueira 1500 · foto de baqueira.es", "img"]
 ] }
   };
   const sidePanel = document.getElementById("sidepanel"), spFrame = document.getElementById("sp-frame"), sideBtns = {};
   let sideOpen = null;
   const openSide = (key, tab = 0) => {
-    const S = SIDE[key], [, url, src] = S.tabs[tab];
+    const S = SIDE[key], [, url, src, kind] = S.tabs[tab];
     sideOpen = key; sidePanel.hidden = false; sidePanel.classList.toggle("bare", !!S.bare);
     Object.entries(sideBtns).forEach(([k, b]) => b.classList.toggle("on", k === key));
     document.getElementById("sp-tabs").innerHTML = S.tabs.map(([n], i) => `<button type="button" data-tab="${i}" class="${i === tab ? "on" : ""}">${n}</button>`).join("");
-    if (spFrame.src !== url) spFrame.src = url;
-    document.getElementById("sp-open").href = url;
+    const isImg = kind === "img", spImg = document.getElementById("sp-img");
+    spFrame.hidden = isImg; spImg.hidden = !isImg;
+    if (isImg) { spFrame.src = "about:blank"; spImg.src = url + "?t=" + Date.now(); }   // foto fija: sin caché
+    else { spImg.removeAttribute("src"); if (spFrame.src !== url) spFrame.src = url; }
+    const op = document.getElementById("sp-open"); op.href = S.all || url; op.textContent = S.all ? "Todas ↗" : "Abrir";
     document.getElementById("sp-src").textContent = `${src}. Necesita conexión. Si no se ve aquí, usa «Abrir».`;
   };
-  const closeSide = () => { sidePanel.hidden = true; sideOpen = null; spFrame.src = "about:blank"; Object.values(sideBtns).forEach(b => b.classList.remove("on")); };
+  setInterval(() => { const im = document.getElementById("sp-img"); if (!sidePanel.hidden && !im.hidden && im.src) im.src = im.src.split("?")[0] + "?t=" + Date.now(); }, 5 * 60e3);
+  const closeSide = () => { sidePanel.hidden = true; sideOpen = null; spFrame.src = "about:blank"; document.getElementById("sp-img").removeAttribute("src"); Object.values(sideBtns).forEach(b => b.classList.remove("on")); };
   document.getElementById("sp-tabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) openSide(sideOpen, +t.dataset.tab); };
   document.getElementById("sp-close").onclick = closeSide;
   for (const [key, S] of Object.entries(SIDE)) {
