@@ -133,7 +133,13 @@
   .sidepanel.bare #sp-open { background: rgba(255,255,255,.95); color: #1e3a5f; border-radius: 8px; padding: 5px 9px; font-weight: 600;
     text-decoration: none; box-shadow: 0 1px 5px rgba(0,0,0,.35); white-space: nowrap; }
   #sp-img { display: block; width: 100%; height: min(64vh, 620px); object-fit: contain; background: #000; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
-  #sp-img[hidden], #sp-frame[hidden] { display: none; }
+  #sp-img[hidden], #sp-frame[hidden], #sp-pano[hidden] { display: none; }
+  body .sidepanel.bare[hidden] { display: none !important; }
+  #sp-pano { height: min(64vh, 620px); overflow-x: auto; overflow-y: hidden; background: #000; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.4);
+    cursor: grab; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  #sp-pano.drag { cursor: grabbing; }
+  #sp-pano img { height: 100%; width: auto; max-width: none; display: block; user-select: none; -webkit-user-select: none; }
+  @media (max-width: 600px) { body .sidepanel.bare #sp-pano { height: min(46vh, 380px); border-radius: 0; } }
   /* Leyenda de todo lo que se muestra (Jorge 2026-11-28) */
   #legend-all h3 { font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 8px 0 4px; }
   #legend-all .lg { border-left: 3px solid #e8a33d; padding: 2px 0 4px 8px; margin: 0 0 8px; }
@@ -733,6 +739,7 @@
   <div class="sp-body"><div class="sp-main">
   <iframe id="sp-frame" title="Contenido externo" loading="lazy"></iframe>
   <img id="sp-img" alt="Webcam" hidden>
+  <div id="sp-pano" hidden><img alt="Panorámica de la webcam" draggable="false"></div>
   <button id="sp-prev" class="sp-nav" type="button" aria-label="Foto anterior" hidden>‹</button>
   <button id="sp-next" class="sp-nav" type="button" aria-label="Foto siguiente" hidden>›</button>
   <div id="sp-cap" hidden></div>
@@ -3170,10 +3177,11 @@ ${pts}
     // Un solo boton para webcams y la prevision de Meteoaran (antes eran dos: 📷 y ⛅; Jorge 2026-11-28 "demasiados iconos")
     // Solo la Roundshot «Bosque» de Baqueira, sin pestañas ni marco (Jorge 2026-11-28)
     webcams: { icon: "📷", title: "Webcams Baqueira", bare: true, all: "https://www.baqueira.es/es/webcams", tabs: [
-      ["Baqueira 1800", "https://baqueira.roundshot.com/bosque/", "Livecam Baqueira 1800 (Bosque) · roundshot.com"],
-      ["Blanhiblar", "https://baqueira.roundshot.com/blanhiblar/", "Livecam Beret Blanhiblar · roundshot.com"],
-      ["Teso", "https://baqueira.roundshot.com/teso/", "Livecam Bonaigua Teso · roundshot.com"],
-      ["Bonaigua", "https://baqueira.roundshot.com/bonaigua/", "Livecam Baqueira Bonaigua · roundshot.com"]
+      // Panorámica actual de cada Roundshot (backend.roundshot.com/cams/<id>/default, 4590×800): sin el aviso de cookies de su web
+      ["Baqueira 1800", "https://backend.roundshot.com/cams/0f395c647a170e7e11461120641b0719/default", "Roundshot Baqueira 1800 (Bosque)", "pano"],
+      ["Blanhiblar", "https://backend.roundshot.com/cams/0f71ec4e12c4b7f799dbdb4a84156818/default", "Roundshot Beret Blanhiblar", "pano"],
+      ["Teso", "https://backend.roundshot.com/cams/75c0371d5b6f20c1b2e7fe208f6f1f67/default", "Roundshot Bonaigua Teso", "pano"],
+      ["Bonaigua", "https://backend.roundshot.com/cams/c269fcba03aaa7510a3cef70902a2a84/default", "Roundshot Baqueira Bonaigua", "pano"]
     ],
     // Fotos fijas de baqueira.es (Jorge 2026-11-28): tira a la derecha; flechas / deslizar para pasarlas
     photos: [["Baqueira 1500", "2-Baqueira-baqueira_1500_pos3"], ["Baqueira 1800", "5-Baqueira-orri_casteras_pos15"],
@@ -3191,9 +3199,12 @@ ${pts}
     sideOpen = key; sidePanel.hidden = false; sidePanel.classList.toggle("bare", !!S.bare);
     Object.entries(sideBtns).forEach(([k, b]) => b.classList.toggle("on", k === key));
     document.getElementById("sp-tabs").innerHTML = S.tabs.map(([n], i) => `<button type="button" data-tab="${i}" class="${i === tab ? "on" : ""}">${n}</button>`).join("");
-    const isImg = kind === "img", spImg = document.getElementById("sp-img");
-    spFrame.hidden = isImg; spImg.hidden = !isImg;
+    const isImg = kind === "img", isPano = kind === "pano", spImg = document.getElementById("sp-img"), pano = document.getElementById("sp-pano");
+    spFrame.hidden = isImg || isPano; spImg.hidden = !isImg; pano.hidden = !isPano;
     if (isImg) { spFrame.src = "about:blank"; spImg.src = url + "?t=" + Date.now(); }   // foto fija: sin caché
+    else if (isPano) { spFrame.src = "about:blank"; spImg.removeAttribute("src"); const pi = pano.querySelector("img");
+      pi.onload = () => { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) / 2; };   // empieza por el centro
+      pi.src = url + "?t=" + Math.floor(Date.now() / 300000); const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = src + " · desliza para mirar alrededor"; }
     else { spImg.removeAttribute("src"); if (spFrame.src !== url) spFrame.src = url; }
     const op = document.getElementById("sp-open"); op.href = S.all || url; op.textContent = S.all ? "Todas ↗" : "Abrir";
     spPhoto = -1; ["sp-prev", "sp-next", "sp-cap"].forEach(id => document.getElementById(id).hidden = true);
@@ -3205,13 +3216,14 @@ ${pts}
     strip.querySelectorAll("[data-ph]").forEach(b => b.classList.remove("on"));
     document.getElementById("sp-src").textContent = `${src}. Necesita conexión. Si no se ve aquí, usa «Abrir».`;
   };
-  setInterval(() => { const im = document.getElementById("sp-img"); if (!sidePanel.hidden && !im.hidden && im.src) im.src = im.src.split("?")[0] + "?t=" + Date.now(); }, 5 * 60e3);
+  setInterval(() => { if (sidePanel.hidden) return; for (const im of [document.getElementById("sp-img"), document.querySelector("#sp-pano img")])
+    if (!im.closest("[hidden]") && !im.hidden && im.src) im.src = im.src.split("?")[0] + "?t=" + Date.now(); }, 5 * 60e3);
   // Fotos fijas: una en grande; ‹ › , deslizar o flechas del teclado para pasarlas
   let spPhoto = -1;
   const showPhoto = i => {
     const P = SIDE[sideOpen]?.photos; if (!P) return;
     i = (i + P.length) % P.length; spPhoto = i;
-    const im = document.getElementById("sp-img"); spFrame.hidden = true; spFrame.src = "about:blank"; im.hidden = false;
+    const im = document.getElementById("sp-img"); spFrame.hidden = true; spFrame.src = "about:blank"; im.hidden = false; document.getElementById("sp-pano").hidden = true;
     im.src = P[i][1] + "?t=" + Math.floor(Date.now() / 300000);   // cambia cada 5 min: la caché sirve mientras tanto
     const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = `${P[i][0]} · ${i + 1}/${P.length}`;
     ["sp-prev", "sp-next"].forEach(id => document.getElementById(id).hidden = false);
@@ -3219,6 +3231,11 @@ ${pts}
     document.querySelectorAll("#sp-strip [data-ph]").forEach(b => b.classList.toggle("on", +b.dataset.ph === i));
     document.querySelector(`#sp-strip [data-ph="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
+  { const pano = document.getElementById("sp-pano"); let px = null, sl = 0;
+    pano.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; px = e.clientX; sl = pano.scrollLeft; pano.setPointerCapture(e.pointerId); pano.classList.add("drag"); });
+    pano.addEventListener("pointermove", e => { if (px != null) pano.scrollLeft = sl - (e.clientX - px); });
+    const up = () => { px = null; pano.classList.remove("drag"); }; pano.addEventListener("pointerup", up); pano.addEventListener("pointercancel", up);
+  }
   document.getElementById("sp-strip").onclick = e => { const b = e.target.closest("[data-ph]"); if (b) showPhoto(+b.dataset.ph); };
   document.getElementById("sp-prev").onclick = () => showPhoto(spPhoto - 1);
   document.getElementById("sp-next").onclick = () => showPhoto(spPhoto + 1);
@@ -3230,7 +3247,7 @@ ${pts}
     addEventListener("keydown", e => { if (sidePanel.hidden || spPhoto < 0) return;
       if (e.key === "ArrowRight") showPhoto(spPhoto + 1); else if (e.key === "ArrowLeft") showPhoto(spPhoto - 1); });
   }
-  const closeSide = () => { sidePanel.hidden = true; sideOpen = null; spFrame.src = "about:blank"; document.getElementById("sp-img").removeAttribute("src"); Object.values(sideBtns).forEach(b => b.classList.remove("on")); };
+  const closeSide = () => { sidePanel.hidden = true; sideOpen = null; spFrame.src = "about:blank"; document.getElementById("sp-img").removeAttribute("src"); document.querySelector("#sp-pano img").removeAttribute("src"); Object.values(sideBtns).forEach(b => b.classList.remove("on")); };
   document.getElementById("sp-tabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) openSide(sideOpen, +t.dataset.tab); };
   document.getElementById("sp-close").onclick = closeSide;
   for (const [key, S] of Object.entries(SIDE)) {
