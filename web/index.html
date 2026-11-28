@@ -174,7 +174,7 @@
     background: rgba(0,0,0,.5); color: #fff; font: 600 28px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
   .sp-nav[hidden] { display: none; }
   #sp-prev { left: 10px; } #sp-next { right: 10px; }
-  #sp-cap { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.55); color: #fff; border-radius: 8px; padding: 4px 9px;
+  #sp-cap { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.55); color: #fff; border-radius: 8px; padding: 4px 9px;
     font: 600 12px system-ui, sans-serif; pointer-events: none; }
   #sp-cap[hidden] { display: none; }
   .sp-strip { width: 150px; flex: none; height: min(64vh, 620px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
@@ -592,7 +592,7 @@
   @media (max-width: 600px) {
     body .wxbar.windy.wide .wx-foot, body .wxbar.windy.wide .wx-ext { display: none !important; }
     body .stcard, body .stchip { top: calc(max(10px, env(safe-area-inset-top)) + 24px) !important; margin-top: 0 !important; right: 10px !important; }
-    body .stcard { left: calc(50% - 6px) !important; max-width: none !important; font-size: 11.5px; padding-top: 4px; padding-bottom: 4px; }
+    body .stcard { left: calc(50% - 6px) !important; right: 52px !important; max-width: none !important; font-size: 11.5px; padding-top: 4px; padding-bottom: 4px; }
     body .stchip { left: auto !important; }
   }
   /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
