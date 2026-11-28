@@ -1121,7 +1121,7 @@
   // Añade capas propias en cuanto el estilo está listo ("style.load"), sin esperar a "load", que en 3D o con
   // red lenta puede tardar mucho (espera a todas las teselas). Cada bloque va aislado: si uno falla, los demás siguen.
   // pantalla de carga fuera en cuanto el mapa está pintado (o a los 8 s si tarda)
-  map.once("idle", () => window.__hideSplash?.()); map.once("load", () => setTimeout(() => window.__hideSplash?.(), 8000));
+  map.once("idle", () => window.__hideSplash?.()); map.once("load", () => setTimeout(() => window.__hideSplash?.(), 1500));
   const onStyle = fn => {
     const run = () => { try { fn(); } catch (e) { console.error(e); } applyPending(); };
     if (map.style?._loaded) run(); else map.once("style.load", run);
