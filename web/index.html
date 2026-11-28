@@ -123,6 +123,17 @@
   .sidepanel { background: #fff; width: min(1000px, calc(100% - 76px)); }
   @media (prefers-color-scheme: dark) { .sidepanel { background: #181c22; } }
   .sidepanel iframe { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
+  /* Webcam sola: solo el recuadro de la cámara, sin pestañas, textos ni marco; una ✕ flotante para cerrar */
+  .sidepanel.bare { background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+  .sidepanel.bare .sp-tabs, .sidepanel.bare #sp-open, .sidepanel.bare #sp-src { display: none !important; }
+  .sidepanel.bare .sp-head { position: absolute; top: 8px; right: 8px; z-index: 1; }
+  .sidepanel.bare #sp-close { width: 34px; height: 34px; min-width: 0 !important; min-height: 0 !important; border-radius: 50% !important;
+    background: rgba(0,0,0,.55) !important; color: #fff !important; font-size: 22px !important; line-height: 1; }
+  .sidepanel.bare iframe { margin: 0; border-radius: 12px; background: #000; height: min(64vh, 620px); box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+  @media (max-width: 600px) {
+    body .sidepanel.bare { position: fixed; inset: auto 0 auto 0; top: calc(env(safe-area-inset-top) + 80px); display: block; }
+    body .sidepanel.bare iframe { height: min(56vh, 460px); border-radius: 0; }
+  }
   @media (max-width: 600px) {
     .sidepanel { position: fixed; inset: 0; width: auto; border-radius: 0; z-index: 20;
       padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
@@ -2982,17 +2993,16 @@ ${pts}
   // ---------- Webcams y prevision de Meteoaran (paginas externas incrustadas, con su autoria) ----------
   const SIDE = {
     // Un solo boton para webcams y la prevision de Meteoaran (antes eran dos: 📷 y ⛅; Jorge 2026-11-28 "demasiados iconos")
-    webcams: { icon: "📷", title: "Webcams y previsión de Meteoaran", tabs: [
-      ["Previsión Meteoaran", "https://meteoaran.com/es/forecast", "Previsión de Meteoaran para la Val d'Aran (meteorólogos locales) · meteoaran.com"],
-      ["Webcams Baqueira", "https://www.baqueira.es/webcams", "Webcams oficiales de Baqueira Beret · baqueira.es"],
-      ["Webcams Meteoaran", "https://meteoaran.com/es/webcams", "Webcams de Aran y del Pirineo · meteoaran.com"]
+    // Solo la Roundshot «Bosque» de Baqueira, sin pestañas ni marco (Jorge 2026-11-28)
+    webcams: { icon: "📷", title: "Webcam Baqueira · Bosque", bare: true, tabs: [
+      ["Bosque", "https://baqueira.roundshot.com/bosque/", "Livecam Baqueira Bosque · roundshot.com"]
 ] }
   };
   const sidePanel = document.getElementById("sidepanel"), spFrame = document.getElementById("sp-frame"), sideBtns = {};
   let sideOpen = null;
   const openSide = (key, tab = 0) => {
     const S = SIDE[key], [, url, src] = S.tabs[tab];
-    sideOpen = key; sidePanel.hidden = false;
+    sideOpen = key; sidePanel.hidden = false; sidePanel.classList.toggle("bare", !!S.bare);
     Object.entries(sideBtns).forEach(([k, b]) => b.classList.toggle("on", k === key));
     document.getElementById("sp-tabs").innerHTML = S.tabs.map(([n], i) => `<button type="button" data-tab="${i}" class="${i === tab ? "on" : ""}">${n}</button>`).join("");
     if (spFrame.src !== url) spFrame.src = url;
