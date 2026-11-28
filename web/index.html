@@ -20,7 +20,13 @@
   :root { --bg: rgba(255,255,255,.94); --fg: #1b2430; --muted: #5b6573; --accent: #1e3a5f; }
   @media (prefers-color-scheme: dark) { :root { --bg: rgba(24,28,34,.94); --fg: #e8ecf1; --muted: #9aa4b2; --accent: #8fb6e8; } }
   html, body { margin: 0; height: 100%; background: #eef1ec; font: 14px/1.35 system-ui, -apple-system, sans-serif; color: var(--fg); }
-  #map { position: fixed; inset: 0; }   /* fixed: en la app de pantalla de inicio del iPhone no queda franja abajo */
+  #map { position: fixed; inset: 0; }
+  :root { --tb: 0px; }
+  @supports (height: 100lvh) {
+    #map { inset: 0 0 auto 0; height: 100lvh; }   /* Safari: sin franja blanca bajo el mapa (Jorge 2026-11-29) */
+    :root { --tb: calc(100lvh - 100dvh); }        /* lo que tapa la barra de Safari en cada momento */
+    .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { margin-bottom: var(--tb) !important; }
+  }   /* fixed: en la app de pantalla de inicio del iPhone no queda franja abajo */
   .search { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left));
     right: 56px; max-width: 420px; z-index: 3; }
   .search input { box-sizing: border-box; width: 100%; height: 44px; border: 0; border-radius: 12px; padding: 0 14px;
@@ -134,6 +140,9 @@
     text-decoration: none; box-shadow: 0 1px 5px rgba(0,0,0,.35); white-space: nowrap; }
   #sp-img { display: block; width: 100%; height: min(64vh, 620px); object-fit: contain; background: #000; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
   #sp-img[hidden], #sp-frame[hidden], #sp-pano[hidden] { display: none; }
+  .sidepanel.bare #sp-live { background: #1e3a5f; color: #fff; border-radius: 8px; padding: 5px 9px; font-weight: 600; font-size: 12px; text-decoration: none;
+    box-shadow: 0 1px 5px rgba(0,0,0,.35); white-space: nowrap; }
+  #sp-live[hidden] { display: none !important; }
   body .sidepanel.bare[hidden] { display: none !important; }
   #sp-pano { height: min(64vh, 620px); overflow-x: auto; overflow-y: hidden; background: #000; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.4);
     cursor: grab; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
@@ -352,11 +361,11 @@
     border-left-color: rgba(0,0,0,.45); border-bottom-color: rgba(0,0,0,.45); }   /* esquina: indica que se despliega */
   .maplibregl-ctrl-group button.btn-ski.on { background: #fff1d6; }
   /* Columna centrada en vertical entre el borde de arriba y el bloque de la esquina (Jorge 2026-11-28) */
-  .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 60px); max-height: none !important;
+  .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 60px + var(--tb)); max-height: none !important;
     display: flex; flex-direction: column; align-items: flex-end; }
   .maplibregl-ctrl-top-right > .maplibregl-ctrl:first-child { margin-top: auto !important; }
   .maplibregl-ctrl-top-right > .maplibregl-ctrl:last-child { margin-bottom: auto !important; }
-  @media (max-width: 600px) { .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 142px); } }
+  @media (max-width: 600px) { .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 142px + var(--tb)); } }
   .fc-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
   .fc-inline #fc-place { font-weight: 600; }
   .fc-inline #fc-meta { color: var(--muted); font-size: 11px; }
@@ -580,6 +589,12 @@
     body .wxbar.windy:not(.wide) .wx-bubble { display: none; }
     body .wxbar.windy:not(.wide) .wx-foot { margin-top: 0; align-items: center; }
   }
+  @media (max-width: 600px) {
+    body .wxbar.windy.wide .wx-foot, body .wxbar.windy.wide .wx-ext { display: none !important; }
+    body .stcard, body .stchip { top: calc(max(10px, env(safe-area-inset-top)) + 24px) !important; margin-top: 0 !important; right: 10px !important; }
+    body .stcard { left: calc(50% - 6px) !important; max-width: none !important; font-size: 11.5px; padding-top: 4px; padding-bottom: 4px; }
+    body .stchip { left: auto !important; }
+  }
   /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
   .maplibregl-ctrl-group button { color: #1e3a5f; }
   .maplibregl-ctrl button svg.ico { display: block; margin: auto; width: 20px; height: 20px; }
@@ -744,6 +759,7 @@
 <div class="sidepanel" id="sidepanel" hidden>
   <div class="sp-head">
     <div class="sp-tabs" id="sp-tabs"></div>
+    <a id="sp-live" class="sp-link" target="_blank" rel="noopener" hidden>En directo ↗</a>
     <a id="sp-open" target="_blank" rel="noopener" style="font-size:12px">Abrir</a>
     <button id="sp-close" type="button" aria-label="Cerrar" style="border:0;background:none;font-size:20px;color:var(--fg);cursor:pointer">×</button>
   </div>
@@ -3192,10 +3208,10 @@ ${pts}
     // Solo la Roundshot «Bosque» de Baqueira, sin pestañas ni marco (Jorge 2026-11-28)
     webcams: { icon: "📷", title: "Webcams Baqueira", bare: true, all: "https://www.baqueira.es/es/webcams", tabs: [
       // Panorámica actual de cada Roundshot (backend.roundshot.com/cams/<id>/default, 4590×800): sin el aviso de cookies de su web
-      ["Baqueira 1800", "https://backend.roundshot.com/cams/0f395c647a170e7e11461120641b0719/default", "Roundshot Baqueira 1800 (Bosque)", "pano"],
-      ["Blanhiblar", "https://backend.roundshot.com/cams/0f71ec4e12c4b7f799dbdb4a84156818/default", "Roundshot Beret Blanhiblar", "pano"],
-      ["Teso", "https://backend.roundshot.com/cams/75c0371d5b6f20c1b2e7fe208f6f1f67/default", "Roundshot Bonaigua Teso", "pano"],
-      ["Bonaigua", "https://backend.roundshot.com/cams/c269fcba03aaa7510a3cef70902a2a84/default", "Roundshot Baqueira Bonaigua", "pano"]
+      ["Baqueira 1800", "https://backend.roundshot.com/cams/0f395c647a170e7e11461120641b0719/default", "Baqueira 1800", "pano", "https://baqueira.roundshot.com/bosque/"],
+      ["Blanhiblar", "https://backend.roundshot.com/cams/0f71ec4e12c4b7f799dbdb4a84156818/default", "Beret Blanhiblar", "pano", "https://baqueira.roundshot.com/blanhiblar/"],
+      ["Teso", "https://backend.roundshot.com/cams/75c0371d5b6f20c1b2e7fe208f6f1f67/default", "Bonaigua Teso", "pano", "https://baqueira.roundshot.com/teso/"],
+      ["Bonaigua", "https://backend.roundshot.com/cams/c269fcba03aaa7510a3cef70902a2a84/default", "Baqueira Bonaigua", "pano", "https://baqueira.roundshot.com/bonaigua/"]
     ],
     // Fotos fijas de baqueira.es (Jorge 2026-11-28): tira a la derecha; flechas / deslizar para pasarlas
     photos: [["Baqueira 1500", "2-Baqueira-baqueira_1500_pos3"], ["Baqueira 1800", "5-Baqueira-orri_casteras_pos15"],
@@ -3209,7 +3225,8 @@ ${pts}
   const sidePanel = document.getElementById("sidepanel"), spFrame = document.getElementById("sp-frame"), sideBtns = {};
   let sideOpen = null;
   const openSide = (key, tab = 0) => {
-    const S = SIDE[key], [, url, src, kind] = S.tabs[tab];
+    const S = SIDE[key], [, url, src, kind, live] = S.tabs[tab];
+    const lv = document.getElementById("sp-live"); lv.hidden = !live; if (live) lv.href = live;
     sideOpen = key; sidePanel.hidden = false; sidePanel.classList.toggle("bare", !!S.bare);
     Object.entries(sideBtns).forEach(([k, b]) => b.classList.toggle("on", k === key));
     document.getElementById("sp-tabs").innerHTML = S.tabs.map(([n], i) => `<button type="button" data-tab="${i}" class="${i === tab ? "on" : ""}">${n}</button>`).join("");
@@ -3218,7 +3235,13 @@ ${pts}
     if (isImg) { spFrame.src = "about:blank"; spImg.src = url + "?t=" + Date.now(); }   // foto fija: sin caché
     else if (isPano) { spFrame.src = "about:blank"; spImg.removeAttribute("src"); const pi = pano.querySelector("img");
       pi.onload = () => { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) / 2; };   // empieza por el centro
-      pi.src = url + "?t=" + Math.floor(Date.now() / 300000); const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = src + " · desliza para mirar alrededor"; }
+      pi.src = url + "?t=" + Math.floor(Date.now() / 300000); const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = src;
+      // hora de la imagen: va en la dirección final de la foto (…/AAAA-MM-DD/HH-MM-SS/…)
+      fetch(url.replace(/\/default$/, "/thumbnail"), { cache: "no-store" }).then(r => {
+        const m = r.url.match(/(\d{4})-(\d\d)-(\d\d)\/(\d\d)-(\d\d)-\d\d\//); if (!m || sideOpen !== key) return;
+        const today = new Date().toISOString().slice(0, 10) === `${m[1]}-${m[2]}-${m[3]}`;
+        cap.textContent = `${src} · ${today ? "" : `${+m[3]}/${+m[2]} `}${m[4]}:${m[5]}`;
+      }).catch(() => {}); }
     else { spImg.removeAttribute("src"); if (spFrame.src !== url) spFrame.src = url; }
     const op = document.getElementById("sp-open"); op.href = S.all || url; op.textContent = S.all ? "Todas ↗" : "Abrir";
     spPhoto = -1; ["sp-prev", "sp-next", "sp-cap"].forEach(id => document.getElementById(id).hidden = true);
