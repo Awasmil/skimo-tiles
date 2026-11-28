@@ -245,7 +245,7 @@
     .maplibregl-ctrl-top-right .maplibregl-ctrl-group button { width: 30px; height: 28px; }
     .maplibregl-ctrl-top-right .maplibregl-ctrl-group button.btn-emoji { font-size: 15px; }
     .ctl-label { font-size: 10px; right: calc(100% + 5px); }
-    body .maplibregl-ctrl-bottom-right { width: 60px !important; }   /* 2 columnas x 4 filas (Jorge 2026-11-28): la barra del tiempo gana ancho */
+    body .maplibregl-ctrl-bottom-right { width: 68px !important; }   /* 2 columnas x 4 filas (Jorge 2026-11-28): la barra del tiempo gana ancho */
     .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button { width: 30px; height: 30px; }
   }
   /* Fila de arriba: en el ordenador buscador + tiempo + estación, centrados y alineados (Jorge 2026-11-28); en el móvil cada uno en su sitio */
@@ -288,7 +288,7 @@
     display: flex; flex-direction: column; align-items: flex-end; }
   .maplibregl-ctrl-top-right > .maplibregl-ctrl:first-child { margin-top: auto !important; }
   .maplibregl-ctrl-top-right > .maplibregl-ctrl:last-child { margin-bottom: auto !important; }
-  @media (max-width: 600px) { .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 126px); } }
+  @media (max-width: 600px) { .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 142px); } }
   .fc-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
   .fc-inline #fc-place { font-weight: 600; }
   .fc-inline #fc-meta { color: var(--muted); font-size: 11px; }
@@ -403,7 +403,7 @@
   /* Móvil (Jorge 2026-11-28): la barra del tiempo termina donde empieza el bloque de la esquina; el bloque queda abajo, a su lado,
      y la columna baja hasta el bloque (así caben todos los botones). Con la previsión abierta la barra vuelve a todo el ancho. */
   @media (max-width: 600px) {
-    body .wxbar.windy:not(.wide) { right: 78px; }
+    body .wxbar.windy:not(.wide) { right: 86px; }
     body.wx-on .maplibregl-ctrl-bottom-right { bottom: max(34px, calc(env(safe-area-inset-bottom) + 24px)); }
   }
   /* Punto naranja en el icono: ese apartado tiene algo encendido sobre el mapa */
