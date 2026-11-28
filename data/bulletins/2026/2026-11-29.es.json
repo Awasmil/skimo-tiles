@@ -1,0 +1,121 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "Las placas de viento ya no del todo recientes pueden en algunos casos aún desencadenarse de manera accidental especialmente en laderas muy inclinadas orientadas a norte y este y generalmente en altitud. Los lugares peligrosos se encuentran en particular cerca de cordales, en canales y cubetas y en los lugares umbríos protegidos del viento. Los aludes de nieve seca son solo de tamaño pequeño pero de manera aislada fáciles de desencadenar. En todas las orientaciones: Con la humidificación, en el transcurso de la jornada son posibles de forma aislada purgas de nieve húmeda, pero en su mayoría pequeñas.",
+    "highlights": "Nieve venteada reciente en altitud. Posibles purgas de nieve húmeda."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "E",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2400"
+     },
+     "frequency": "few",
+     "problemType": "wind_slab",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "aspects": [
+      "SW",
+      "E",
+      "W",
+      "NW",
+      "N",
+      "SE",
+      "NE",
+      "S"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "loose"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "upperBound": "2300"
+     },
+     "frequency": "few",
+     "problemType": "wet_snow",
+     "snowpackStability": "very_poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "174593d9-7775-4cad-bb52-7da7553448d7",
+   "customData": {
+    "ALBINA": {
+     "mainDate": "2026-11-29"
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-11-28T16:12:48+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. El viento del noroeste ha transportado la nieve reciente. En las laderas protegidas del viento umbrías: El manto de nieve permanece más bien blando. Este no presenta una estratificación pronunciada, con una superficie suelta formada por escarcha y cristales facetados. Los lugares peligrosos se encuentran en particular en las laderas con acumulaciones de nieve venteada. El sábado el sol y el calor han causado en todas las cotas una clara humidificación del manto de nieve."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "A consecuencia de la nieve reciente y el viento, ligero aumento del peligro de aludes de nieve seca. El peligro de purgas de nieve húmeda disminuirá progresivamente.",
+     "tendencyType": "steady",
+     "validTime": {
+      "endTime": "2026-11-30T16:00:00+00:00",
+      "startTime": "2026-11-29T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": true,
+   "validTime": {
+    "endTime": "2026-11-29T16:00:00+00:00",
+    "startTime": "2026-11-28T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "El domingo será nublado en una zona amplia. Última hora de la tarde y noche: Caerá un po' di neve."
+   }
+  }
+ ]
+}
