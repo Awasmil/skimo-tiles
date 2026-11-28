@@ -2716,9 +2716,11 @@ ${pts}
   onStyle(() => {
     map.addSource("stations", { type: "geojson", data: stFeatures() });
     // Icono de termometro dibujado aqui (sin depender de fuentes de emoji)
+    // Baqueira (Cap de Vaquèira) en el azul del logo; el resto en gris pizarra (Jorge 2026-11-29)
+    for (const [img, bg] of [["thermometer", "#1e3a5f"], ["thermometer-other", "#6b7787"]]) {
     const S = 64, cv = document.createElement("canvas"); cv.width = cv.height = S;
     const g = cv.getContext("2d");
-    g.fillStyle = "#1e3a5f"; g.strokeStyle = "#fff"; g.lineWidth = 4;
+    g.fillStyle = bg; g.strokeStyle = "#fff"; g.lineWidth = 4;
     g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 3, 0, 2 * Math.PI); g.fill(); g.stroke();
     g.fillStyle = "#fff";
     g.beginPath(); g.arc(S / 2, S * 0.68, S * 0.12, 0, 2 * Math.PI); g.fill();               // bulbo
@@ -2728,9 +2730,10 @@ ${pts}
     g.fillRect(S / 2 - S * 0.025, S * 0.38, S * 0.05, S * 0.3);
     g.strokeStyle = "#fff"; g.lineWidth = 2;
     for (const yy of [0.28, 0.36, 0.44]) { g.beginPath(); g.moveTo(S / 2 + S * 0.09, S * yy); g.lineTo(S / 2 + S * 0.16, S * yy); g.stroke(); }
-    map.addImage("thermometer", g.getImageData(0, 0, S, S), { pixelRatio: 2 });
+    map.addImage(img, g.getImageData(0, 0, S, S), { pixelRatio: 2 });
+    }
     map.addLayer({ id: "stations-dot", type: "symbol", source: "stations",
-      layout: { "icon-image": "thermometer", "icon-allow-overlap": true, "icon-ignore-placement": true } });
+      layout: { "icon-image": ["case", ["==", ["get", "id"], "9988B"], "thermometer", "thermometer-other"], "icon-allow-overlap": true, "icon-ignore-placement": true } });
     map.addLayer({ id: "stations-label", type: "symbol", source: "stations", minzoom: 9,
       layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Medium"], "text-size": 11, "text-anchor": "top", "text-offset": [0, 1.4] },
       paint: { "text-color": "#1e3a5f", "text-halo-color": "#fff", "text-halo-width": 1.5 } });
