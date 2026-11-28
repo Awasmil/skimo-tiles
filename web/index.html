@@ -3017,9 +3017,10 @@ ${pts}
     if (gb) {   // botón del grupo: lo elige (la última del grupo) y abre los demás; si ya está activo y abierto, apaga el mapa
       const g = WXG.find(x => x[0] === gb.dataset.g), gr = gb.closest(".vgrp"), open = gr.classList.contains("open");
       const wt = document.getElementById("wxtemp"), active = wt.checked && g[2].includes(wxVarEl.value);
-      if (active && open) { closeFly(); wt.checked = false; wt.dispatchEvent(new Event("change")); return; }
+      const rOn = g[0] === "agua" && radarOn;   // el radar va en el grupo Agua: apagar el grupo lo apaga también (Jorge 2026-11-29)
+      if ((active || rOn) && open) { closeFly(); if (rOn) setRadar(false); if (active) { wt.checked = false; wt.dispatchEvent(new Event("change")); } return; }
       closeFly(); gr.classList.add("open"); gr.querySelector(".vfly").hidden = false; gb.setAttribute("aria-expanded", "true");
-      if (!active) pickVar(grpSel[g[0]] || g[2][0]);
+      if (!active && !rOn) pickVar(grpSel[g[0]] || g[2][0]);
       return;
     }
     const b = e.target.closest("[data-v]"); if (!b || b.disabled) return;
