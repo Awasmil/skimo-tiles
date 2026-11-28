@@ -501,9 +501,45 @@
   .gate button { width: 100%; height: 44px; border: 0; border-radius: 10px; background: #1e3a5f; color: #fff; font: 600 16px system-ui, sans-serif; }
   .gate[hidden] { display: none; }
   .gate .err { color: #c0392b; font-size: 13px; min-height: 18px; }
+  /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
+  .maplibregl-ctrl-group button { color: #1e3a5f; }
+  .maplibregl-ctrl button svg.ico { display: block; margin: auto; width: 20px; height: 20px; }
+  .maplibregl-ctrl button span[aria-hidden] { display: block; line-height: 0; }
+  body .maplibregl-ctrl-group button.on, body .vfly button.on, body .maplibregl-ctrl-group button.btn-var.on, body .maplibregl-ctrl-group button.btn-slope.on,
+  body .maplibregl-ctrl-group button.btn-ski.on { background: #1e3a5f !important; color: #fff !important; box-shadow: inset 0 0 0 2px #e8a33d !important; }
+  .maplibregl-ctrl-group button.btn-sec[aria-label^="Aludes"] { color: #c0392b; }
+  @media (max-width: 600px) { .maplibregl-ctrl button svg.ico { width: 18px; height: 18px; } }
+  .maplibregl-ctrl-group button.btn-grp::before { border-left-color: rgba(30,58,95,.55) !important; border-bottom-color: rgba(30,58,95,.55) !important; }
+  .maplibregl-ctrl-group button.on.btn-grp::before { border-left-color: rgba(255,255,255,.7) !important; border-bottom-color: rgba(255,255,255,.7) !important; }
+
+  /* Pantalla de carga: logo, «SNOWING» y copos cayendo (Jorge 2026-11-28) */
+  #splash { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at 50% 40%, #2c5282 0%, #1e3a5f 55%, #132640 100%); color: #fff; overflow: hidden;
+    transition: opacity .6s ease; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash img { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 10px 40px rgba(0,0,0,.45); position: relative; z-index: 1;
+    animation: splash-pop .8s ease-out both; }
+  #splash .word { font: 700 30px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .42em; padding-left: .42em; position: relative; z-index: 1;
+    animation: splash-pulse 1.8s ease-in-out infinite; }
+  #splash .sub { font: 500 12px system-ui, sans-serif; letter-spacing: .25em; opacity: .65; position: relative; z-index: 1; }
+  #splash i { position: absolute; top: -20px; color: #fff; font-style: normal; pointer-events: none; animation: splash-fall linear infinite; }
+  @keyframes splash-fall { to { transform: translate(var(--dx), 110vh) rotate(360deg); } }
+  @keyframes splash-pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes splash-pulse { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { #splash i { display: none; } #splash .word { animation: none; } }
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Cargando Skimo"><img src="icon.svg" alt=""><div class="word">SNOWING</div><div class="sub">SKIMO · VAL D'ARAN</div></div>
+<script>
+(() => { const sp = document.getElementById("splash"); const N = innerWidth < 600 ? 45 : 90;
+  for (let i = 0; i < N; i++) { const e = document.createElement("i"); e.textContent = Math.random() < .5 ? "❄" : "•";
+    const z = Math.random(); e.style.cssText = `left:${Math.random() * 100}%;font-size:${6 + z * 16}px;opacity:${.35 + z * .6};--dx:${(Math.random() - .5) * 120}px;animation-duration:${4 + (1 - z) * 7}s;animation-delay:${-Math.random() * 10}s`;
+    sp.appendChild(e); }
+  window.__hideSplash = () => { if (!sp.isConnected || sp.classList.contains("hide")) return; sp.classList.add("hide"); setTimeout(() => sp.remove(), 700); };
+  setTimeout(window.__hideSplash, 20000);   // por si algo falla, nunca se queda tapando
+})();
+</script>
 <!-- Contraseña de entrada (pedido por Jorge 2026-11-28). La huella la pone deploy-web.yml desde el secreto
      SKIMO_WEB_PASSWORD; si no hay secreto, no se pide nada. Se pide una vez por dispositivo.
      Es una barrera para curiosos: los datos siguen en un repositorio publico. -->
@@ -850,6 +886,40 @@
   const h = await slopeFile.getHeader();
   const bounds = [[h.minLon, h.minLat], [h.maxLon, h.maxLat]];
 
+
+  // ---------- Iconos propios (Jorge 2026-11-28: «en línea con el logo»): dibujos de línea en el azul del logo, en lugar de emojis ----------
+  const ICO = {
+    "🗺": '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    "⛰": '<path d="M2 20l7-12.5 4.2 6.3 3-4L22 20z"/><path d="M6.6 11.6 9 12.8l2-1.6"/>',
+    "🥾": '<path d="M4 20.5c2.5-.6 3.6-3 6-3.8s5-.7 6.2-3.6" stroke-dasharray="2.2 2.6"/><path d="M17 12.5V3.5"/><path d="M17 4h4.5l-1.4 2 1.4 2H17"/>',
+    "🚡": '<path d="M2 5.5 22 2.5"/><path d="M12 4v3.5"/><rect x="6.5" y="7.5" width="11" height="11" rx="2.2"/><path d="M6.5 12.5h11M12 12.5v6"/>',
+    "⚠": '<path d="M12 3.2 22 20.5H2z"/><path d="M12 9.5v5.2M12 17.6v.01"/>',
+    "📷": '<rect x="2.5" y="7" width="19" height="13" rx="2.2"/><path d="M8 7l1.6-3h4.8L16 7"/><circle cx="12" cy="13.5" r="3.6"/>',
+    "🧭": '<circle cx="12" cy="12" r="9.2"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z"/>',
+    "📥": '<path d="M12 3v11M7.5 9.6 12 14l4.5-4.4"/><path d="M4 15.5v3.5a1.2 1.2 0 0 0 1.2 1.2h13.6a1.2 1.2 0 0 0 1.2-1.2v-3.5"/>',
+    "🌦": '<circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.2 4.2l.7.7M11.8 4.2l-.7.7"/><path d="M9.5 19a3.8 3.8 0 0 1-.4-7.6 5 5 0 0 1 9.6 1.3A3.2 3.2 0 0 1 18.5 19z"/>',
+    "📡": '<circle cx="12" cy="12" r="1.6"/><path d="M12 12l6-6"/><path d="M4.5 12a7.5 7.5 0 0 1 7.5-7.5M7.8 12A4.2 4.2 0 0 1 12 7.8"/><path d="M19.5 12a7.5 7.5 0 0 1-7.5 7.5" opacity=".55"/>',
+    "🌡": '<path d="M10 14.3V5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9.5v7.5"/>',
+    "💨": '<path d="M3 8.5h10a3 3 0 1 0-3-3"/><path d="M3 12.5h15a3 3 0 1 1-3 3"/><path d="M3 16.5h6"/>',
+    "🌬": '<path d="M3 7h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 11h17.5"/><path d="M3 15h11a2.5 2.5 0 1 1-2.5 2.5"/><path d="M17.5 15H21"/>',
+    "❄": '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.6 3.8 12 6.2l2.4-2.4M9.6 20.2 12 17.8l2.4 2.4"/>',
+    "🌨": '<path d="M7 14.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.5 3.3 3.3 0 0 1-.1 6.5z"/><path d="M8 18.3h.01M12 17.6h.01M16 18.3h.01M10 21.2h.01M14 21.2h.01" stroke-width="2.6"/>',
+    "🌧": '<path d="M7 14.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.5 3.3 3.3 0 0 1-.1 6.5z"/><path d="M8.5 17.5l-1.2 3.2M12.5 17.5l-1.2 3.2M16.5 17.5l-1.2 3.2"/>',
+    "☁": '<path d="M6.5 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.6 1.6 3.7 3.7 0 0 1 0 7.4z"/>',
+    "🧊": '<path d="M2 20.5l7-12 4.2 6.2 3-4 5.8 9.8z"/><path d="M2 12.5h20" stroke-dasharray="2.4 2.4"/>',
+    "☀": '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',
+    "🎿": '<path d="M5.2 2.8c-1.2.9-.9 2 .1 3.2L18.6 21"/><path d="M18.8 2.8c1.2.9.9 2-.1 3.2L5.4 21"/><path d="M8.5 9.5l7 0" stroke-width="1.4" opacity=".6"/>',
+    "slope": '<path d="M3 20h18V5.5z"/><path d="M14.6 20a6.5 6.5 0 0 0-1.2-3.8"/>',
+    "road": '<path d="M9.3 3h5.4L21 21H3z"/><path d="M12 5v2.6M12 10.2v3M12 16v3"/>',
+  };
+  const icoKey = t => t.replace(/\uFE0F/g, "").trim();
+  const icoSvg = k => `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
+  const svgify = root => root?.querySelectorAll?.(".maplibregl-ctrl button span[aria-hidden]").forEach(sp => {
+    const k = icoKey(sp.textContent); if (ICO[k]) sp.innerHTML = icoSvg(k);
+  });
+  new MutationObserver(ms => { for (const m of ms) if (m.addedNodes.length) { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; svgify(t?.closest?.(".maplibregl-ctrl") || t); } })
+    .observe(document.body, { childList: true, subtree: true });
+
   const map = new maplibregl.Map({
     container: "map",
     bounds, fitBoundsOptions: { padding: 20 },
@@ -1050,6 +1120,8 @@
   map.on("idle", applyPending);
   // Añade capas propias en cuanto el estilo está listo ("style.load"), sin esperar a "load", que en 3D o con
   // red lenta puede tardar mucho (espera a todas las teselas). Cada bloque va aislado: si uno falla, los demás siguen.
+  // pantalla de carga fuera en cuanto el mapa está pintado (o a los 8 s si tarda)
+  map.once("idle", () => window.__hideSplash?.()); map.once("load", () => setTimeout(() => window.__hideSplash?.(), 8000));
   const onStyle = fn => {
     const run = () => { try { fn(); } catch (e) { console.error(e); } applyPending(); };
     if (map.style?._loaded) run(); else map.once("style.load", run);
@@ -1584,7 +1656,7 @@ ${pts}
       if (id === "aludes") {   // botón directo (debajo de Aludes, Jorge 2026-11-28): pendiente de aludes (≥25°) encendida/apagada (Jorge 2026-11-28)
         const sb = document.createElement("button"); sb.type = "button"; sb.className = "btn-emoji btn-slope"; sb.title = "Pendiente ≥25°";
         sb.setAttribute("aria-label", "Pendiente de aludes (≥25°)");
-        sb.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style="display:block;margin:auto"><path d="M3 20 L21 20 L21 5 Z" fill="#ff8c28" stroke="#b41446" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 20 A7 7 0 0 0 13 15.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>`;
+        sb.innerHTML = icoSvg("slope");
         sb.onclick = () => { const cb = document.getElementById("slopeaval"); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); };
         d.appendChild(sb);
       }
@@ -2960,11 +3032,7 @@ ${pts}
       roadsBtn = document.createElement("button"); roadsBtn.className = "btn-roads"; roadsBtn.type = "button";
       roadsBtn.title = "Carreteras: túnel de Vielha y Port de la Bonaigua"; roadsBtn.setAttribute("aria-label", roadsBtn.title);
       // Carretera de montaña en perspectiva (asfalto gris, bordes blancos y línea central discontinua)
-      roadsBtn.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" style="display:block;margin:auto">
-        <path d="M9.2 2.5h5.6L21.5 21.5h-19z" fill="#4a5059"/>
-        <path d="M9.2 2.5 2.5 21.5M14.8 2.5l6.7 19" stroke="#fff" stroke-width="1.1" fill="none"/>
-        <path d="M12 3.5v3.2M12 9v4M12 15.5v5" stroke="#ffd23f" stroke-width="1.6" fill="none"/>
-      </svg><span class="rdot"></span>`;
+      roadsBtn.innerHTML = icoSvg("road") + `<span class="rdot"></span>`;
       roadsBtn.onclick = () => { roadsBox.hidden = !roadsBox.hidden; roadsBtn.classList.toggle("on", !roadsBox.hidden); placeRoads(); };
       div.appendChild(roadsBtn); return div;
     }, onRemove() {}
