@@ -272,6 +272,13 @@
     .measure .m-btns button { min-height: 32px; font-size: 12px; }
     body.measuring .wxbar, body.measuring .maplibregl-ctrl-bottom-right { visibility: hidden; }
   }
+  .vgrp { position: relative; }
+  .vfly { position: absolute; right: calc(100% + 6px); top: 0; display: flex; gap: 4px; padding: 0; }
+  .vfly[hidden] { display: none; }
+  .vfly button { border-radius: 8px !important; background: var(--bg) !important; box-shadow: 0 1px 5px rgba(0,0,0,.35) !important; }
+  .vgrp.open .ctl-label { display: none; }
+  .maplibregl-ctrl-group button.btn-grp::before { content: ""; position: absolute; left: 2px; bottom: 2px; border: 3px solid transparent;
+    border-left-color: rgba(0,0,0,.45); border-bottom-color: rgba(0,0,0,.45); }   /* esquina: indica que se despliega */
   .fc-inline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
   .fc-inline #fc-place { font-weight: 600; }
   .fc-inline #fc-meta { color: var(--muted); font-size: 11px; }
@@ -2620,9 +2627,34 @@ ${pts}
   const varsControl = { onAdd() { return varsEl; }, onRemove() {} };
   const modelsEl = document.getElementById("wx-models");
   const daysEl = document.getElementById("wx-days"), bubble = document.getElementById("wx-bubble"), cardEl = document.getElementById("wx-card");
-  varsEl.innerHTML = WXV.map(([v, ic, n]) => `<button type="button" class="btn-emoji btn-var" data-v="${v}" title="${n}" aria-label="${n}"><span aria-hidden="true">${ic}</span></button>`).join("");
+  // Grupos (Jorge 2026-11-28: no cabían): en la columna solo un botón por familia; al tocarlo se abren los demás a su izquierda
+  const WXG = [["nieve", "Nieve", ["snow_acc", "snowfall"]], ["agua", "Agua", ["precipitation"]], ["viento", "Viento", ["wind_speed_10m", "wind_gusts_10m"]],
+    ["temp", "Temperatura", ["temperature_2m", "freezing_level_height", "cloud_cover"]]];
+  const WXI = Object.fromEntries(WXV.map(([v, ic, n]) => [v, { ic, n }]));
+  const grpOf = v => WXG.find(g => g[2].includes(v));
+  const grpSel = {};   // última variable elegida de cada grupo
+  const vBtn = v => `<button type="button" class="btn-emoji btn-var" data-v="${v}" title="${WXI[v].n}" aria-label="${WXI[v].n}"><span aria-hidden="true">${WXI[v].ic}</span></button>`;
+  varsEl.innerHTML = WXG.map(([g, n, vs]) => `<div class="vgrp" data-g="${g}"><button type="button" class="btn-emoji btn-var btn-grp" data-g="${g}" title="${n}" aria-label="${n}" aria-expanded="false"><span aria-hidden="true">${WXI[vs[0]].ic}</span></button><div class="vfly" data-g="${g}" hidden>${vs.map(vBtn).join("")}</div></div>`).join("")
+    + ["sun", "snow_state"].map(vBtn).join("");
+  const closeFly = () => varsEl.querySelectorAll(".vgrp").forEach(gr => { gr.classList.remove("open"); gr.querySelector(".vfly").hidden = true; gr.querySelector(".btn-grp").setAttribute("aria-expanded", "false"); });
+  const pickVar = v => {
+    const wt = document.getElementById("wxtemp");
+    wxVarEl.value = v; wxVarEl.dispatchEvent(new Event("change"));
+    if (!wt.checked) { wt.checked = true; wt.dispatchEvent(new Event("change")); }
+  };
   varsEl.onclick = e => {
+    const gb = e.target.closest(".btn-grp");
+    if (gb) {   // botón del grupo: lo elige (la última del grupo) y abre los demás; si ya está activo y abierto, apaga el mapa
+      const g = WXG.find(x => x[0] === gb.dataset.g), gr = gb.closest(".vgrp"), open = gr.classList.contains("open");
+      const wt = document.getElementById("wxtemp"), active = wt.checked && g[2].includes(wxVarEl.value);
+      if (active && open) { closeFly(); wt.checked = false; wt.dispatchEvent(new Event("change")); return; }
+      closeFly(); gr.classList.add("open"); gr.querySelector(".vfly").hidden = false; gb.setAttribute("aria-expanded", "true");
+      if (!active) pickVar(grpSel[g[0]] || g[2][0]);
+      return;
+    }
     const b = e.target.closest("[data-v]"); if (!b || b.disabled) return;
+    if (b.closest(".vfly")) { const g = grpOf(b.dataset.v); grpSel[g[0]] = b.dataset.v; closeFly(); pickVar(b.dataset.v); return; }
+    closeFly();
     // Como en Windy: tocar la variable que ya está activa apaga el mapa del tiempo; cualquier otra lo enciende con ella
     const wt = document.getElementById("wxtemp");
     if (wt.checked && wxVarEl.value === b.dataset.v) { wt.checked = false; wt.dispatchEvent(new Event("change")); return; }
@@ -2653,7 +2685,13 @@ ${pts}
   const wxUi = () => {
     const on = document.getElementById("wxtemp").checked;
     varsEl.hidden = false; cardEl.hidden = !on; document.body.classList.toggle("wx-on", on);   // variables siempre visibles
-    varsEl.querySelectorAll("button").forEach(b => {
+    for (const [g, , vs] of WXG) {
+      const gb = varsEl.querySelector(`.btn-grp[data-g="${g}"]`); if (!gb) continue;
+      const cur = vs.includes(wxVarEl.value) ? wxVarEl.value : (grpSel[g] || vs[0]);
+      gb.querySelector("span").textContent = WXI[cur].ic;
+      gb.classList.toggle("on", on && vs.includes(wxVarEl.value));
+    }
+    varsEl.querySelectorAll("button[data-v]").forEach(b => {
       b.classList.toggle("on", on && b.dataset.v === wxVarEl.value);
       b.disabled = on && !!tGrid && !tGrid.v?.[b.dataset.v] && !WXF.find(f => f.id === b.dataset.v)?.custom;   // este modelo no da esa variable
     });
@@ -2865,7 +2903,7 @@ ${pts}
       div.appendChild(roadsBtn); return div;
     }, onRemove() {}
   }, "bottom-right");
-  map.addControl(radarControl, "top-right");
+  varsEl.querySelector('.vfly[data-g="agua"]')?.appendChild(radarBtn);   // el radar va con la lluvia (grupo Agua)
   map.addControl(secControl, "top-right");
   map.addControl(varsControl, "top-right");
   map.addControl(offlineControl, "bottom-right");
@@ -2893,7 +2931,7 @@ ${pts}
     "Carreteras: túnel de Vielha y Port de la Bonaigua": "Carreteras", "Radar de lluvia y nieve": "Radar",
     "Capas del terreno": "Terreno", "Aludes · Lauegi": "Aludes" };
   document.querySelectorAll(".maplibregl-ctrl-top-right button").forEach(b => {
-    const t = b.title || b.getAttribute("aria-label"); if (!t || b.querySelector(".ctl-label")) return;
+    const t = b.title || b.getAttribute("aria-label"); if (!t || b.querySelector(".ctl-label") || b.closest(".vfly")) return;
     const s = document.createElement("span"); s.className = "ctl-label"; s.setAttribute("aria-hidden", "true");
     s.textContent = SHORT[t] || t; b.appendChild(s); b.removeAttribute("title");   // sin el globo del navegador encima
   });
