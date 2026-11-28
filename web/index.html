@@ -423,6 +423,7 @@
   .maplibregl-ctrl-top-right { padding-left: 150px; pointer-events: none; }
   .maplibregl-ctrl-top-right .maplibregl-ctrl { pointer-events: auto; overflow: visible; }
   .maplibregl-ctrl-top-right button { position: relative; overflow: visible; }
+  @media (max-width: 600px) { body .ctl-label { opacity: 0; pointer-events: none; transition: opacity .4s; } body.lbl-show .ctl-label { opacity: 1; pointer-events: auto; } }
   .ctl-label { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap;
     font: 600 13px system-ui, -apple-system, sans-serif; color: #fff; pointer-events: none;
     text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6); }
@@ -3335,6 +3336,9 @@ ${pts}
   { const al = secBtns.aludes?.querySelector(".ctl-label");
     if (al) { al.classList.add("ctl-link"); al.onclick = e => { e.stopPropagation(); setSec(openSec === "aludes" ? null : "aludes"); };
       window.__setAludesLabel = t => { al.textContent = t; }; if (window.__aludesText) al.textContent = window.__aludesText; } }   // iconos de capas: debajo de todo en la columna derecha
+  // Móvil (Jorge 2026-11-29): los nombres ocupaban media pantalla; se ven 4 s al entrar y 3 s tras tocar un botón de la columna
+  { let tm = null; const show = ms => { document.body.classList.add("lbl-show"); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove("lbl-show"), ms); };
+    show(4000); document.querySelector(".maplibregl-ctrl-top-right")?.addEventListener("click", () => show(3000), true); }
   const placeRoads = () => {
     if (!roadsBtn) return;
     const b = roadsBtn.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
