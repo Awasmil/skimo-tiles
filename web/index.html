@@ -281,7 +281,7 @@
     border-left-color: rgba(0,0,0,.45); border-bottom-color: rgba(0,0,0,.45); }   /* esquina: indica que se despliega */
   .maplibregl-ctrl-group button.btn-ski.on { background: #fff1d6; }
   /* Columna centrada en vertical entre el borde de arriba y el bloque de la esquina (Jorge 2026-11-28) */
-  .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 76px); max-height: none !important;
+  .maplibregl-ctrl-top-right { bottom: calc(max(34px, calc(env(safe-area-inset-bottom) + 24px)) + 60px); max-height: none !important;
     display: flex; flex-direction: column; align-items: flex-end; }
   .maplibregl-ctrl-top-right > .maplibregl-ctrl:first-child { margin-top: auto !important; }
   .maplibregl-ctrl-top-right > .maplibregl-ctrl:last-child { margin-bottom: auto !important; }
@@ -1175,6 +1175,7 @@
   // ---------- Pistas y remontes de Baqueira-Beret (OSM, ski.yml) ----------
   const SKI_URL = "https://raw.githubusercontent.com/Awasmil/skimo-tiles/main/data/ski.geojson";
   let skiOn = true;
+  const SKI_LAYERS = ["ski-piste", "ski-piste-free", "ski-lift", "ski-lift-drag", "ski-lift-label", "ski-piste-label"];
   (async () => {
     let cache = null, gj = null; try { cache = await caches.open("skimo-data"); } catch {}
     try { const r = await fetch(SKI_URL, { cache: "no-cache" }); if (!r.ok) throw 0; if (cache) try { await cache.put(SKI_URL, r.clone()); } catch {} gj = await r.json(); }
@@ -1184,24 +1185,28 @@
       map.addSource("ski", { type: "geojson", data: gj, attribution: "Pistas y remontes © OpenStreetMap" });
       const before = map.getLayer("osm-river") ? "osm-river" : undefined;
       const DIFF = ["match", ["get", "diff"], "novice", "#2ca25f", "easy", "#2b6cb0", "intermediate", "#d7191c", "advanced", "#111111", "expert", "#111111", "freeride", "#f07c00", "#7b3294"];
-      map.addLayer({ id: "ski-piste", type: "line", source: "ski", filter: ["==", ["get", "kind"], "piste"], minzoom: 11,
-        layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": DIFF, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 3.2], "line-opacity": 0.85,
-          "line-dasharray": ["case", ["==", ["get", "diff"], "freeride"], ["literal", [2, 2]], ["literal", [1, 0]]] } }, before);
-      map.addLayer({ id: "ski-lift", type: "line", source: "ski", filter: ["==", ["get", "kind"], "lift"], minzoom: 11,
-        paint: { "line-color": "#222", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 15, 2.2],
-          "line-dasharray": ["case", ["match", ["get", "lift"], ["drag_lift", "t-bar", "j-bar", "platter", "rope_tow", "magic_carpet"], true, false], ["literal", [3, 2]], ["literal", [1, 0]]] } }, before);
+      // MapLibre 4 no admite line-dasharray por dato: una capa continua y otra discontinua
+      const PW = ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 3.2], LW = ["interpolate", ["linear"], ["zoom"], 11, 1, 15, 2.2];
+      const isFree = ["==", ["get", "diff"], "freeride"], isDrag = ["in", ["get", "lift"], ["literal", ["drag_lift", "t-bar", "j-bar", "platter", "rope_tow", "magic_carpet"]]];
+      map.addLayer({ id: "ski-piste", type: "line", source: "ski", filter: ["all", ["==", ["get", "kind"], "piste"], ["!", isFree]], minzoom: 11,
+        layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": DIFF, "line-width": PW, "line-opacity": 0.85 } }, before);
+      map.addLayer({ id: "ski-piste-free", type: "line", source: "ski", filter: ["all", ["==", ["get", "kind"], "piste"], isFree], minzoom: 11,
+        paint: { "line-color": DIFF, "line-width": PW, "line-opacity": 0.85, "line-dasharray": [2, 2] } }, before);
+      map.addLayer({ id: "ski-lift", type: "line", source: "ski", filter: ["all", ["==", ["get", "kind"], "lift"], ["!", isDrag]], minzoom: 11,
+        paint: { "line-color": "#222", "line-width": LW } }, before);
+      map.addLayer({ id: "ski-lift-drag", type: "line", source: "ski", filter: ["all", ["==", ["get", "kind"], "lift"], isDrag], minzoom: 11,
+        paint: { "line-color": "#222", "line-width": LW, "line-dasharray": [3, 2] } }, before);
       map.addLayer({ id: "ski-lift-label", type: "symbol", source: "ski", filter: ["all", ["==", ["get", "kind"], "lift"], ["!=", ["get", "name"], ""]], minzoom: 13,
         layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Medium"], "text-size": 10.5, "symbol-spacing": 300 },
         paint: { "text-color": "#222", "text-halo-color": "rgba(255,255,255,.95)", "text-halo-width": 1.4 } }, before);
       map.addLayer({ id: "ski-piste-label", type: "symbol", source: "ski", filter: ["all", ["==", ["get", "kind"], "piste"], ["!=", ["get", "name"], ""]], minzoom: 14,
         layout: { "symbol-placement": "line", "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 10, "symbol-spacing": 350 },
         paint: { "text-color": DIFF, "text-halo-color": "rgba(255,255,255,.95)", "text-halo-width": 1.3 } }, before);
-      ["ski-piste", "ski-lift", "ski-lift-label", "ski-piste-label"].forEach(l => setVis(l, skiOn));
+      SKI_LAYERS.forEach(l => setVis(l, skiOn));
     });
   })();
   const toggleSki = () => {
-    skiOn = !skiOn; ["ski-piste", "ski-lift", "ski-lift-label", "ski-piste-label"].forEach(l => setVis(l, skiOn));
+    skiOn = !skiOn; SKI_LAYERS.forEach(l => setVis(l, skiOn));
     document.querySelector(".btn-ski")?.classList.toggle("on", skiOn);
   };
 
