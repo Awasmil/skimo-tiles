@@ -1547,7 +1547,7 @@ ${pts}
   const secControl = { onAdd() {
     const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     for (const [id, ico, name] of SECS) {
-      if (id === "offline" || id === "tiempo") continue;   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
+      if (id === "offline" || id === "tiempo" || id === "recom") continue;   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
       b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
       b.innerHTML = `<span aria-hidden="true">${ico}</span>`;
@@ -2949,7 +2949,7 @@ ${pts}
     }, onRemove() {}
   }, "bottom-right");
   varsEl.querySelector('.vfly[data-g="agua"]')?.appendChild(radarBtn);
-  if (secBtns.recom) varsEl.querySelector('.vfly[data-g="estado"]')?.appendChild(secBtns.recom);   // Caras y horas, junto al estado de la nieve   // el radar va con la lluvia (grupo Agua)
+  varsEl.querySelector('.vfly[data-g="estado"]')?.appendChild(secBtns.recom || mkSecBtn(...SECS.find(x => x[0] === "recom")));   // Caras y horas, junto al estado de la nieve   // el radar va con la lluvia (grupo Agua)
   map.addControl(secControl, "top-right");
   map.addControl(varsControl, "top-right");
   map.addControl(offlineControl, "bottom-right");
