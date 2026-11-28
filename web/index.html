@@ -124,7 +124,7 @@
   @media (prefers-color-scheme: dark) { .sidepanel { background: #181c22; } }
   .sidepanel iframe { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
   /* Webcam sola: solo el recuadro de la cámara, sin pestañas, textos ni marco; una ✕ flotante para cerrar */
-  .sidepanel.bare { background: transparent !important; box-shadow: none !important; padding: 0 !important; }
+  .sidepanel.bare { background: transparent !important; box-shadow: none !important; padding: 0 !important; z-index: 8; }
   .sidepanel.bare .sp-tabs, .sidepanel.bare #sp-open, .sidepanel.bare #sp-src { display: none !important; }
   .sidepanel.bare .sp-head { position: absolute; top: 8px; right: 8px; z-index: 1; }
   .sidepanel.bare #sp-close { width: 34px; height: 34px; min-width: 0 !important; min-height: 0 !important; border-radius: 50% !important;
