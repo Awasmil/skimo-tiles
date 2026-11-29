@@ -1,0 +1,24 @@
+{
+"at": "2026-11-29T09:20:12Z",
+"date": "29/11/2026",
+"url": "https://meteoaran.com/es/forecast",
+"headline": "Domingo con predominio de los cielos cubiertos, algunos claros y precipitaciones muy débiles a últimas horas.",
+"days": [
+{
+"title": "Domingo 29 de noviembre",
+"text": "La jornada comenzará con nubes altas, que podrían dejar algunos momentos de sol velado. Durante la tarde se producirá un aumento de la nubosidad. Posibilidad de alguna precipitación muy débil hacia últimas horas y primeras de la noche. Cota de nieve que rondará los 1.900 metros, con acumulaciones inapreciables. Brisas del norte. Temperaturas mínimas frías mientras que las máximas se situarán en valores normales para finales de noviembre.",
+"temps": {
+"Betren": "2 °C / 10 °C",
+"Salardú": "1 °C / 9 °C"
+}
+},
+{
+"title": "Lunes 30 de noviembre",
+"text": "Durante las primeras horas todavía podrían quedar algunos bancos de nieblas en zonas bajas, que provocarían mar de nubes, mientras que el resto de la jornada será soleada. Las temperaturas continuarán en valores normales para las época.",
+"temps": {
+"Betren": "2 °C / 9 °C",
+"Salardú": "1 °C / 8 °C"
+}
+}
+]
+}
