@@ -1,0 +1,95 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "En particular en las laderas muy inclinadas solanas: A consecuencia del aumento de la temperatura diurna y la radiación solar, en el transcurso de la jornada son posibles algunas purgas de nieve húmeda sin cohesión. Las placas de viento de tamaño más bien pequeño de los últimos días pueden de manera aislada aún desencadenarse especialmente en la zona marginal en laderas umbrías extremas en altitud.",
+    "highlights": "Aún son posibles de manera aislada purgas de nieve húmeda."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "SW",
+      "SE",
+      "S"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "loose"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2000",
+      "upperBound": "2300"
+     },
+     "frequency": "none",
+     "problemType": "wet_snow",
+     "snowpackStability": "very_poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "46f2e9a0-cf4f-4d25-9648-278ebb4d7eb6",
+   "customData": {
+    "ALBINA": {
+     "mainDate": "2026-11-30"
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-11-29T16:00:00+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. En las laderas umbrías: El manto de nieve es cada vez más blando. Este consiste en cristales facetados. En muchos lugares en general no hay suficiente nieve para la práctica de los deportes de invierno."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "El peligro de purgas de nieve húmeda disminuirá progresivamente tan solo durante la noche.",
+     "tendencyType": "steady",
+     "validTime": {
+      "endTime": "2026-12-01T16:00:00+00:00",
+      "startTime": "2026-11-30T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": false,
+   "validTime": {
+    "endTime": "2026-11-30T16:00:00+00:00",
+    "startTime": "2026-11-29T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "Domingo: Ha caído poca neve. El lunes será bastante soleado."
+   }
+  }
+ ]
+}
