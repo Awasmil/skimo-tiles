@@ -1026,7 +1026,7 @@
   <label><input type="radio" name="base" value="map"> Mapa</label>
   <label><input type="radio" name="base" value="pnoa"> Ortofoto (PNOA)</label>
   <label><input type="radio" name="base" value="winter"> Satélite invierno <span id="sat-date" style="color:var(--muted);font-size:12px"></span></label>
-  <label><input type="radio" name="base" value="synth"> Invierno sintético · 25 cm <span style="color:var(--muted);font-size:12px">(pleno invierno: ortofoto ICGC + nieve por encima de ~1500 m, roca en paredes; estimación, con red)</span></label>
+  <label><input type="radio" name="base" value="synth"> Invierno <span style="color:var(--muted);font-size:12px">(estimación en grises, como Strava: relieve de 2 m + ortofoto; también sin conexión)</span></label>
   </section><section class="sec" data-sec="capas"><h2>Capas</h2>
   <label><input type="checkbox" id="hillshade" checked> Sombreado</label>
   <label><input type="checkbox" id="slopeaval" checked> Pendiente de aludes (≥25°)</label>
@@ -1165,7 +1165,7 @@
   // sin pasar por la red. Si hay una copia guardada, se usa siempre (aunque haya version nueva).
   const OFFLINE_CACHE = "skimo-offline";
   const PM_FILES = ["aran-base", "aran-terrain", "aran-slope", "aran-slope-aval", "aran-aspect", "aran-contours",
-    "aran-osm", "aran-routes", "aran-aludes", "aran-sat-winter"].map(n => n + ".pmtiles");
+    "aran-osm", "aran-routes", "aran-aludes", "aran-sat-winter", "aran-synwinter"].map(n => n + ".pmtiles");
   const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
   const offlineCache = "caches" in window ? await caches.open(OFFLINE_CACHE).catch(() => null) : null;
@@ -1460,11 +1460,11 @@
   }));
   onStyle(() => {
     if (map.getSource("synwinter")) return;
-    map.addSource("synwinter", { type: "raster", tiles: ["synwinter://{z}/{x}/{y}"], tileSize: 256, minzoom: 12, maxzoom: 19,
-      attribution: "Invierno sintético: ortofoto © ICGC (CC BY 4.0) + relieve IGN" });
-    map.addLayer({ id: "synwinter", type: "raster", source: "synwinter", minzoom: 12, layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } },
-      map.getLayer("satwinter") ? undefined : undefined);
-    // justo encima del satélite de invierno
+    // Invierno sintético en grises (estilo Strava): MDT 2 m + ortofoto, generado en Actions hasta z16; se guarda sin conexión
+    map.addSource("synwinter", { type: "raster", url: usingOffline && !pmFiles["aran-synwinter.pmtiles"]   // copia guardada antigua sin este fichero: de la red
+        ? "pmtiles://" + new URL(deployedDir, location.href).href + "aran-synwinter.pmtiles" : pm("aran-synwinter.pmtiles"), tileSize: 256,
+      attribution: "Invierno sintético (estimación): relieve MDT02 © IGN, ortofoto © ICGC / PNOA-IGN (CC BY 4.0)" });
+    map.addLayer({ id: "synwinter", type: "raster", source: "synwinter", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } });
     try { const L = map.getStyle().layers, i = L.findIndex(l => l.id === "satwinter"); if (i >= 0 && L[i + 1]) map.moveLayer("synwinter", L[i + 1].id); } catch {}
     setVis("synwinter", document.querySelector("input[name=base]:checked")?.value === "synth");
   });
@@ -1709,80 +1709,7 @@
   // Altitud leida de las teselas de relieve (terrain-RGB, z13 ~ 14 m); estimacion, no medida.
   const TZ = 13;
   const terrainFile = pmFiles["aran-terrain.pmtiles"] ?? new pmtiles.PMTiles(tilesBase + "aran-terrain.pmtiles");
-  // ---------- Invierno sintético (Jorge 2026-11-29): ortofoto de verano del ICGC (25 cm) + nieve del satélite de invierno (10 m) ----------
-  // Donde el Sentinel-2 del día elegido ve nieve (claro y poco saturado), la ortofoto se pinta de nieve conservando su textura;
-  // los árboles (oscuros y verdes en la ortofoto) se dejan ver. Se calcula en el navegador: no ocupa espacio, necesita red.
-  const satFile = pmFiles["aran-sat-winter.pmtiles"] ?? new pmtiles.PMTiles(tilesBase + "aran-sat-winter.pmtiles");
-  let satMaxZ = null;
-  const satTile = async (z, x, y) => {
-    satMaxZ ??= (await satFile.getHeader()).maxZoom;
-    const zz = Math.min(z, satMaxZ), k = 2 ** (z - zz), X = Math.floor(x / k), Y = Math.floor(y / k);
-    const r = await satFile.getZxy(zz, X, Y); if (!r) return null;
-    const bmp = await createImageBitmap(new Blob([r.data])), W = 256, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
-    g.imageSmoothingEnabled = true;   // ampliación suave de la parte que toca
-    const px = W / (bmp.width / k); if (px > 3) g.filter = `blur(${Math.min(24, px * 0.7).toFixed(1)}px)`;   // bordes de la nieve suaves, sin cuadros de 10 m
-    g.drawImage(bmp, (x - X * k) * bmp.width / k, (y - Y * k) * bmp.height / k, bmp.width / k, bmp.height / k, 0, 0, W, W);
-    return g.getImageData(0, 0, W, W).data;
-  };
-  const sstep = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  maplibregl.addProtocol("synwinter", async params => {
-    const [z, x, y] = params.url.match(/synwinter:\/\/(\d+)\/(\d+)\/(\d+)/).slice(1).map(Number);
-    const n = 2 ** z, R = 20037508.342789244, sz = 2 * R / n, minx = -R + x * sz, maxy = R - y * sz;
-    const url = `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&SRS=EPSG:3857&BBOX=${minx},${maxy - sz},${minx + sz},${maxy}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg`;
-    // Estilo «pleno invierno» (Jorge 2026-11-29, como la capa de invierno de Strava): nieve en todo lo que está por encima
-    // de ~1500 m, salvo paredes muy empinadas (roca) y las copas de los árboles; la nieve lleva el relieve con luz del noroeste.
-    // Ya no depende del satélite del día (salía a manchas). Es una estimación, no una foto de invierno.
-    const geoP = (async () => {
-      const dz = Math.max(0, z - TZMAX), px = x >> dz, py = y >> dz, fz = 2 ** dz;
-      const t = await terrainGrad(Math.min(z, TZMAX), px, py); if (!t) return null;
-      const O = 64, W = t.W, offX = (x - px * fz) * W / fz, offY = (y - py * fz) * W / fz, sc = W / fz / O;
-      const H = new Float32Array(O * O), GX = new Float32Array(O * O), GY = new Float32Array(O * O);
-      for (let j = 0; j < O; j++) for (let i = 0; i < O; i++) { const k = j * O + i, fx = offX + (i + 0.5) * sc, fy = offY + (j + 0.5) * sc;
-        H[k] = sample(t.H, W, fx, fy); GX[k] = sample(t.GX, W, fx, fy); GY[k] = sample(t.GY, W, fx, fy); }
-      return { O, H, GX, GY };
-    })().catch(() => null);
-    const [orto, geo] = await Promise.all([fetch(url, { signal: params.signal }).then(r => r.ok ? r.blob() : null).catch(() => null), geoP]);
-    if (!orto) return { data: await emptyTile };
-    const bmp = await createImageBitmap(orto), c = new OffscreenCanvas(256, 256), g = c.getContext("2d", { willReadFrequently: true });
-    g.drawImage(bmp, 0, 0); const img = g.getImageData(0, 0, 256, 256), o = img.data;
-    const LU = new Float32Array(65536);
-    for (let q = 0; q < 65536; q++) LU[q] = (0.3 * o[4 * q] + 0.59 * o[4 * q + 1] + 0.11 * o[4 * q + 2]) / 255;
-    // máscara de árboles rellena y suavizada (antes salían anillos cuadrados alrededor de cada copa): oscuro y verdoso,
-    // luego desenfoque gaussiano (3 pasadas de caja) para copas redondas y bordes finos de la nieve
-    let TR = new Float32Array(65536);
-    for (let q = 0; q < 65536; q++) { const rr = o[4 * q], g2 = o[4 * q + 1], b2 = o[4 * q + 2], l = LU[q];
-      TR[q] = g2 >= rr * 0.95 && g2 > b2 + 2 && l < 0.27 ? sstep(0.27, 0.13, l) : 0; }
-    const boxBlur = (A, rad) => { const B = new Float32Array(65536), C = new Float32Array(65536), n = 2 * rad + 1;
-      for (let j = 0; j < 256; j++) { let a = 0; for (let i = -rad; i <= rad; i++) a += A[j * 256 + Math.min(255, Math.max(0, i))];
-        for (let i = 0; i < 256; i++) { B[j * 256 + i] = a / n; a += A[j * 256 + Math.min(255, i + rad + 1)] - A[j * 256 + Math.max(0, i - rad)]; } }
-      for (let i = 0; i < 256; i++) { let a = 0; for (let j = -rad; j <= rad; j++) a += B[Math.min(255, Math.max(0, j)) * 256 + i];
-        for (let j = 0; j < 256; j++) { C[j * 256 + i] = a / n; a += B[Math.min(255, j + rad + 1) * 256 + i] - B[Math.max(0, j - rad) * 256 + i]; } }
-      return C; };
-    TR = boxBlur(TR, 1);   // una pasada: copas definidas pero sin bordes de píxel
-    if (geo) for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
-      const p = 4 * (j * 256 + i), fx = (i + 0.5) * geo.O / 256, fy = (j + 0.5) * geo.O / 256;
-      const h = sample(geo.H, geo.O, fx, fy), gx = sample(geo.GX, geo.O, fx, fy), gy = sample(geo.GY, geo.O, fx, fy);
-      const line = sstep(1350, 1650, h);
-      const slopeDeg = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI, rock = sstep(40, 54, slopeDeg);
-      const r = o[p], gg = o[p + 1], bb = o[p + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * bb) / 255;
-      // árbol: máscara suavizada (los lagos, azules, y los prados, más claros, se cubren de nieve)
-      const tree = sstep(0.25, 0.7, TR[j * 256 + i]);
-      // Estilo Strava (Jorge 2026-11-29): todo en grises, relieve marcado con luz del NO (exagerado ×2), nieve blanca al sol y gris en
-      // sombra, árboles casi negros, roca gris con su textura. Por debajo de la cota de nieve, la ortofoto en grises con el mismo relieve.
-      const ex = 2, nlen = Math.hypot(ex * gx, ex * gy, 1), sh = Math.max(0, Math.min(1, (0.5 * ex * gx + 0.5 * ex * gy + 0.707) / nlen / 0.707));   // llano = 1
-      const shade = 0.4 + 0.6 * Math.min(1, sh * 1.03);
-      const base = Math.min(255, (0.35 + 0.9 * lo) * 255 * (0.45 + 0.55 * sh));   // ortofoto en grises + relieve
-      const snowV = 255 * Math.min(1, shade * (0.97 + 0.06 * lo));
-      const treeV = 38 + 70 * lo * (0.55 + 0.45 * sh);
-      const rockV = Math.min(255, (0.45 + 0.75 * lo) * 255 * (0.45 + 0.55 * sh));
-      let v = base * (1 - line) + snowV * line;
-      v = v * (1 - rock * line) + rockV * rock * line;
-      v = v * (1 - tree) + treeV * tree;
-      o[p] = v * 0.97; o[p + 1] = v * 0.985; o[p + 2] = Math.min(255, v * 1.01 + 3);   // apenas azulado
-    }
-    g.putImageData(img, 0, 0);
-    return { data: await (await c.convertToBlob({ type: "image/jpeg", quality: 0.86 })).arrayBuffer() };
-  });
+  // Invierno sintético: ya no se calcula aquí; viene hecho de GitHub Actions (aran-synwinter.pmtiles, relieve de 2 m)
   const tileCache = new Map();
   const tileData = (x, y) => {
     const k = x + "/" + y;
