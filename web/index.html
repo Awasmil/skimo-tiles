@@ -4062,7 +4062,7 @@ ${pts}
       ["Estación Cap de Vaquèira", d0 ? hm(d0.time.replace(/\+0000$/, "Z")) : "–", "cada hora"],
       ["Previsión por cotas (modelo)", hm(tGrid?.at), "cada ~3 h"],
       ["Meteoblue", "en directo", "–"]];
-    H.unshift(`<table class="pt-sched"><tr><th>Fuente</th><th>Actualizado</th><th>Próxima</th></tr>${sched.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
+    H.push(`<div class="pt-note"><b>Actualización de los datos</b></div><table class="pt-sched"><tr><th>Fuente</th><th>Actualizado</th><th>Próxima</th></tr>${sched.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
       <div class="pt-sub" style="margin:2px 0 6px">Para planear mañana, mejor después de las 17:30; el mismo día, después de las 9:00.</div>`);
     el.innerHTML = H.join("");
     document.getElementById("pt-chips")?.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return;
