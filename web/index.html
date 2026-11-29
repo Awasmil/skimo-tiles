@@ -708,6 +708,8 @@
   .pt-chips { flex-wrap: nowrap !important; gap: 3px !important; }
   .pt-chips button { flex: 1 1 0; min-width: 0 !important; padding: 3px 1px !important; font-size: 10px !important; }
   .pt-chips button b { font-size: 12px !important; white-space: nowrap; }
+  .pt-chips button { overflow: hidden; white-space: nowrap; }   /* nada se sale del botón ni pisa al de al lado */
+  @media (max-width: 600px) { .pt-chips button { font-size: 9.5px !important; } .pt-chips button b { font-size: 11px !important; letter-spacing: -0.2px; } }
   /* Móvil, aprovechar el espacio (Jorge 2026-11-29) */
   @media (max-width: 600px) {
     /* fila de arriba: [lupa][parte][hora][tarjeta], la tarjeta hasta el borde derecho */
@@ -4171,7 +4173,7 @@ ${pts}
       const T = tGrid.time, A = tGrid.v.snow_acc, k0 = nowIndex(T), t0 = new Date(T[k0]).getTime(), P = [0.93, 42.70];
       const idxAt = n => { const i = T.findIndex(t => new Date(t).getTime() >= t0 + n * 864e5); return i < 0 ? T.length - 1 : i; };
       const chips = [1, 2, 3, 4, 7, 12, 16].map(n => { const v = bilinear(TG, P[0], P[1], q => A[q][idxAt(n)]); return `<button type="button" data-n="${n}" class="${n === snapN ? "on" : ""}"><span>${n} ${n === 1 ? "día" : "días"}</span><b>${v == null ? "–" : Math.round(v)} cm</b></button>`; }).join("");
-      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<button type="button" id="pt-detail" class="pt-detail"><span>Previsión</span><b>detalle ›</b></button></div>
+      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<button type="button" id="pt-detail" class="pt-detail" title="Previsión detallada"><span>Detalle</span><b>›</b></button></div>
         <canvas id="pt-snap" width="640" height="250"></canvas><div class="pt-leg" style="background:linear-gradient(90deg,${WXF.find(x => x.id === "snow_acc").bar})"></div>
         <div class="pt-legt"><span>cm</span><span>2</span><span>5</span><span>10</span><span>50</span><span>1 m</span><span>3 m</span></div>
         <div class="pt-sub" id="pt-snap-t">Pirineo entero · acumulada desde ahora · estimación (mejor combinación de Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.</div></div>`);
