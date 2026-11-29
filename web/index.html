@@ -1747,9 +1747,21 @@
     for (let q = 0; q < 65536; q++) LU[q] = (0.3 * o[4 * q] + 0.59 * o[4 * q + 1] + 0.11 * o[4 * q + 2]) / 255;
     for (let j = 0; j < 256; j++) { let a1 = 0, a2 = 0; for (let i = 0; i < 256; i++) { const v = LU[j * 256 + i]; a1 += v; a2 += v * v;
       S1[(j + 1) * 257 + i + 1] = S1[j * 257 + i + 1] + a1; S2[(j + 1) * 257 + i + 1] = S2[j * 257 + i + 1] + a2; } }
-    const stdAt = (i, j) => { const x0 = Math.max(0, i - 3), y0 = Math.max(0, j - 3), x1 = Math.min(256, i + 4), y1 = Math.min(256, j + 4), nA = (x1 - x0) * (y1 - y0);
+    const stdAt = (i, j) => { const x0 = Math.max(0, i - 6), y0 = Math.max(0, j - 6), x1 = Math.min(256, i + 7), y1 = Math.min(256, j + 7), nA = (x1 - x0) * (y1 - y0);
       const s1 = S1[y1 * 257 + x1] - S1[y0 * 257 + x1] - S1[y1 * 257 + x0] + S1[y0 * 257 + x0], s2 = S2[y1 * 257 + x1] - S2[y0 * 257 + x1] - S2[y1 * 257 + x0] + S2[y0 * 257 + x0];
       return Math.sqrt(Math.max(0, s2 / nA - (s1 / nA) ** 2)); };
+    // máscara de árboles rellena y suavizada (antes salían anillos cuadrados alrededor de cada copa): oscuro y verdoso en zona rugosa,
+    // luego desenfoque gaussiano (3 pasadas de caja) para copas redondas y bordes finos de la nieve
+    let TR = new Float32Array(65536);
+    for (let q = 0; q < 65536; q++) { const rr = o[4 * q], g2 = o[4 * q + 1], b2 = o[4 * q + 2], l = LU[q];
+      TR[q] = g2 >= rr * 0.92 && g2 >= b2 && l < 0.36 ? sstep(0.36, 0.18, l) * sstep(0.025, 0.06, stdAt(q & 255, q >> 8)) : 0; }
+    const boxBlur = (A, rad) => { const B = new Float32Array(65536), C = new Float32Array(65536), n = 2 * rad + 1;
+      for (let j = 0; j < 256; j++) { let a = 0; for (let i = -rad; i <= rad; i++) a += A[j * 256 + Math.min(255, Math.max(0, i))];
+        for (let i = 0; i < 256; i++) { B[j * 256 + i] = a / n; a += A[j * 256 + Math.min(255, i + rad + 1)] - A[j * 256 + Math.max(0, i - rad)]; } }
+      for (let i = 0; i < 256; i++) { let a = 0; for (let j = -rad; j <= rad; j++) a += B[Math.min(255, Math.max(0, j)) * 256 + i];
+        for (let j = 0; j < 256; j++) { C[j * 256 + i] = a / n; a += B[Math.min(255, j + rad + 1) * 256 + i] - B[Math.max(0, j - rad) * 256 + i]; } }
+      return C; };
+    for (let k = 0; k < 3; k++) TR = boxBlur(TR, 1);
     if (geo) for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
       const p = 4 * (j * 256 + i), fx = (i + 0.5) * geo.O / 256, fy = (j + 0.5) * geo.O / 256;
       const h = sample(geo.H, geo.O, fx, fy), gx = sample(geo.GX, geo.O, fx, fy), gy = sample(geo.GY, geo.O, fx, fy);
@@ -1757,7 +1769,7 @@
       const slopeDeg = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI, rock = sstep(40, 54, slopeDeg);
       const r = o[p], gg = o[p + 1], bb = o[p + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * bb) / 255;
       // árbol = oscuro + verdoso + rugoso (el prado verde oscuro es liso y se cubre de nieve; los lagos, azules, también)
-      const tree = gg >= r * 0.95 && gg > bb && lo < 0.32 ? sstep(0.32, 0.16, lo) * sstep(0.03, 0.07, stdAt(i, j)) : 0;
+      const tree = Math.min(1, TR[j * 256 + i] * 1.6);
       const w = line * (1 - 0.88 * rock) * (1 - 0.82 * tree); if (w <= 0.01) continue;
       // relieve sobre la nieve: normal (-gx, gy, 1), luz del noroeste a 45°
       const nl = Math.hypot(gx, gy, 1), sh = Math.max(0, Math.min(1, (0.5 * gx + 0.5 * gy + 0.707) / nl * 1.15));
