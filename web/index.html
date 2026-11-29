@@ -702,6 +702,10 @@
     body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 112px) !important; }
     body:has(.search.open) .parte-btn { display: none; }
   }
+  /* Parte: días de nieve y «Previsión detallada» en una sola fila (Jorge 2026-11-29) */
+  .pt-chips { flex-wrap: nowrap !important; gap: 3px !important; }
+  .pt-chips button { flex: 1 1 0; min-width: 0 !important; padding: 3px 1px !important; font-size: 10px !important; }
+  .pt-chips button b { font-size: 12px !important; white-space: nowrap; }
   /* Móvil, aprovechar el espacio (Jorge 2026-11-29) */
   @media (max-width: 600px) {
     /* fila de arriba: [lupa][parte][hora][tarjeta], la tarjeta hasta el borde derecho */
@@ -718,10 +722,6 @@
     body .wxbar.windy:not(.wide) .acc { font-size: 0; display: flex; }
     body .wxbar.windy:not(.wide) .acc:not([hidden]) #acc-btns { display: flex; gap: 3px; flex-wrap: nowrap; width: 100%; }
     body .wxbar.windy:not(.wide) .acc button { flex: 1 1 0; padding: 2px 0 !important; font-size: 10.5px !important; min-width: 0; }
-    /* parte: días de nieve en una sola fila */
-    .pt-chips { flex-wrap: nowrap !important; gap: 3px !important; }
-    .pt-chips button { flex: 1 1 0; min-width: 0 !important; padding: 3px 1px !important; font-size: 9.5px !important; }
-    .pt-chips button b { font-size: 11.5px !important; }
   }
   /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
   .maplibregl-ctrl-group button { color: #1e3a5f; }
