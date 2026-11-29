@@ -3078,7 +3078,8 @@ ${pts}
     if (!wt.checked) { wt.checked = true; wt.dispatchEvent(new Event("change")); }
     // Nieve nueva (Jorge 2026-11-29): de entrada, todo el Pirineo en plano y los próximos 4 días acumulados
     if (v === "snow_acc") setTimeout(() => {
-      map.fitBounds([[-1.9, 41.95], [3.3, 43.4]], { pitch: 0, bearing: 0, padding: { top: 70, bottom: 30, left: 20, right: 70 }, duration: 1200 });
+      if (innerWidth < 600) map.easeTo({ center: [0.9, 42.68], zoom: 6.9, pitch: 0, bearing: 0, duration: 1200 });   // móvil: Pirineo central, que se vea
+      else map.fitBounds([[-1.9, 41.95], [3.3, 43.4]], { pitch: 0, bearing: 0, padding: { top: 70, bottom: 30, left: 20, right: 70 }, duration: 1200 });
       let n = 0; const go = () => { const b = accBtns.querySelector('[data-h="96"]'); if (tGrid && b) b.click(); else if (n++ < 40) setTimeout(go, 300); }; go();
     }, 80);
   };
