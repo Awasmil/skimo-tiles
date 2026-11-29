@@ -1019,6 +1019,9 @@
     <label style="padding:1px 0"><input type="checkbox" class="act-sport" value="skimo" checked><span style="background:#1565c0;height:4px;vertical-align:3px"></span>Skimo <b id="act-n-skimo" style="color:var(--muted);font-weight:400"></b></label>
     <label style="padding:1px 0"><input type="checkbox" class="act-sport" value="trail" checked><span style="background:#e65100;height:4px;vertical-align:3px"></span>Trail <b id="act-n-trail" style="color:var(--muted);font-weight:400"></b></label>
     <label style="padding:1px 0"><input type="checkbox" class="act-sport" value="btt" checked><span style="background:#2e7d32;height:4px;vertical-align:3px"></span>BTT <b id="act-n-btt" style="color:var(--muted);font-weight:400"></b></label>
+    <label style="padding:3px 0 1px"><input type="checkbox" id="actsheat"> <b>Mapa de calor</b> (veces que he pasado)</label>
+    <div id="legend-heat" hidden><div class="ramp" style="background:linear-gradient(90deg,#9e1b2a 0%,#e0262b 20%,#fb6b1d 45%,#ffc12b 70%,#fff7c2 100%)"></div>
+      <div class="ramp-ticks"><span>1</span><span>3</span><span>6</span><span>10</span><span>15+</span></div></div>
     <div style="color:var(--muted)" id="act-note">Trail y BTT: las que empiezan en Aran. Skimo: todos. Toca una para ver sus datos.</div>
   </div>
   </section><section class="sec" data-sec="tiempo"><h2>Tiempo (previsión)</h2>
@@ -1457,6 +1460,7 @@
   };
   loadActs().then(gj => {
     if (!gj) { document.getElementById("act-note").textContent = "Aún no hay actividades publicadas (o no hay red)."; return; }
+    actsGJ = gj; if (document.getElementById("actsheat").checked) setTimeout(applyHeat, 0);
     const n = {}; gj.features.forEach(f => n[f.properties.sport] = (n[f.properties.sport] || 0) + 1);
     for (const s of Object.keys(ACT_COL)) document.getElementById("act-n-" + s).textContent = n[s] ? `(${n[s]})` : "(0)";
     onStyle(() => {
@@ -1469,7 +1473,7 @@
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": ["match", ["get", "sport"], "skimo", ACT_COL.skimo, "trail", ACT_COL.trail, ACT_COL.btt],
           "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 15, 3.8], "line-opacity": 0.9 } }, before);
-      const on = document.getElementById("acts").checked;
+      const on = document.getElementById("acts").checked && !document.getElementById("actsheat").checked;
       setVis("acts-casing", on); setVis("acts-line", on);
     });
   });
@@ -1480,6 +1484,74 @@
   document.querySelectorAll(".act-sport").forEach(x => x.addEventListener("change", () => {
     for (const id of ["acts-casing", "acts-line"]) if (map.getLayer(id)) map.setFilter(id, actFilter());
   }));
+
+  // ---------- Mapa de calor de mis actividades (Jorge 2026-11-29): veces que he pasado por cada sitio ----------
+  // Cuadros de ~30 m; cuenta actividades DISTINTAS (una salida que pasa dos veces cuenta una) y suma los cuadros vecinos
+  // para que dos pasadas por la misma ladera a pocos metros cuenten juntas. Cada tramo de ~30 m se colorea con su número.
+  let actsGJ = null;
+  const buildHeat = () => {
+    const on = new Set([...document.querySelectorAll(".act-sport:checked")].map(x => x.value));
+    const DX = 0.0004, DY = 0.0003, key = (i, j) => i * 100000 + j, cells = new Map();
+    const feats = actsGJ.features.filter(f => on.has(f.properties.sport) && f.geometry?.coordinates?.length > 1);
+    const walk = (cs, fn) => {   // recorre la traza en pasos de ~15 m
+      for (let k = 1; k < cs.length; k++) {
+        const [x0, y0] = cs[k - 1], [x1, y1] = cs[k], n = Math.max(1, Math.ceil(Math.hypot((x1 - x0) * 0.74, y1 - y0) / 0.00014));
+        for (let q = 0; q < n; q++) fn(x0 + (x1 - x0) * q / n, y0 + (y1 - y0) * q / n, k, q / n);
+      }
+    };
+    feats.forEach((f, a) => walk(f.geometry.coordinates, (x, y) => {
+      const c = key(Math.floor(x / DX), Math.floor(y / DY)); let set = cells.get(c); if (!set) cells.set(c, set = new Set()); set.add(a);
+    }));
+    const count = (x, y) => { const i = Math.floor(x / DX), j = Math.floor(y / DY), u = new Set();
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const st = cells.get(key(i + di, j + dj)); if (st) st.forEach(v => u.add(v)); }
+      return u.size; };
+    const out = [];
+    for (const f of feats) {   // trozos de ~30 m con su número; los seguidos con el mismo número se juntan
+      const cs = f.geometry.coordinates; let cur = null;
+      for (let k = 1; k < cs.length; k++) {
+        const [x0, y0] = cs[k - 1], [x1, y1] = cs[k], n = Math.max(1, Math.ceil(Math.hypot((x1 - x0) * 0.74, y1 - y0) / 0.00028));
+        for (let q = 0; q < n; q++) {
+          const a = [x0 + (x1 - x0) * q / n, y0 + (y1 - y0) * q / n], b = [x0 + (x1 - x0) * (q + 1) / n, y0 + (y1 - y0) * (q + 1) / n];
+          const c = count((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+          if (cur && cur.properties.n === c) cur.geometry.coordinates.push(b);
+          else { cur = { type: "Feature", properties: { n: c }, geometry: { type: "LineString", coordinates: [a, b] } }; out.push(cur); }
+        }
+      }
+    }
+    return { type: "FeatureCollection", features: out };
+  };
+  const heatOn = () => document.getElementById("actsheat").checked && document.getElementById("acts").checked;
+  const applyHeat = () => {
+    const h = heatOn();
+    document.getElementById("legend-heat").hidden = !document.getElementById("actsheat").checked;
+    if (h && actsGJ) {
+      const data = buildHeat();
+      if (map.getSource("acts-heat")) map.getSource("acts-heat").setData(data);
+      else onStyle(() => {
+        if (map.getSource("acts-heat")) return;
+        map.addSource("acts-heat", { type: "geojson", data });
+        const before = map.getLayer("osm-river") ? "osm-river" : undefined;
+        const COL = ["interpolate", ["linear"], ["get", "n"], 1, "#9e1b2a", 3, "#e0262b", 6, "#fb6b1d", 10, "#ffc12b", 15, "#fff7c2"];   // escala «caliente» tipo Strava
+        map.addLayer({ id: "acts-heat-glow", type: "line", source: "acts-heat", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "n"] },
+          paint: { "line-color": "#fb6b1d", "line-blur": 4, "line-opacity": ["interpolate", ["linear"], ["get", "n"], 1, 0.15, 10, 0.5],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10, ["+", 3, ["*", 0.35, ["min", ["get", "n"], 15]]], 15, ["+", 8, ["*", 0.6, ["min", ["get", "n"], 15]]]] } }, before);
+        map.addLayer({ id: "acts-heat", type: "line", source: "acts-heat", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "n"] },
+          paint: { "line-color": COL, "line-opacity": 0.95,
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10, ["+", 1.2, ["*", 0.12, ["min", ["get", "n"], 15]]], 15, ["+", 2.5, ["*", 0.25, ["min", ["get", "n"], 15]]]] } }, before);
+      });
+    }
+    setVis("acts-heat", h); setVis("acts-heat-glow", h);
+    const lines = document.getElementById("acts").checked && !h;
+    setVis("acts-casing", lines); setVis("acts-line", lines);
+  };
+  document.getElementById("actsheat").addEventListener("change", applyHeat);
+  document.getElementById("acts").addEventListener("change", () => setTimeout(applyHeat, 0));
+  document.querySelectorAll(".act-sport").forEach(x => x.addEventListener("change", () => { if (heatOn()) applyHeat(); }));
+  map.on("click", "acts-heat", e => {
+    if (measuring || wxMode || wxActive()) return;
+    const n = e.features[0].properties.n;
+    new maplibregl.Popup({ maxWidth: "220px" }).setLngLat(e.lngLat).setHTML(`<div style="font:12px/1.4 system-ui,sans-serif">Has pasado por aquí <b>${n} ${n === 1 ? "vez" : "veces"}</b> (actividades distintas, ±30 m).</div>`).addTo(map);
+  });
   const hms = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} h ${String(m).padStart(2, "0")}` : `${m} min`; };
   map.on("click", "acts-line", e => {
     if (measuring || wxMode || wxActive()) return;
