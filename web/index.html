@@ -629,6 +629,34 @@
     body .sidepanel.bare #sp-close { position: absolute; right: 8px; top: -46px; width: 38px; height: 38px; }
     body .sidepanel.bare .sp-head { padding-right: 0; }
   }
+  /* Parte del día */
+  .parte-btn { position: absolute; z-index: 3; top: max(10px, env(safe-area-inset-top)); left: 462px; height: 44px; display: flex; align-items: center; gap: 6px;
+    padding: 0 12px; border: 0; border-radius: 12px; background: var(--bg); color: #1e3a5f; box-shadow: 0 2px 10px rgba(0,0,0,.25); font: 700 14px system-ui, sans-serif; cursor: pointer; }
+  .parte-btn svg { width: 21px; height: 21px; }
+  .parte-btn.on { background: #1e3a5f; color: #fff; box-shadow: inset 0 0 0 2px #e8a33d, 0 2px 10px rgba(0,0,0,.25); }
+  .panel:has(.sec[data-sec="parte"].on) { width: min(470px, calc(100% - 76px)); }
+  #parte { font-size: 13px; line-height: 1.4; }
+  .pt-blk { border-top: 1px solid rgba(127,127,127,.25); padding: 8px 0; }
+  .pt-blk:first-child { border-top: 0; padding-top: 0; }
+  .pt-blk h3 { margin: 0 0 4px; font-size: 14px; color: #1e3a5f; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pt-sub, .pt-tab th span { color: var(--muted); font-size: 11px; font-weight: 400; }
+  .pt-txt { margin-top: 4px; }
+  .pt-src, .pt-note { margin-top: 4px; font-size: 11px; color: var(--muted); }
+  .pt-note { border-top: 1px solid rgba(127,127,127,.25); padding-top: 8px; }
+  .pt-prob { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .pt-prob .rose { width: 44px; height: 44px; flex: none; }
+  .pt-tab { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+  .pt-tab th, .pt-tab td { padding: 3px 2px; border-bottom: 1px solid rgba(127,127,127,.15); }
+  .pt-tab tr > th:first-child { text-align: left; text-transform: capitalize; }
+  .pt-mb { width: 100%; height: 330px; border: 0; border-radius: 8px; }
+  @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
+  @media (max-width: 600px) {
+    .parte-btn { top: calc(max(10px, env(safe-area-inset-top)) + 24px); left: 60px; width: 44px; padding: 0; justify-content: center; }
+    .parte-btn span { display: none; }
+    body.wx-on .wx-when:not(:empty) { left: 10px !important; top: calc(max(10px, env(safe-area-inset-top)) + 74px) !important; height: 30px !important; font-size: 12px !important; max-width: none !important; }
+    body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 112px) !important; }
+    body:has(.search.open) .parte-btn { display: none; }
+  }
   /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
   .maplibregl-ctrl-group button { color: #1e3a5f; }
   .maplibregl-ctrl button svg.ico { display: block; margin: auto; width: 20px; height: 20px; }
@@ -945,6 +973,7 @@
     <button id="m-close">Cerrar</button>
   </div>
 </div>
+<button type="button" class="parte-btn" id="parte-btn" aria-label="Parte del día"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.2V3h6v1.2M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/></svg><span>Parte</span></button>
 <div class="wx-when" id="wx-when" hidden></div>
 <div class="search">
   <input id="q" type="search" placeholder="Buscar pico, refugio, lago, pueblo…" autocomplete="off" enterkeyhint="search" aria-label="Buscar lugar">
@@ -1071,6 +1100,7 @@
     <div style="color:var(--muted)"><b>Interpretación de Skimo, no del Lauegi:</b> el boletín da caras y cotas para todo Aran; aquí se rayan las laderas ≥30° que coinciden. Límite del bosque estimado en 2200 m.</div>
   </div>
   </section><section class="sec" data-sec="leyenda"><h2>Leyenda</h2><div id="legend-all"></div>
+  </section><section class="sec" data-sec="parte"><h2>Parte del día</h2><div id="parte">–</div>
   </section><section class="sec" data-sec="recom"><h2>Caras y horas</h2><div id="recom">–</div>
   </section><section class="sec" data-sec="offline"><h2>Sin conexión</h2>
   <div class="note" id="off-status" style="margin-top:0">Comprobando…</div>
@@ -1933,7 +1963,7 @@ ${pts}
   // Panel de capas: un icono por apartado en la columna de la derecha (pedido por Jorge 2026-11-27).
   // Se abre un apartado cada vez; el mismo icono o la ✕ lo cierran.
   const panel = document.getElementById("panel"), panelTitle = document.getElementById("panel-title");
-  const SECS = [["inicio", "🏠", "Volver al inicio"], ["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
+  const SECS = [["parte", "📋", "Parte del día"], ["inicio", "🏠", "Volver al inicio"], ["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
     ["tiempo", "🌦️", "Mapa del tiempo"], ["recom", "🧭", "Caras y horas"], ["aludes", "⚠️", "Aludes · Lauegi"], ["offline", "📥", "Sin conexión"]];
   const secBtns = {};
   let openSec = null;
@@ -1944,7 +1974,9 @@ ${pts}
     if (openSec) { panelTitle.textContent = SECS.find(s => s[0] === openSec)[2]; panel.scrollTop = 0; }
     document.body.classList.toggle("panel-open", !!openSec);
     if (openSec === "recom") window.__recomRender?.();
-    if (openSec === "leyenda") window.__legendRender?.();   // con el panel abierto se ocultan los nombres de los botones (se solapaban)
+    if (openSec === "leyenda") window.__legendRender?.();
+    if (openSec === "parte") window.__parteRender?.();
+    document.getElementById("parte-btn")?.classList.toggle("on", openSec === "parte");   // con el panel abierto se ocultan los nombres de los botones (se solapaban)
   };
   document.getElementById("panel-x").onclick = () => setSec(null);
   { const sb = document.querySelector(".search"), q = document.getElementById("q");
@@ -1997,7 +2029,7 @@ ${pts}
   const secControl = { onAdd() {
     const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     for (const [id, ico, name] of SECS) {
-      if (id === "offline" || id === "tiempo" || id === "recom") continue;   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
+      if (id === "offline" || id === "tiempo" || id === "recom" || id === "parte") continue;   // parte: botón arriba, junto al buscador   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
       b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
       b.innerHTML = `<span aria-hidden="true">${ico}</span>`;
@@ -3361,7 +3393,7 @@ ${pts}
   // ---------- Botones de acumulación de nieve (desde ahora) ----------
   { const tb = document.createElement("div"); tb.className = "topbar";
     document.querySelector(".search").before(tb);
-    tb.append(document.querySelector(".search"), document.getElementById("wx-card"), document.getElementById("stcard"), document.getElementById("stchip")); }
+    tb.append(document.querySelector(".search"), document.getElementById("parte-btn"), document.getElementById("wx-card"), document.getElementById("stcard"), document.getElementById("stchip")); }
   const ACC = [["12 h", 12], ["24 h", 24], ["2 días", 48], ["4 días", 96], ["8 días", 192], ["16 días", 384]];
   const accBtns = document.getElementById("acc-btns");
   accBtns.innerHTML = ACC.map(([n, h]) => `<button type="button" data-h="${h}">${n}</button>`).join("");
@@ -3839,6 +3871,85 @@ ${pts}
       + `</table><div class="note">Ventana = horas en que la nieve se transforma (ni dura ni húmeda). Ladera tipo de 30° sin sombras de montañas; temperatura y nubes de la zona de Baqueira. <b>⚠ = el boletín marca un problema en esa cara y cota: no se recomienda.</b> No es una evaluación del peligro de aludes.</div>`;
   };
   window.__recomRender = recomRender;
+  // ---------- Parte del día (Jorge 2026-11-29): breve, para skimo. Fuentes: Lauegi, Meteoaran, estación Cap de Vaquèira,
+  // nuestra previsión por cotas (Open-Meteo) y Meteoblue (widget). Todo lo calculado se marca como estimación.
+  const MA_URL = "https://raw.githubusercontent.com/Awasmil/skimo-tiles/main/data/meteoaran.json";
+  let maData = null;
+  const loadMA = async () => { try { const r = await fetch(MA_URL, { cache: "no-cache" }); if (r.ok) { maData = await r.json(); lsSet("skimo-meteoaran", JSON.stringify(maData)); } }
+    catch { try { maData = JSON.parse(lsGet("skimo-meteoaran") || "null"); } catch {} } };
+  const rose = (asp, col) => {   // rosa de 8 orientaciones; las marcadas, en color
+    const A = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    return `<svg viewBox="-12 -12 24 24" class="rose" aria-label="Orientaciones: ${asp.map(a => SECTOR_ES[a]).join(" ")}">${A.map((a, i) => {
+      const a0 = (i * 45 - 22.5 - 90) * Math.PI / 180, a1 = (i * 45 + 22.5 - 90) * Math.PI / 180;
+      return `<path d="M0 0 L${(10 * Math.cos(a0)).toFixed(2)} ${(10 * Math.sin(a0)).toFixed(2)} A10 10 0 0 1 ${(10 * Math.cos(a1)).toFixed(2)} ${(10 * Math.sin(a1)).toFixed(2)} Z" fill="${asp.includes(a) ? col : "#e8edf3"}" stroke="#fff" stroke-width=".8"/>`; }).join("")}<text x="0" y="-6.2" text-anchor="middle" font-size="4.5" fill="#1e3a5f">N</text></svg>`;
+  };
+  const firstSentences = (t, n = 2) => (t.match(/[^.!?]+[.!?]+/g) || [t]).slice(0, n).join(" ").trim();
+  const fmtAt = (d, opt) => d ? new Date(d).toLocaleString("es-ES", opt || { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+  window.__parteRender = async () => {
+    const el = document.getElementById("parte"); if (!el || openSec !== "parte") return;
+    if (!maData) await loadMA();
+    if (!tGrid?.v?.temperature_2m) await loadTemp();
+    const H = [];
+    // 1) Aludes · Lauegi
+    const bulDay = document.getElementById("bul-date")?.value || "";
+    if (bulletins?.length) {
+      const p = bulletins.some(b => b.dangerRatings.some(r => r.validTimePeriod === "later")) ? bulPeriod : "all_day";
+      const mx = Math.max(0, ...bulletins.flatMap(b => b.dangerRatings.filter(r => inPeriod(r, p)).map(r => DANGER_LVL[r.mainValue] || 0)));
+      const probs = [], seen = new Set();
+      for (const b of bulletins) for (const q of b.avalancheProblems || []) if (inPeriod(q, p)) {
+        const k = q.problemType + (q.aspects || []).join() + JSON.stringify(q.elevation || {}); if (seen.has(k)) continue; seen.add(k); probs.push(q); }
+      const lv = [...new Set(bulletins.flatMap(b => b.dangerRatings.filter(r => inPeriod(r, p)).map(r => `${DANGER_NAME[DANGER_LVL[r.mainValue]] || r.mainValue} ${elevTxt(r.elevation)}`)))];
+      const hi = bulletins.map(b => b.avalancheActivity?.highlights).filter(Boolean)[0];
+      const pub = bulletins[0].publicationTime;
+      H.push(`<div class="pt-blk"><h3>Aludes · Lauegi <span class="lvl" style="background:rgb(${DANGER_RGB[mx] || [220, 220, 220]})">${DANGER_NAME[mx] || "–"}</span></h3>
+        <div class="pt-sub">Boletín del ${bulDay ? new Date(bulDay + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }) : "–"} · publicado ${fmtAt(pub)}</div>
+        <div>${lv.join(" · ")}</div>
+        ${probs.filter(q => !["favourable_situation", "no_distinct_avalanche_problem"].includes(q.problemType)).map(q => `<div class="pt-prob">${rose(q.aspects || [], q.problemType === "wind_slab" ? "#e0262b" : "#fb8c2b")}<div><b>${PROBLEM_NAME[q.problemType] || q.problemType}</b>${q.problemType === "wind_slab" ? " (placas)" : ""}<br>${(q.aspects || []).map(a => SECTOR_ES[a]).join(" ") || "todas las orientaciones"} · ${elevTxt(q.elevation)}</div></div>`).join("") || "<div>Sin problemas definidos.</div>"}
+        ${hi ? `<div class="pt-txt">${firstSentences(hi.replace(/<[^>]+>/g, " "), 2)}</div>` : ""}
+        <div class="pt-src"><a href="https://lauegi.report/es" target="_blank" rel="noopener">Boletín completo ↗</a> · © Centre de Lauegi d'Aran, CC BY 4.0 · rayado en el mapa con ⚠️</div></div>`);
+    } else H.push(`<div class="pt-blk"><h3>Aludes · Lauegi</h3><div>No hay boletín cargado para hoy (la temporada suele ir de diciembre a mayo). <a href="https://lauegi.report/es" target="_blank" rel="noopener">lauegi.report ↗</a></div></div>`);
+    // 2) Nieve: estación Cap de Vaquèira + tipo de nieve
+    const d = stData["9988B"], snowpack = bulletins?.map(b => b.snowpackStructure?.comment).filter(Boolean)[0];
+    H.push(`<div class="pt-blk"><h3>Nieve</h3>
+      ${d ? `<div>Cap de Vaquèira (2467 m): <b>${d.snow_depth != null ? num(d.snow_depth, 0) + " cm" : "–"}</b> de espesor · nueva 24 h: <b>${d.snow_new24 ? "+" + num(d.snow_new24, 0) : "0"} cm</b> · ${num(d.ta)} °C (mín. ${num(d.tamin24)}°)</div>
+        <div class="pt-sub">AEMET 9988B · dato de ${fmtAt(d.time.replace(/\+0000$/, "Z"))}. Nieve nueva = subida del espesor en 24 h (aproximación).</div>` : "<div>Sin datos de la estación.</div>"}
+      ${snowpack ? `<div class="pt-txt"><b>Manto (Lauegi):</b> ${firstSentences(snowpack.replace(/<[^>]+>/g, " "), 2)}</div>` : ""}
+      <div class="pt-txt"><b>Tipo de nieve por cara y hora (estimación):</b> <a href="#" id="pt-recom">ver «Caras y horas» ›</a> · en el mapa, botón Estado de la nieve.</div></div>`);
+    // 3) Previsión 3 días por cotas (zona de Baqueira; Open-Meteo, mejor combinación)
+    if (tGrid?.v?.temperature_2m) {
+      const T = tGrid.time, v = tGrid.v, P = [0.93, 42.70];
+      const at = (arr, k) => arr ? bilinear(TG, P[0], P[1], q => arr[q][k]) : null;
+      const tAt = (k, h) => bilinear(TG, P[0], P[1], q => v.temperature_2m[q][k] == null ? null : v.temperature_2m[q][k] + LAPSE * (tGrid.elev[q] - h));
+      const days = [...new Set(T.map(t => t.slice(0, 10)))].filter(x => x >= isoDay(new Date())).slice(0, 3);
+      const rows = days.map(day => {
+        const ks = T.map((t, k) => t.slice(0, 10) === day ? k : -1).filter(k => k >= 0);
+        const mm = h => { const xs = ks.map(k => tAt(k, h)).filter(x => x != null); return xs.length ? `${Math.round(Math.min(...xs))} / ${Math.round(Math.max(...xs))}°` : "–"; };
+        const iso = ks.map(k => at(v.freezing_level_height, k)).filter(x => x != null);
+        let snow = 0; ks.forEach((k, n) => { const s1 = at(v.snowfall, k); const w = n + 1 < ks.length ? (new Date(T[ks[n + 1]]) - new Date(T[k])) / 36e5 : (k + 1 < T.length ? (new Date(T[k + 1]) - new Date(T[k])) / 36e5 : 1); if (s1) snow += s1 * w; });
+        const gust = ks.map(k => at(v.wind_gusts_10m, k)).filter(x => x != null);
+        return `<tr><th>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</th><td>${mm(1800)}</td><td>${mm(2500)}</td>
+          <td>${iso.length ? `${Math.round(Math.min(...iso) / 100) * 100}–${Math.round(Math.max(...iso) / 100) * 100}` : "–"}</td><td>${snow >= 0.5 ? Math.round(snow) + " cm" : "–"}</td><td>${gust.length ? Math.round(Math.max(...gust)) : "–"}</td></tr>`;
+      }).join("");
+      H.push(`<div class="pt-blk"><h3>Previsión 3 días · Baqueira</h3><table class="pt-tab"><tr><th></th><th>1800 m<br><span>mín/máx</span></th><th>2500 m<br><span>mín/máx</span></th><th>Iso 0°<br><span>m</span></th><th>Nieve<br><span>nueva</span></th><th>Rachas<br><span>km/h</span></th></tr>${rows}</table>
+        <div class="pt-sub">Estimación: modelo (mejor combinación de Open-Meteo) corregido por cota · consultado ${fmtAt(tGrid.at)}</div></div>`);
+    }
+    // 4) Meteoaran (texto de los meteorólogos de Aran)
+    if (maData?.days?.length) H.push(`<div class="pt-blk"><h3>Meteoaran <span class="pt-sub">${maData.date || ""}</span></h3>
+      ${maData.headline ? `<div><b>${maData.headline}</b></div>` : ""}
+      ${maData.days.slice(0, 3).map(x => `<div class="pt-txt"><b>${x.title}:</b> ${firstSentences(x.text, 2)}${Object.keys(x.temps || {}).length ? ` <span class="pt-sub">(${Object.entries(x.temps).map(([k, t]) => `${k} ${t.replace(/\s*°C/g, "°")}`).join(" · ")})</span>` : ""}</div>`).join("")}
+      <div class="pt-src"><a href="${maData.url}" target="_blank" rel="noopener">Previsión completa en meteoaran.com ↗</a></div></div>`);
+    else H.push(`<div class="pt-blk"><h3>Meteoaran</h3><div><a href="https://meteoaran.com/es/forecast" target="_blank" rel="noopener">Previsión en meteoaran.com ↗</a></div></div>`);
+    // 5) Meteoblue (widget gratuito, 3 días a 1800 m en Baqueira)
+    H.push(`<div class="pt-blk"><h3>Meteoblue · Baqueira 1800 m</h3>
+      <iframe class="pt-mb" loading="lazy" title="Previsión Meteoblue" src="https://www.meteoblue.com/es/tiempo/widget/daily/42.700N0.935E1800_Europe%2FMadrid?geoloc=fixed&days=3&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&precipunit=MILLIMETER&coloured=coloured&pictoicon=1&maxtemperature=1&mintemperature=1&windspeed=1&windgust=1&winddirection=1&precipitation=1&precipitationprobability=1&layout=light"></iframe>
+      <div class="pt-src"><a href="https://www.meteoblue.com/es/tiempo/semana/42.700N0.935E1800_Europe%2FMadrid" target="_blank" rel="noopener">meteoblue ↗</a></div></div>`);
+    // 6) Cuándo mirar
+    H.push(`<div class="pt-note"><b>Cuándo está al día:</b> Lauegi publica a las 17:00 el boletín del día siguiente · Meteoaran, por la mañana · la estación, cada hora · el modelo, cada ~3 h. Para planear mañana: a partir de las 17:30; el mismo día, después de las 9:00.</div>`);
+    el.innerHTML = H.join("");
+    document.getElementById("pt-recom")?.addEventListener("click", e => { e.preventDefault(); setSec("recom"); });
+  };
+  document.getElementById("parte-btn").onclick = () => setSec(openSec === "parte" ? null : "parte");
+
   wxBarHour.addEventListener("input", () => { if (openSec === "recom") recomRender(); });
   // ---------- Vista al entrar (pedido por Jorge 2026-11-28): SIEMPRE solo sombreado + rayado y parte del Lauegi
   // + mapa de temperatura. Todo lo demas apagado (se puede encender con los iconos, pero no se recuerda).
