@@ -691,6 +691,8 @@
     body .topbar > .stcard .st-ico { width: 26px; height: 26px; }
     body .topbar > .stcard .st-vals { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
+  .pt-sum { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.4; }
+  .pt-sum > div + div { margin-top: 3px; } .pt-sum b { color: #ffd58a; }
   .pt-mb { width: 100%; height: 560px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
   @media (max-width: 600px) {
@@ -3402,7 +3404,9 @@ ${pts}
   };
   window.__wxCard = renderCard;
   window.__openFc = () => { if (wxMode) setWxMode(false); if (fcEl.hidden) setFcOpen(true); };
-  cardEl.onclick = () => { if (wxMode) setWxMode(false); setFcOpen(fcEl.hidden); };
+  cardEl.onclick = () => {   // la tarjeta muestra Meteoaran: abre su web (Jorge 2026-11-29); sin sus datos, la tabla de previsión
+    if (window.__maData?.()?.days?.length) { window.open("https://meteoaran.com/es/forecast", "_blank", "noopener"); return; }
+    if (wxMode) setWxMode(false); setFcOpen(fcEl.hidden); };
   document.getElementById("fc-compare").onclick = () => { setFcOpen(false); setWxMode(true); };
   // ▶ Animar las horas
   let playT = null; const playBtn = document.getElementById("wx-play");
@@ -4114,6 +4118,28 @@ ${pts}
       ["Meteoblue", "en directo", "–"]];
     H.push(`<div class="pt-note"><b>Actualización de los datos</b></div><table class="pt-sched"><tr><th>Fuente</th><th>Actualizado</th><th>Próxima</th></tr>${sched.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
       <div class="pt-sub" style="margin:2px 0 6px">Para planear mañana, mejor después de las 17:30; el mismo día, después de las 9:00.</div>`);
+    // Resumen de 4 líneas, arriba de todo (Jorge 2026-11-29): aludes · tiempo (Meteoaran) · nieve · temperaturas y viento
+    { const S = [];
+      if (bulletins?.length) {
+        const p = bulletins.some(b => b.dangerRatings.some(r => r.validTimePeriod === "later")) ? bulPeriod : "all_day";
+        const mx = Math.max(0, ...bulletins.flatMap(b => b.dangerRatings.filter(r => inPeriod(r, p)).map(r => DANGER_LVL[r.mainValue] || 0)));
+        const pr = [...new Map(bulletins.flatMap(b => (b.avalancheProblems || []).filter(q => inPeriod(q, p) && !["favourable_situation", "no_distinct_avalanche_problem"].includes(q.problemType)))
+          .map(q => [q.problemType, q])).values()].slice(0, 2)
+          .map(q => `${(PROBLEM_NAME[q.problemType] || q.problemType).toLowerCase()} ${(q.aspects || []).length >= 8 ? "en todas las caras" : (q.aspects || []).map(a => SECTOR_ES[a]).join("-")} ${elevTxt(q.elevation).replace(/^en todas las cotas$/, "")}`.trim());
+        S.push(`⚠️ <b>Aludes ${DANGER_NAME[mx] || "–"}</b>${pr.length ? ": " + pr.join("; ") : ""}.`);
+      } else S.push("⚠️ Sin boletín de aludes cargado (temporada de diciembre a mayo).");
+      if (maData?.headline) S.push(`🌤️ <b>Meteoaran:</b> ${firstSentences(maData.headline, 1)}`);
+      { const d0 = stData["9988B"]; let fut = "";
+        if (tGrid?.v?.snow_acc) { const T = tGrid.time, A = tGrid.v.snow_acc, t0 = new Date(T[nowIndex(T)]).getTime();
+          const at = n => { let i = T.findIndex(t => new Date(t).getTime() >= t0 + n * 864e5); if (i < 0) i = T.length - 1; return Math.round(bilinear(TG, 0.93, 42.70, q => A[q][i]) || 0); };
+          const c3 = at(3), c7 = at(7); fut = c3 >= 1 ? `se esperan <b>${c3} cm</b> en 3 días` : c7 >= 1 ? `sin nevadas en 3 días; <b>${c7} cm</b> a 7 días` : "sin nevadas a la vista en 7 días"; }
+        S.push(`❄️ <b>Nieve:</b> ${d0?.snow_depth != null ? `${Math.round(d0.snow_depth)} cm en Cap de Vaquèira${d0.snow_new24 ? ` (+${Math.round(d0.snow_new24)} en 24 h)` : ""}; ` : ""}${fut || "–"}.`); }
+      if (tGrid?.v?.temperature_2m) { const T = tGrid.time, v = tGrid.v, today = isoDay(new Date()), ks = T.map((t, k) => t.startsWith(today) ? k : -1).filter(k => k >= 0), P = [0.93, 42.70];
+        const tA = (k, h) => bilinear(TG, P[0], P[1], q => v.temperature_2m[q][k] == null ? null : v.temperature_2m[q][k] + LAPSE * (tGrid.elev[q] - h));
+        const t25 = ks.map(k => tA(k, 2500)).filter(x => x != null), iso = ks.map(k => v.freezing_level_height && bilinear(TG, P[0], P[1], q => v.freezing_level_height[q][k])).filter(x => x != null);
+        const gu = ks.map(k => v.wind_gusts_10m && bilinear(TG, P[0], P[1], q => v.wind_gusts_10m[q][k])).filter(x => x != null);
+        if (t25.length) S.push(`🌡️ <b>Hoy a 2500 m:</b> ${Math.round(Math.min(...t25))} / ${Math.round(Math.max(...t25))} °C${iso.length ? ` · iso 0° ${Math.round(Math.min(...iso) / 100) * 100}–${Math.round(Math.max(...iso) / 100) * 100} m` : ""}${gu.length ? ` · rachas hasta ${Math.round(Math.max(...gu))} km/h` : ""} (estimación).`); }
+      H.unshift(`<div class="pt-sum">${S.slice(0, 4).map(x => `<div>${x}</div>`).join("")}</div>`); }
     el.innerHTML = H.join("");
     document.getElementById("pt-detail")?.addEventListener("click", e => { e.preventDefault(); setSec(null); window.__openFc?.(); });
     document.getElementById("pt-chips")?.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return;
