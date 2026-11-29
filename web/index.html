@@ -1026,7 +1026,7 @@
   <label><input type="radio" name="base" value="map" checked> Mapa</label>
   <label><input type="radio" name="base" value="pnoa"> Ortofoto (PNOA)</label>
   <label><input type="radio" name="base" value="winter"> Satélite invierno <span id="sat-date" style="color:var(--muted);font-size:12px"></span></label>
-  <label><input type="radio" name="base" value="synth"> Invierno sintético · 25 cm <span style="color:var(--muted);font-size:12px">(ortofoto ICGC de verano + nieve del satélite; estimación, con red)</span></label>
+  <label><input type="radio" name="base" value="synth"> Invierno sintético · 25 cm <span style="color:var(--muted);font-size:12px">(pleno invierno: ortofoto ICGC + nieve por encima de ~1500 m, roca en paredes; estimación, con red)</span></label>
   </section><section class="sec" data-sec="capas"><h2>Capas</h2>
   <label><input type="checkbox" id="hillshade" checked> Sombreado</label>
   <label><input type="checkbox" id="slopeaval" checked> Pendiente de aludes (≥25°)</label>
@@ -1461,7 +1461,7 @@
   onStyle(() => {
     if (map.getSource("synwinter")) return;
     map.addSource("synwinter", { type: "raster", tiles: ["synwinter://{z}/{x}/{y}"], tileSize: 256, minzoom: 12, maxzoom: 19,
-      attribution: "Invierno sintético: ortofoto © ICGC (CC BY 4.0) + nieve de Copernicus Sentinel-2" });
+      attribution: "Invierno sintético: ortofoto © ICGC (CC BY 4.0) + relieve IGN" });
     map.addLayer({ id: "synwinter", type: "raster", source: "synwinter", minzoom: 12, layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } },
       map.getLayer("satwinter") ? undefined : undefined);
     // justo encima del satélite de invierno
@@ -1726,19 +1726,35 @@
     const [z, x, y] = params.url.match(/synwinter:\/\/(\d+)\/(\d+)\/(\d+)/).slice(1).map(Number);
     const n = 2 ** z, R = 20037508.342789244, sz = 2 * R / n, minx = -R + x * sz, maxy = R - y * sz;
     const url = `https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&SRS=EPSG:3857&BBOX=${minx},${maxy - sz},${minx + sz},${maxy}&WIDTH=256&HEIGHT=256&FORMAT=image/jpeg`;
-    const [orto, sat] = await Promise.all([fetch(url, { signal: params.signal }).then(r => r.ok ? r.blob() : null).catch(() => null), satTile(z, x, y).catch(() => null)]);
+    // Estilo «pleno invierno» (Jorge 2026-11-29, como la capa de invierno de Strava): nieve en todo lo que está por encima
+    // de ~1500 m, salvo paredes muy empinadas (roca) y las copas de los árboles; la nieve lleva el relieve con luz del noroeste.
+    // Ya no depende del satélite del día (salía a manchas). Es una estimación, no una foto de invierno.
+    const geoP = (async () => {
+      const dz = Math.max(0, z - TZMAX), px = x >> dz, py = y >> dz, fz = 2 ** dz;
+      const t = await terrainGrad(Math.min(z, TZMAX), px, py); if (!t) return null;
+      const O = 64, W = t.W, offX = (x - px * fz) * W / fz, offY = (y - py * fz) * W / fz, sc = W / fz / O;
+      const H = new Float32Array(O * O), GX = new Float32Array(O * O), GY = new Float32Array(O * O);
+      for (let j = 0; j < O; j++) for (let i = 0; i < O; i++) { const k = j * O + i, fx = offX + (i + 0.5) * sc, fy = offY + (j + 0.5) * sc;
+        H[k] = sample(t.H, W, fx, fy); GX[k] = sample(t.GX, W, fx, fy); GY[k] = sample(t.GY, W, fx, fy); }
+      return { O, H, GX, GY };
+    })().catch(() => null);
+    const [orto, geo] = await Promise.all([fetch(url, { signal: params.signal }).then(r => r.ok ? r.blob() : null).catch(() => null), geoP]);
     if (!orto) return { data: await emptyTile };
     const bmp = await createImageBitmap(orto), c = new OffscreenCanvas(256, 256), g = c.getContext("2d", { willReadFrequently: true });
     g.drawImage(bmp, 0, 0); const img = g.getImageData(0, 0, 256, 256), o = img.data;
-    if (sat) for (let i = 0; i < o.length; i += 4) {
-      const r = o[i], gg = o[i + 1], b = o[i + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * b) / 255;
-      const sr = sat[i], sg = sat[i + 1], sb = sat[i + 2], sl = (0.3 * sr + 0.59 * sg + 0.11 * sb) / 255;
-      const ssat = (Math.max(sr, sg, sb) - Math.min(sr, sg, sb)) / 255;
-      const snow = sstep(0.36, 0.56, sl) * (1 - sstep(0.12, 0.28, ssat));
-      if (snow <= 0.01) continue;
-      const tree = gg >= r && lo < 0.42 ? sstep(0.42, 0.22, lo) : 0;   // copas oscuras y verdes: se dejan ver
-      const w = snow * (1 - 0.8 * tree), k = Math.min(1, 0.84 + 0.3 * lo);   // la nieve conserva la textura de la ortofoto
-      o[i] = r * (1 - w) + 236 * k * w; o[i + 1] = gg * (1 - w) + 242 * k * w; o[i + 2] = b * (1 - w) + 251 * k * w;
+    if (geo) for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+      const p = 4 * (j * 256 + i), fx = (i + 0.5) * geo.O / 256, fy = (j + 0.5) * geo.O / 256;
+      const h = sample(geo.H, geo.O, fx, fy), gx = sample(geo.GX, geo.O, fx, fy), gy = sample(geo.GY, geo.O, fx, fy);
+      const line = sstep(1350, 1650, h); if (line <= 0.01) continue;
+      const slopeDeg = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI, rock = sstep(40, 54, slopeDeg);
+      const r = o[p], gg = o[p + 1], bb = o[p + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * bb) / 255;
+      const tree = gg >= r && gg > bb + 4 && lo < 0.42 ? sstep(0.42, 0.2, lo) : 0;   // copas oscuras y verdes (los lagos, azules, se cubren)
+      const w = line * (1 - 0.88 * rock) * (1 - 0.82 * tree); if (w <= 0.01) continue;
+      // relieve sobre la nieve: normal (-gx, gy, 1), luz del noroeste a 45°
+      const nl = Math.hypot(gx, gy, 1), sh = Math.max(0, Math.min(1, (0.5 * gx + 0.5 * gy + 0.707) / nl * 1.15));
+      const tex = 0.93 + 0.12 * lo;   // un poco de la textura de la ortofoto
+      const sr = (188 + 66 * sh) * tex, sg = (204 + 52 * sh) * tex, sb = (228 + 30 * sh) * tex;   // sombras azuladas, sol blanco
+      o[p] = r * (1 - w) + Math.min(255, sr) * w; o[p + 1] = gg * (1 - w) + Math.min(255, sg) * w; o[p + 2] = bb * (1 - w) + Math.min(255, sb) * w;
     }
     g.putImageData(img, 0, 0);
     return { data: await (await c.convertToBlob({ type: "image/jpeg", quality: 0.86 })).arrayBuffer() };
