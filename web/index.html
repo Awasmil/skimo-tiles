@@ -2933,7 +2933,7 @@ ${pts}
     return parts.join(" · ") + `<br><span style="color:var(--muted)">${h != null ? Math.round(h).toLocaleString("es-ES") + " m · " : ""}${document.getElementById("wxbar-at").textContent} · previsión</span>`;
   };
   // ---------- Información del punto bajo el cursor (Jorge 2026-11-29), aunque no haya capa del tiempo ----------
-  const NEAR_T = new Set(["place", "peak", "saddle", "lake", "shelter", "unguarded_hut", "hut", "Cresta", "Valle", "Glaciar", "Arista", "spring", "Lugar", "Mirador", "Cascada", "river", "Pista de esquí", "Remonte"]);
+  const NEAR_T = new Set(["place", "peak", "saddle", "lake", "shelter", "unguarded_hut", "hut", "Cresta", "Valle", "Glaciar", "Arista", "spring", "Mirador", "Cascada", "river", "Pista de esquí", "Remonte"]);
   let nearIdx = null;
   const nearest = async (lon, lat) => {
     if (!nearIdx) { try { nearIdx = (await loadIndex()).map(x => x[1]).filter(r => NEAR_T.has(r[1])); } catch { nearIdx = []; } }
