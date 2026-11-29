@@ -702,6 +702,27 @@
     body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 112px) !important; }
     body:has(.search.open) .parte-btn { display: none; }
   }
+  /* Móvil, aprovechar el espacio (Jorge 2026-11-29) */
+  @media (max-width: 600px) {
+    /* fila de arriba: [lupa][parte][hora][tarjeta], la tarjeta hasta el borde derecho */
+    body.wx-on .wx-when:not(:empty) { left: 112px !important; top: calc(max(10px, env(safe-area-inset-top)) + 24px) !important; height: 44px !important;
+      font-size: 12px !important; padding: 0 8px !important; max-width: 96px !important; white-space: normal !important; line-height: 1.15; text-align: center; }
+    body .wx-card { left: 214px !important; right: 10px !important; padding: 2px 6px !important; gap: 4px !important; }
+    body .wx-card .now { font-size: 22px !important; }
+    body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 74px) !important; }
+    /* barra del tiempo, bloque de la esquina y columna: hasta el borde de abajo */
+    body .wxbar.windy:not(.wide) { bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+    body .maplibregl-ctrl-bottom-right, body.wx-on .maplibregl-ctrl-bottom-right { bottom: max(8px, env(safe-area-inset-bottom)) !important; margin-bottom: 0 !important; }
+    body .maplibregl-ctrl-top-right { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 150px) !important; }
+    /* Acumular: una sola fila, sin la palabra */
+    body .wxbar.windy:not(.wide) .acc { font-size: 0; display: flex; }
+    body .wxbar.windy:not(.wide) .acc:not([hidden]) #acc-btns { display: flex; gap: 3px; flex-wrap: nowrap; width: 100%; }
+    body .wxbar.windy:not(.wide) .acc button { flex: 1 1 0; padding: 2px 0 !important; font-size: 10.5px !important; min-width: 0; }
+    /* parte: días de nieve en una sola fila */
+    .pt-chips { flex-wrap: nowrap !important; gap: 3px !important; }
+    .pt-chips button { flex: 1 1 0; min-width: 0 !important; padding: 3px 1px !important; font-size: 9.5px !important; }
+    .pt-chips button b { font-size: 11.5px !important; }
+  }
   /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
   .maplibregl-ctrl-group button { color: #1e3a5f; }
   .maplibregl-ctrl button svg.ico { display: block; margin: auto; width: 20px; height: 20px; }
@@ -4089,7 +4110,7 @@ ${pts}
       const T = tGrid.time, A = tGrid.v.snow_acc, k0 = nowIndex(T), t0 = new Date(T[k0]).getTime(), P = [0.93, 42.70];
       const idxAt = n => { const i = T.findIndex(t => new Date(t).getTime() >= t0 + n * 864e5); return i < 0 ? T.length - 1 : i; };
       const chips = [1, 2, 3, 4, 7, 12, 16].map(n => { const v = bilinear(TG, P[0], P[1], q => A[q][idxAt(n)]); return `<button type="button" data-n="${n}" class="${n === snapN ? "on" : ""}"><span>${n} ${n === 1 ? "día" : "días"}</span><b>${v == null ? "–" : Math.round(v)} cm</b></button>`; }).join("");
-      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<button type="button" id="pt-detail" class="pt-detail"><span>Previsión</span><b>detallada ›</b></button></div>
+      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<button type="button" id="pt-detail" class="pt-detail"><span>Previsión</span><b>detalle ›</b></button></div>
         <canvas id="pt-snap" width="640" height="250"></canvas><div class="pt-leg" style="background:linear-gradient(90deg,${WXF.find(x => x.id === "snow_acc").bar})"></div>
         <div class="pt-legt"><span>cm</span><span>2</span><span>5</span><span>10</span><span>50</span><span>1 m</span><span>3 m</span></div>
         <div class="pt-sub" id="pt-snap-t">Pirineo entero · acumulada desde ahora · estimación (mejor combinación de Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.</div></div>`);
