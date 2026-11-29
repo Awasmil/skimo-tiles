@@ -2096,10 +2096,10 @@ ${pts}
       }
       if (id === "aludes") {   // ⚠️: primero siempre el Lauegi; al lado, Lauegi y Zonas ICGC (Jorge 2026-11-29)
         secBtns[id] = b; d.appendChild(layerGroup(b, "danger", [["danger", "⚠", "Lauegi", "Rayado del boletín del Lauegi"], ["avalanche", "zones", "Zonas ICGC", "Zonas de aludes (mapa histórico del ICGC)"]]));
-        continue;
+      } else {
+        b.onclick = () => setSec(openSec === id ? null : id);
+        secBtns[id] = b; d.appendChild(b);
       }
-      b.onclick = () => setSec(openSec === id ? null : id);
-      secBtns[id] = b; d.appendChild(b);
       if (id === "tracks") {   // pistas y remontes de Baqueira-Beret: un toque los muestra u oculta (Jorge 2026-11-28)
         const kb = document.createElement("button"); kb.type = "button"; kb.className = "btn-emoji btn-ski on"; kb.title = "Pistas y remontes";
         kb.setAttribute("aria-label", "Pistas y remontes"); kb.innerHTML = '<span aria-hidden="true">🚡</span>'; kb.onclick = () => toggleSki();
@@ -2861,8 +2861,9 @@ ${pts}
       const names = ["literal", TOWNS.map(t => t[0]).concat(["Era Bonaigua", "Garos", "Salardu", "Tredos", "Baqueira 1500"])];
       for (const L of map.getStyle().layers) {
         if (L.type !== "symbol" || /^(towns|stations|ski-|acts|measure|wx)/.test(L.id)) continue;
-        const cond = ["!", ["in", ["coalesce", ["get", "name"], ""], names]], f = map.getFilter(L.id);
-        try { map.setFilter(L.id, f ? ["all", f, cond] : cond); } catch {}
+        // texto transparente solo para esos nombres (con filtros antiguos no se puede combinar el filtro)
+        const op = map.getPaintProperty(L.id, "text-opacity"), base = typeof op === "number" ? op : 1;
+        try { map.setPaintProperty(L.id, "text-opacity", ["case", ["in", ["coalesce", ["get", "name"], ""], names], 0, base]); } catch {}
       }
     });
   });
