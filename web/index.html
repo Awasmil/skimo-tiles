@@ -672,7 +672,25 @@
   #pt-snap { width: 100%; height: auto; border-radius: 8px; display: block; }
   .pt-leg { height: 7px; border-radius: 4px; margin-top: 4px; } .pt-legt { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
   .pt-maimg { width: 100%; max-width: 420px; display: block; margin: 4px auto 6px; border-radius: 8px; }
-  .pt-mb { width: 100%; height: 330px; border: 0; border-radius: 8px; }
+  .pt-detail { align-self: center; margin-left: 4px; font: 600 12px system-ui, sans-serif; color: #1e3a5f; white-space: nowrap; }
+  @media (min-width: 1200px) {
+    body .topbar { align-items: stretch; }
+    body .topbar > :not([hidden]) { height: 48px !important; box-sizing: border-box; }
+    body .topbar > .search input { height: 48px; }
+    body .topbar > .parte-btn { height: 48px; }
+    body .topbar > .wx-card { padding: 2px 12px !important; gap: 12px; align-items: center; }
+    body .topbar > .wx-card .now { font-size: 30px; line-height: 1; }
+    body .topbar > .wx-card .now sup { font-size: 14px; }
+    body .topbar > .wx-card .pl { font-size: 9.5px; }
+    body .topbar > .wx-card .d { font-size: 9.5px; line-height: 1.1; min-width: 40px; }
+    body .topbar > .wx-card .d .ic { font-size: 14px; line-height: 1.1; }
+    body .topbar > .wx-card .d b { font-size: 11px; }
+    body .topbar > .stcard { overflow: hidden; align-items: center; }
+    body .topbar > .stcard .st-main { padding: 3px 4px 3px 8px; }
+    body .topbar > .stcard .st-ico { width: 26px; height: 26px; }
+    body .topbar > .stcard .st-vals { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  .pt-mb { width: 100%; height: 640px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
   @media (max-width: 600px) {
     .parte-btn { top: calc(max(10px, env(safe-area-inset-top)) + 24px); left: 60px; width: 44px; padding: 0; justify-content: center; }
@@ -3354,6 +3372,7 @@ ${pts}
     cardEl.innerHTML = `<div><div class="now">${fmtN(H.temperature_2m[k])}<sup>°</sup></div><div class="pl">${esc(fcData.loc.name)} · ${fcData.elev} m</div></div>${days}`;
   };
   window.__wxCard = renderCard;
+  window.__openFc = () => { if (wxMode) setWxMode(false); if (fcEl.hidden) setFcOpen(true); };
   cardEl.onclick = () => { if (wxMode) setWxMode(false); setFcOpen(fcEl.hidden); };
   document.getElementById("fc-compare").onclick = () => { setFcOpen(false); setWxMode(true); };
   // ▶ Animar las horas
@@ -4036,7 +4055,7 @@ ${pts}
       const T = tGrid.time, A = tGrid.v.snow_acc, k0 = nowIndex(T), t0 = new Date(T[k0]).getTime(), P = [0.93, 42.70];
       const idxAt = n => { const i = T.findIndex(t => new Date(t).getTime() >= t0 + n * 864e5); return i < 0 ? T.length - 1 : i; };
       const chips = [1, 2, 3, 4, 7, 12, 16].map(n => { const v = bilinear(TG, P[0], P[1], q => A[q][idxAt(n)]); return `<button type="button" data-n="${n}" class="${n === snapN ? "on" : ""}"><span>${n} ${n === 1 ? "día" : "días"}</span><b>${v == null ? "–" : Math.round(v)} cm</b></button>`; }).join("");
-      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}</div>
+      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<a href="#" id="pt-detail" class="pt-detail">Previsión detallada ›</a></div>
         <canvas id="pt-snap" width="640" height="250"></canvas><div class="pt-leg" style="background:linear-gradient(90deg,${WXF.find(x => x.id === "snow_acc").bar})"></div>
         <div class="pt-legt"><span>cm</span><span>2</span><span>5</span><span>10</span><span>50</span><span>1 m</span><span>3 m</span></div>
         <div class="pt-sub" id="pt-snap-t">Pirineo entero · acumulada desde ahora · estimación (mejor combinación de Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.</div></div>`);
@@ -4051,8 +4070,8 @@ ${pts}
     H.splice(1, 0, H.pop());   // Meteoaran, la más fiable a 2–3 días (Jorge 2026-11-29), va justo después de aludes
     // 5) Meteoblue (widget gratuito, 3 días a 1800 m en Baqueira)
     H.push(`<div class="pt-blk"><h3>Meteoblue · Baqueira 1800 m</h3>
-      <iframe class="pt-mb" loading="lazy" title="Previsión Meteoblue" src="https://www.meteoblue.com/es/tiempo/widget/daily/42.700N0.935E1800_Europe%2FMadrid?geoloc=fixed&days=3&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&precipunit=MILLIMETER&coloured=coloured&pictoicon=1&maxtemperature=1&mintemperature=1&windspeed=1&windgust=1&winddirection=1&precipitation=1&precipitationprobability=1&layout=light"></iframe>
-      <div class="pt-src"><a href="https://www.meteoblue.com/es/tiempo/semana/42.700N0.935E1800_Europe%2FMadrid" target="_blank" rel="noopener">meteoblue ↗</a></div></div>`);
+      <iframe class="pt-mb" scrolling="no" loading="lazy" title="Previsión Meteoblue" src="https://www.meteoblue.com/es/tiempo/widget/daily/pla-de-baqueira_espa%C3%B1a_9794354?geoloc=fixed&days=3&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&precipunit=MILLIMETER&coloured=coloured&pictoicon=1&maxtemperature=1&mintemperature=1&windspeed=1&windgust=1&winddirection=1&precipitation=1&precipitationprobability=1&layout=light"></iframe>
+      <div class="pt-src"><a href="https://www.meteoblue.com/es/tiempo/semana/pla-de-baqueira_espa%C3%B1a_9794354" target="_blank" rel="noopener">meteoblue ↗</a></div></div>`);
     // Mini horario: última actualización de cada fuente y cuándo sale la siguiente (Jorge 2026-11-29)
     const hm = x => x ? new Date(x).toLocaleString("es-ES", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "–";
     const nowH = new Date().getHours(), d0 = stData["9988B"];
@@ -4065,6 +4084,7 @@ ${pts}
     H.push(`<div class="pt-note"><b>Actualización de los datos</b></div><table class="pt-sched"><tr><th>Fuente</th><th>Actualizado</th><th>Próxima</th></tr>${sched.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
       <div class="pt-sub" style="margin:2px 0 6px">Para planear mañana, mejor después de las 17:30; el mismo día, después de las 9:00.</div>`);
     el.innerHTML = H.join("");
+    document.getElementById("pt-detail")?.addEventListener("click", e => { e.preventDefault(); setSec(null); window.__openFc?.(); });
     document.getElementById("pt-chips")?.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return;
       snapN = +b.dataset.n; document.querySelectorAll("#pt-chips button").forEach(x => x.classList.toggle("on", x === b)); drawSnap(); });
     drawSnap();
