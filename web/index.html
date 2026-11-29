@@ -2619,7 +2619,7 @@ ${pts}
   // Coordenadas y cota de OpenStreetMap; temperatura de la malla corregida a la cota del pueblo (estimación)
   const TOWNS = [["Vielha", 0.79547, 42.70176, 971], ["Garòs", 0.84585, 42.69969, 1117], ["Arties", 0.87207, 42.70005, 1143],
     ["Salardú", 0.90499, 42.70826, 1267], ["Tredòs", 0.91594, 42.70203, 1297], ["Bagergue", 0.91619, 42.7191, 1420],
-    ["Baqueira", 0.93164, 42.69927, 1500], ["Arres", 0.71114, 42.75449, 1218]];
+    ["Baqueira", 0.93164, 42.69927, 1500], ["Arres", 0.71114, 42.75449, 1218], ["Betlan", 0.78664, 42.72858, 1052]];
   window.__towns = () => {
     const src = map.getSource("towns"), A = tGrid?.v?.temperature_2m; if (!src || !A) return;
     const i = document.getElementById("wxtemp").checked ? Math.min(+wxBarHour.value, tGrid.time.length - 1) : nowIndex(tGrid.time);
