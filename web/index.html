@@ -661,6 +661,16 @@
   .newver button { border: 0; border-radius: 14px; background: #e8a33d; color: #000; font: 700 12px system-ui, sans-serif; padding: 5px 10px; cursor: pointer; }
   .pt-more summary { cursor: pointer; color: #1e3a5f; font-size: 12px; font-weight: 600; margin-top: 2px; }
   .pt-more { color: var(--fg); }
+  .parte-btn.new:not(.on) { background: #e8a33d; color: #1e3a5f; }
+  .pt-days { display: flex; gap: 10px; background: rgba(40,44,52,.88); color: #fff; border-radius: 12px; padding: 6px 12px; margin: 2px 0 6px; justify-content: space-around; }
+  .pt-days .d { text-align: center; font-size: 11px; } .pt-days .ic { font-size: 22px; line-height: 1.2; } .pt-days b { font-size: 12px; }
+  .pt-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+  .pt-chips button { border: 1px solid rgba(127,127,127,.35); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 3px 7px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; font: 11px system-ui, sans-serif; min-width: 44px; }
+  .pt-chips button b { font-size: 13px; color: #1e3a5f; }
+  .pt-chips button.on { background: #1e3a5f; color: #fff; border-color: #e8a33d; } .pt-chips button.on b { color: #fff; }
+  #pt-snap { width: 100%; height: auto; border-radius: 8px; display: block; }
+  .pt-leg { height: 7px; border-radius: 4px; margin-top: 4px; } .pt-legt { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
   .pt-mb { width: 100%; height: 330px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
   @media (max-width: 600px) {
@@ -686,6 +696,23 @@
     background: radial-gradient(ellipse at 50% 40%, #2c5282 0%, #1e3a5f 55%, #132640 100%); color: #fff; overflow: hidden;
     transition: opacity .6s ease; }
   #splash.hide { opacity: 0; pointer-events: none; }
+  /* Escena de carga animada en la GPU (Jorge 2026-11-29: «se atasca»): capas a pantalla de la escena, transform/opacity */
+  #splash .scene { position: relative; width: min(78vw, 340px); aspect-ratio: 240 / 200; z-index: 1; }
+  #splash .sc-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform, opacity; }
+  #splash .sc-l > svg, #splash svg.sc-l { width: 100%; height: 100%; overflow: visible; display: block; }
+  #splash .sc-run { animation: sc-run 4.2s linear infinite; }
+  #splash .sc-crash { transform-origin: 2.5% 34.35%; animation: sc-crash 4.2s ease-out infinite; }
+  #splash .sc-carve { transform-origin: 2.5% 34.35%; animation: sc-carve 4.2s ease-in-out infinite; }
+  #splash .sc-tree { transform-origin: 88.3% 82%; animation: sc-tree 4.2s ease-in-out infinite; }
+  #splash .sc-drop { opacity: 0; animation: sc-drop 4.2s ease-in infinite; }
+  #splash .sc-stars { opacity: 0; transform-origin: 79.2% 66%; animation: sc-stars 4.2s linear infinite; }
+  @keyframes sc-run { 0% { transform: translate(0, 0); } 70%, 100% { transform: translate(79.2%, 43.5%); } }
+  @keyframes sc-crash { 0%, 70% { transform: rotate(0); } 72% { transform: rotate(-18deg); } 78%, 100% { transform: rotate(-82deg); } }
+  @keyframes sc-carve { 0%, 70%, 100% { transform: rotate(0); } 15% { transform: rotate(-6deg); } 30% { transform: rotate(6deg); } 45% { transform: rotate(-6deg); } 60% { transform: rotate(6deg); } }
+  @keyframes sc-tree { 0%, 70%, 85%, 100% { transform: rotate(0); } 73% { transform: rotate(7deg); } 77% { transform: rotate(-5deg); } 81% { transform: rotate(2deg); } }
+  @keyframes sc-drop { 0%, 72% { opacity: 0; transform: translateY(0); } 74% { opacity: 1; transform: translateY(0); } 92% { opacity: 1; transform: translateY(17%); } 100% { opacity: 0; transform: translateY(17%); } }
+  @keyframes sc-stars { 0%, 74% { opacity: 0; transform: rotate(0); } 77% { opacity: 1; transform: rotate(40deg); } 95% { opacity: 1; transform: rotate(330deg); } 100% { opacity: 0; transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #splash .sc-l { animation: none !important; } }
   #splash .scene { width: min(78vw, 340px); height: auto; position: relative; z-index: 1; overflow: visible; animation: splash-pop .7s ease-out both; }
   #splash .word img { width: 34px; height: 34px; border-radius: 9px; vertical-align: -6px; margin-right: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
   #splash .sk-move { animation: sk-move 3.2s ease-in-out infinite; transform-origin: 120px 210px; }
@@ -729,81 +756,36 @@
 
 </head>
 <body>
-<div id="splash" role="status" aria-label="Cargando Skimo"><svg class="scene" viewBox="0 0 240 200" aria-hidden="true">
-  <!-- Esquiador bajando entre puertas hasta estamparse contra un abeto (Jorge 2026-11-29). Animación SVG (SMIL): va en Safari y Chrome -->
-  <path d="M0 108 L36 78 L58 92 L92 58 L122 86 L146 70 L190 104 L214 90 L240 102" fill="none" stroke="#bcd6f5" stroke-width="2" stroke-linejoin="round" opacity=".3"/>
-  <path d="M82 68 L92 58 L102 68" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" opacity=".45"/>
-  <!-- ladera nevada -->
-  <defs><linearGradient id="spSnow" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-  <path d="M-600 66 L0 66 L240 176 L840 176 L840 330 L-600 330 Z" fill="url(#spSnow)"/>
-  <path d="M-600 66 L0 66 L240 176 L840 176" fill="none" stroke="#bcd6f5" stroke-width="2"/>
-  <path d="M30 96 l26 12 M90 128 l34 16 M150 160 l22 10" stroke="#bcd6f5" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
-  <!-- puertas de slalom -->
-  <g stroke-linecap="round">
-    <path d="M60 93.5 V66" stroke="#1e3a5f" stroke-width="2"/><path d="M60 67 l14 4 l-14 4 z" fill="#d7191c"/>
-    <path d="M105 114 V87" stroke="#1e3a5f" stroke-width="2"/><path d="M105 88 l14 4 l-14 4 z" fill="#2b6cb0"/>
-    <path d="M150 134.7 V107" stroke="#1e3a5f" stroke-width="2"/><path d="M150 108 l14 4 l-14 4 z" fill="#d7191c"/>
-  </g>
-  <!-- abeto nevado: se sacude con el golpe -->
-  <g>
-    <animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite"
-      values="0 212 164;0 212 164;7 212 164;-5 212 164;2 212 164;0 212 164;0 212 164" keyTimes="0;0.70;0.73;0.77;0.81;0.85;1"/>
-    <rect x="209" y="150" width="6" height="16" rx="1.5" fill="#6b4a2b"/>
+<div id="splash" role="status" aria-label="Cargando Skimo"><div class="scene" aria-hidden="true">
+  <svg class="sc-l" viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="spSnow" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 108 L36 78 L58 92 L92 58 L122 86 L146 70 L190 104 L214 90 L240 102" fill="none" stroke="#bcd6f5" stroke-width="2" stroke-linejoin="round" opacity=".3"/>
+    <path d="M-600 66 L0 66 L240 176 L840 176 L840 330 L-600 330 Z" fill="url(#spSnow)"/>
+    <path d="M-600 66 L0 66 L240 176 L840 176" fill="none" stroke="#bcd6f5" stroke-width="2"/>
+    <path d="M30 96 l26 12 M90 128 l34 16 M150 160 l22 10" stroke="#bcd6f5" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+    <g stroke-linecap="round">
+      <path d="M60 93.5 V66" stroke="#1e3a5f" stroke-width="2"/><path d="M60 67 l14 4 l-14 4 z" fill="#d7191c"/>
+      <path d="M105 114 V87" stroke="#1e3a5f" stroke-width="2"/><path d="M105 88 l14 4 l-14 4 z" fill="#2b6cb0"/>
+      <path d="M150 134.7 V107" stroke="#1e3a5f" stroke-width="2"/><path d="M150 108 l14 4 l-14 4 z" fill="#d7191c"/>
+    </g></svg>
+  <div class="sc-l sc-tree"><svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet"><rect x="209" y="150" width="6" height="16" rx="1.5" fill="#6b4a2b"/>
     <path d="M212 92 L232 128 H192 Z" fill="#2e6b4e"/><path d="M212 108 L236 146 H188 Z" fill="#2e6b4e"/><path d="M212 124 L240 160 H184 Z" fill="#2e6b4e"/>
-    <path d="M212 92 L219 105 L212 102 L205 105 Z M212 108 L221 122 L212 118 L203 122 Z M212 124 L223 138 L212 134 L201 138 Z" fill="#fff"/>
-  </g>
-  <!-- nieve que cae del árbol -->
-  <g fill="#fff">
-    <circle cx="200" cy="112" r="2.6" opacity="0">
-      <animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.72;0.74;0.92;1"/>
-      <animate attributeName="cy" dur="4.2s" repeatCount="indefinite" values="112;112;112;146;146" keyTimes="0;0.72;0.74;0.92;1"/></circle><circle cx="216" cy="118" r="2.6" opacity="0">
-      <animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.74;0.76;0.92;1"/>
-      <animate attributeName="cy" dur="4.2s" repeatCount="indefinite" values="118;118;118;152;152" keyTimes="0;0.74;0.76;0.92;1"/></circle><circle cx="206" cy="128" r="2.6" opacity="0">
-      <animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.76;0.78;0.92;1"/>
-      <animate attributeName="cy" dur="4.2s" repeatCount="indefinite" values="128;128;128;162;162" keyTimes="0;0.76;0.78;0.92;1"/></circle><circle cx="222" cy="132" r="2.6" opacity="0">
-      <animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.73;0.75;0.92;1"/>
-      <animate attributeName="cy" dur="4.2s" repeatCount="indefinite" values="132;132;132;166;166" keyTimes="0;0.73;0.75;0.92;1"/></circle><circle cx="196" cy="138" r="2.6" opacity="0">
-      <animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.75;0.77;0.92;1"/>
-      <animate attributeName="cy" dur="4.2s" repeatCount="indefinite" values="138;138;138;172;172" keyTimes="0;0.75;0.77;0.92;1"/></circle>
-  </g>
-  <!-- esquiador: baja por la ladera (rotate=auto lo inclina con la pendiente) -->
-  <g>
-    <animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" path="M6 68.7 L196 155.7" keyPoints="0;1;1" keyTimes="0;0.70;1" calcMode="linear"/>
-    <g>
-      <!-- golpe: se queda tieso y cae de espaldas sobre la nieve -->
-      <animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite"
-        values="0 0 0;0 0 0;-18 0 0;-82 0 0;-82 0 0" keyTimes="0;0.70;0.72;0.78;1"/>
-      <g transform="scale(1.35)">
-        <!-- carving: se inclina a un lado y otro al pasar las puertas -->
-        <g>
-          <animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite"
-            values="0;-6;6;-6;6;0;0" keyTimes="0;0.15;0.30;0.45;0.60;0.70;1"/>
-          <!-- spray de nieve detrás -->
-          <g fill="#fff"><circle cx="-16" cy="-2" r="1.8"><animate attributeName="opacity" dur="0.3s" repeatCount="indefinite" values="1;.2;1"/></circle>
-            <circle cx="-20" cy="-4" r="1.3"><animate attributeName="opacity" dur="0.4s" repeatCount="indefinite" values=".2;1;.2"/></circle></g>
-          <path d="M-14 0 L13 0 Q17 0 18.5 -3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-          <path d="M-14 0 L13 0" stroke="#1e3a5f" stroke-width=".8" opacity=".5"/>
-          <rect x="-5" y="-5.5" width="10" height="5" rx="1.5" fill="#0f2238" stroke="#fff" stroke-width="1"/>
-          <path d="M-1 -5 L5 -13 L-4 -20" fill="none" stroke="#bcd6f5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M-4 -20 L4 -32" stroke="#e8a33d" stroke-width="9" stroke-linecap="round"/>
-          <path d="M3 -30 L12 -24" stroke="#e8a33d" stroke-width="4" stroke-linecap="round"/>
-          <path d="M12 -24 L-12 -3" stroke="#bcd6f5" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="8" cy="-38" r="5.5" fill="#f4dcc8"/>
-          <path d="M2.4 -39 a5.6 5.6 0 0 1 11.2 0 z" fill="#fff"/>
-          <rect x="6" y="-39.5" width="8" height="3.4" rx="1.6" fill="#1e3a5f"/>
-        </g>
-      </g>
-    </g>
-  </g>
-  <!-- estrellitas del golpe -->
-  <g opacity="0" fill="#ffd23f">
-    <animate attributeName="opacity" dur="4.2s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.74;0.77;0.95;1"/>
-    <g><animateTransform attributeName="transform" type="rotate" dur="0.9s" repeatCount="indefinite" values="0 190 132;360 190 132"/>
-      <path d="M190 118 l2 5 5 .5 -4 3 1.5 5 -4.5-3 -4.5 3 1.5-5 -4-3 5-.5z"/>
-      <path d="M204 134 l1.5 3.5 3.5 .3 -2.8 2.2 1 3.5 -3.2-2 -3.2 2 1-3.5 -2.8-2.2 3.5-.3z"/>
-      <path d="M176 136 l1.5 3.5 3.5 .3 -2.8 2.2 1 3.5 -3.2-2 -3.2 2 1-3.5 -2.8-2.2 3.5-.3z"/></g>
-  </g>
-</svg></div>
+    <path d="M212 92 L219 105 L212 102 L205 105 Z M212 108 L221 122 L212 118 L203 122 Z M212 124 L223 138 L212 134 L201 138 Z" fill="#fff"/></svg></div>
+  <div class="sc-l sc-drop"><svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet"><g fill="#fff"><circle cx="200" cy="112" r="2.6"/><circle cx="216" cy="118" r="2.6"/><circle cx="206" cy="128" r="2.6"/><circle cx="222" cy="132" r="2.6"/><circle cx="196" cy="138" r="2.6"/></g></svg></div>
+  <div class="sc-l sc-run"><div class="sc-l sc-crash"><div class="sc-l sc-carve"><svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet"><g transform="translate(6 68.7) rotate(24.6) scale(1.35)">
+      <circle cx="-16" cy="-2" r="1.8" fill="#fff"/><circle cx="-20" cy="-4" r="1.3" fill="#fff" opacity=".6"/>
+      <path d="M-14 0 L13 0 Q17 0 18.5 -3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-14 0 L13 0" stroke="#1e3a5f" stroke-width=".8" opacity=".5"/>
+      <rect x="-5" y="-5.5" width="10" height="5" rx="1.5" fill="#0f2238" stroke="#fff" stroke-width="1"/>
+      <path d="M-1 -5 L5 -13 L-4 -20" fill="none" stroke="#bcd6f5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-4 -20 L4 -32" stroke="#e8a33d" stroke-width="9" stroke-linecap="round"/>
+      <path d="M3 -30 L12 -24" stroke="#e8a33d" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 -24 L-12 -3" stroke="#bcd6f5" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="8" cy="-38" r="5.5" fill="#f4dcc8"/><path d="M2.4 -39 a5.6 5.6 0 0 1 11.2 0 z" fill="#fff"/>
+      <rect x="6" y="-39.5" width="8" height="3.4" rx="1.6" fill="#1e3a5f"/></g></svg></div></div></div>
+  <div class="sc-l sc-stars"><svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet"><g fill="#ffd23f"><path d="M190 118 l2 5 5 .5 -4 3 1.5 5 -4.5-3 -4.5 3 1.5-5 -4-3 5-.5z"/>
+    <path d="M204 134 l1.5 3.5 3.5 .3 -2.8 2.2 1 3.5 -3.2-2 -3.2 2 1-3.5 -2.8-2.2 3.5-.3z"/><path d="M176 136 l1.5 3.5 3.5 .3 -2.8 2.2 1 3.5 -3.2-2 -3.2 2 1-3.5 -2.8-2.2 3.5-.3z"/></g></svg></div>
+</div></div>
 <script>
 (() => { const sp = document.getElementById("splash"); const N = innerWidth < 600 ? 45 : 90;
   for (let i = 0; i < N; i++) { const e = document.createElement("i"); e.textContent = Math.random() < .5 ? "❄" : "•";
@@ -2198,6 +2180,7 @@ ${pts}
     bulVersion++;
     map.getSource("danger")?.setTiles([`danger://{z}/{x}/{y}?v=${bulVersion}`]);
     window.__recomRender?.();
+    window.__parteBadge?.();
   };
 
   // Hoy (o manana, si ya se ha publicado por la tarde)
@@ -3925,6 +3908,55 @@ ${pts}
     return `<div class="pt-nev"><b>Nevadas · nieve acumulada 3 días: ${total >= 0.5 ? Math.round(total) + " cm" : "nada"}</b>${lines.join("")}
       <div class="pt-sub">A 2000 m en Baqueira · estimación (Open-Meteo): cota de nieve ≈ isoterma 0 °C − 300 m; dirección = viento a ~3000 m mientras nieva.</div></div>`;
   };
+  // Foto del Pirineo con la nieve nueva acumulada a N días: relieve (Terrain Tiles z7) + colores de la escala de nieve
+  let snapN = 4;
+  const SNAP = { lo0: -2.2, lo1: 3.4, la0: 41.95, la1: 43.45 };
+  const terr7 = new Map();
+  const terrTile = (x, y) => { const k = x + "/" + y; if (!terr7.has(k)) terr7.set(k, (async () => {
+    const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/7/${x}/${y}.png`); if (!r.ok) return null;
+    const bmp = await createImageBitmap(await r.blob()), W = bmp.width, c = new OffscreenCanvas(W, W), g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0); const d = g.getImageData(0, 0, W, W).data, H = new Float32Array(W * W);
+    for (let q = 0; q < W * W; q++) H[q] = d[4 * q] * 256 + d[4 * q + 1] + d[4 * q + 2] / 256 - 32768;
+    return { W, H }; })().catch(() => null)); return terr7.get(k); };
+  const drawSnap = async () => {
+    const cv = document.getElementById("pt-snap"); if (!cv || !tGrid?.v?.snow_acc) return;
+    const reg = await loadRegion(), F = WXF.find(x => x.id === "snow_acc"), Wc = cv.width, Hc = cv.height, n = 2 ** 7;
+    const T = tGrid.time, t0 = new Date(T[nowIndex(T)]).getTime(), tgt = t0 + snapN * 864e5;
+    let ki = T.findIndex(t => new Date(t).getTime() >= tgt); if (ki < 0) ki = T.length - 1;
+    const rIdx = reg ? reg.time.findLastIndex(q => q <= T[ki]) : -1, box = rIdx >= 0 ? reg.boxes.find(b => b.name === "Pirineos") : null;
+    const lonAt = i => SNAP.lo0 + (SNAP.lo1 - SNAP.lo0) * (i + .5) / Wc;
+    const mY = la => (1 - Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) / Math.PI) / 2;   // Mercator, como el mapa
+    const y0 = mY(SNAP.la1), y1 = mY(SNAP.la0), latAt = j => { const yy = y0 + (y1 - y0) * (j + .5) / Hc; return Math.atan(Math.sinh(Math.PI * (1 - 2 * yy))) * 180 / Math.PI; };
+    // relieve
+    const E = new Float32Array(Wc * Hc), tiles = new Map();
+    for (let j = 0; j < Hc; j++) { const la = latAt(j), ty = mY(la) * n;
+      for (let i = 0; i < Wc; i++) { const tx = (lonAt(i) + 180) / 360 * n, X = Math.floor(tx), Y = Math.floor(ty), k = X + "/" + Y;
+        if (!tiles.has(k)) tiles.set(k, await terrTile(X, Y)); const t = tiles.get(k);
+        E[j * Wc + i] = t ? t.H[Math.min(t.W - 1, Math.floor((ty - Y) * t.W)) * t.W + Math.min(t.W - 1, Math.floor((tx - X) * t.W))] : 0; } }
+    const g = cv.getContext("2d"), img = g.createImageData(Wc, Hc), o = img.data, A = tGrid.v.snow_acc;
+    for (let j = 0; j < Hc; j++) for (let i = 0; i < Wc; i++) {
+      const k = j * Wc + i, e = E[k];
+      if (e <= 0) { o[4 * k] = 196; o[4 * k + 1] = 220; o[4 * k + 2] = 238; o[4 * k + 3] = 255; continue; }   // mar
+      const dx = (E[j * Wc + Math.min(Wc - 1, i + 1)] - E[j * Wc + Math.max(0, i - 1)]), dy = (E[Math.min(Hc - 1, j + 1) * Wc + i] - E[Math.max(0, j - 1) * Wc + i]);
+      const sh = Math.max(0, Math.min(1, 0.72 - (dx - dy) / 2600));   // luz del noroeste
+      let r = 238 * sh + 40, gg = 240 * sh + 40, b = 236 * sh + 44;
+      const lon = lonAt(i), lat = latAt(j);
+      let v = inLat(TG, lon, lat) ? bilinear(TG, lon, lat, q => A[q][ki]) : null;
+      if (v == null && box?.v?.snow_acc && inLat(box.lattice, lon, lat)) v = bilinear(box.lattice, lon, lat, q => box.v.snow_acc[q][rIdx]);
+      if (v != null && v >= F.min) { const c = rampRGB(F.stops, v); r = r * .25 + c[0] * .75; gg = gg * .25 + c[1] * .75; b = b * .25 + c[2] * .75; }
+      o[4 * k] = r; o[4 * k + 1] = gg; o[4 * k + 2] = b; o[4 * k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    // Baqueira, Vielha y Andorra como referencia
+    g.font = "600 13px system-ui, sans-serif"; g.textBaseline = "middle";
+    for (const [nm, lo, la] of [["Baqueira", 0.93, 42.70], ["Andorra", 1.52, 42.51], ["Jaca", -0.55, 42.57], ["Luchon", 0.59, 42.79], ["Benasque", 0.52, 42.60]]) {
+      const x = (lo - SNAP.lo0) / (SNAP.lo1 - SNAP.lo0) * Wc, y = (mY(la) - y0) / (y1 - y0) * Hc;
+      g.fillStyle = nm === "Baqueira" ? "#e8a33d" : "#1e3a5f"; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+      g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.9)"; g.strokeText(nm, x + 7, y); g.fillStyle = "#1e3a5f"; g.fillText(nm, x + 7, y);
+    }
+    const tt = document.getElementById("pt-snap-t");
+    if (tt) tt.textContent = `Pirineo entero · nieve nueva acumulada en ${snapN} ${snapN === 1 ? "día" : "días"} (hasta ${new Date(T[ki]).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}) · estimación (Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.`;
+  };
   window.__parteRender = async () => {
     const el = document.getElementById("parte"); if (!el || openSec !== "parte") return;
     if (!maData) await loadMA();
@@ -3970,8 +4002,20 @@ ${pts}
         return `<tr><th>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</th><td>${mm(1800)}</td><td>${mm(2500)}</td>
           <td>${iso.length ? `${Math.round(Math.min(...iso) / 100) * 100}–${Math.round(Math.max(...iso) / 100) * 100}` : "–"}</td><td>${snow >= 0.5 ? Math.round(snow) + " cm" : "–"}</td><td>${gust.length ? Math.round(Math.max(...gust)) : "–"}</td></tr>`;
       }).join("");
-      H.push(`<div class="pt-blk"><h3>Previsión 3 días · Baqueira</h3><table class="pt-tab"><tr><th></th><th>1800 m<br><span>mín/máx</span></th><th>2500 m<br><span>mín/máx</span></th><th>Iso 0°<br><span>m</span></th><th>Nieve<br><span>nueva</span></th><th>Rachas<br><span>km/h</span></th></tr>${rows}</table>
+      const D = fcData?.daily, cards = D ? days.map(day => { const i = D.time.indexOf(day); if (i < 0) return "";
+        return `<div class="d"><div>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short" }).toUpperCase()}</div><div class="ic">${wmoIcon(D.weather_code[i])}</div><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b></div>`; }).join("") : "";
+      H.push(`<div class="pt-blk"><h3>Previsión 3 días · Baqueira</h3>${cards ? `<div class="pt-days">${cards}</div><div class="pt-sub" style="margin:-2px 0 6px">${esc(fcData.loc.name)} · ${fcData.elev} m</div>` : ""}<table class="pt-tab"><tr><th></th><th>1800 m<br><span>mín/máx</span></th><th>2500 m<br><span>mín/máx</span></th><th>Iso 0°<br><span>m</span></th><th>Nieve<br><span>nueva</span></th><th>Rachas<br><span>km/h</span></th></tr>${rows}</table>
         <div class="pt-sub">Estimación: modelo (mejor combinación de Open-Meteo) corregido por cota · consultado ${fmtAt(tGrid.at)}</div>${await nevadas(days)}</div>`);
+    }
+    // Nieve nueva prevista (acumulada desde ahora) y foto del Pirineo entero (Jorge 2026-11-29)
+    if (tGrid?.v?.snow_acc) {
+      const T = tGrid.time, A = tGrid.v.snow_acc, k0 = nowIndex(T), t0 = new Date(T[k0]).getTime(), P = [0.93, 42.70];
+      const idxAt = n => { const i = T.findIndex(t => new Date(t).getTime() >= t0 + n * 864e5); return i < 0 ? T.length - 1 : i; };
+      const chips = [1, 2, 3, 4, 7, 12, 16].map(n => { const v = bilinear(TG, P[0], P[1], q => A[q][idxAt(n)]); return `<button type="button" data-n="${n}" class="${n === snapN ? "on" : ""}"><span>${n} ${n === 1 ? "día" : "días"}</span><b>${v == null ? "–" : Math.round(v)} cm</b></button>`; }).join("");
+      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}</div>
+        <canvas id="pt-snap" width="640" height="250"></canvas><div class="pt-leg" style="background:linear-gradient(90deg,${WXF.find(x => x.id === "snow_acc").bar})"></div>
+        <div class="pt-legt"><span>cm</span><span>2</span><span>5</span><span>10</span><span>50</span><span>1 m</span><span>3 m</span></div>
+        <div class="pt-sub" id="pt-snap-t">Pirineo entero · acumulada desde ahora · estimación (mejor combinación de Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.</div></div>`);
     }
     // 4) Meteoaran (texto de los meteorólogos de Aran)
     if (maData?.days?.length) H.push(`<div class="pt-blk pt-main"><h3>Meteoaran <span class="pt-tag">fuente principal · 2–3 días</span> <span class="pt-sub">${maData.date || ""}</span></h3>
@@ -3996,9 +4040,19 @@ ${pts}
     H.unshift(`<table class="pt-sched"><tr><th>Fuente</th><th>Actualizado</th><th>Próxima</th></tr>${sched.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
       <div class="pt-sub" style="margin:2px 0 6px">Para planear mañana, mejor después de las 17:30; el mismo día, después de las 9:00.</div>`);
     el.innerHTML = H.join("");
+    document.getElementById("pt-chips")?.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return;
+      snapN = +b.dataset.n; document.querySelectorAll("#pt-chips button").forEach(x => x.classList.toggle("on", x === b)); drawSnap(); });
+    drawSnap();
+    lsSet("skimo-parte-seen", parteKey()); window.__parteBadge?.();
     document.getElementById("pt-recom")?.addEventListener("click", e => { e.preventDefault(); setSec("recom"); });
   };
   document.getElementById("parte-btn").onclick = () => setSec(openSec === "parte" ? null : "parte");
+  const parteKey = () => `${bulletins?.[0]?.publicationTime || ""}|${maData?.date || ""}|${(maData?.headline || "").slice(0, 40)}`;
+  window.__parteBadge = () => {
+    const b = document.getElementById("parte-btn"), k = parteKey();
+    b.classList.toggle("new", k !== "||" && k !== lsGet("skimo-parte-seen") && openSec !== "parte");
+  };
+  loadMA().then(() => window.__parteBadge());
   // ---------- Siempre al día (Jorge 2026-11-29) ----------
   // Al volver a la app tras 10 min o más, se recarga (datos nuevos y vista de entrada). Con la app abierta, cada 5 min se
   // mira si hay versión nueva de la web y se avisa. Sin red no se recarga (para no quedarse en blanco en la montaña).
