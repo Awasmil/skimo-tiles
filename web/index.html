@@ -719,7 +719,7 @@
     body .maplibregl-ctrl-bottom-right, body.wx-on .maplibregl-ctrl-bottom-right { bottom: max(8px, env(safe-area-inset-bottom)) !important; margin-bottom: 0 !important; }
     body .maplibregl-ctrl-top-right { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 150px) !important; }
     /* Acumular: una sola fila, sin la palabra */
-    body .wxbar.windy:not(.wide) .acc { font-size: 0; display: flex; }
+    body .wxbar.windy:not(.wide) .acc:not([hidden]) { font-size: 0; display: flex; }
     body .wxbar.windy:not(.wide) .acc:not([hidden]) #acc-btns { display: flex; gap: 3px; flex-wrap: nowrap; width: 100%; }
     body .wxbar.windy:not(.wide) .acc button { flex: 1 1 0; padding: 2px 0 !important; font-size: 10.5px !important; min-width: 0; }
   }
