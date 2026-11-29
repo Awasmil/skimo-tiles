@@ -455,6 +455,7 @@
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { border-radius: 0 !important; box-shadow: none !important; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button { box-shadow: inset 1px 0 0 #ddd, inset 0 1px 0 #ddd !important; border: 0 !important; }
   .maplibregl-ctrl-bottom-right > :has(.btn-measure) { order: 1; }
+  .maplibregl-ctrl-bottom-right > :has(.btn-legend) { order: 1 !important; }
   .maplibregl-ctrl-bottom-right > :has(.btn-roads) { order: 2; }
   .maplibregl-ctrl-bottom-right > :has(.btn-sec) { order: 3; }
   .maplibregl-ctrl-bottom-right > :has(.maplibregl-ctrl-geolocate) { order: 4; }
@@ -619,7 +620,7 @@
   }
   /* Móvil (Jorge 2026-11-29): barra del tiempo y bloque abajo del todo; escala e «i» arriba a la izquierda;
      viñeta del cursor; la ✕ de las webcams encima de su fila; sitio para los desplegables de 3 botones */
-  .wxtip.tip-m { transform: translateY(-100%); font-size: 15px; padding: 4px 9px; white-space: nowrap; }
+  .wxtip.tip-m { transform: translateY(-100%); font-size: 12.5px; line-height: 1.35; padding: 4px 9px; white-space: nowrap; max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 600px) {
     body .wxbar.windy:not(.wide) { bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--tb)); }
     body .maplibregl-ctrl-bottom-right, body.wx-on .maplibregl-ctrl-bottom-right { bottom: max(8px, env(safe-area-inset-bottom)) !important; }
@@ -1961,18 +1962,11 @@ ${pts}
     map.addLayer({ id: "measure-pts", type: "circle", source: "measure", filter: ["==", ["geometry-type"], "Point"],
       paint: { "circle-radius": 5, "circle-color": "#fff", "circle-stroke-color": "#e31a1c", "circle-stroke-width": 2.5 } });
   });
-  map.addControl({
-    onAdd() {
-      const div = document.createElement("div");
-      div.className = "maplibregl-ctrl maplibregl-ctrl-group";
-      const b = document.createElement("button");
-      b.className = "btn-measure"; b.type = "button"; b.title = "Medir distancia y desnivel";
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="20" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8.2 9.6l1.2 1.7M11 7.6l1.6 2.3M13.8 5.6l1.2 1.7" transform="rotate(0)"/></svg>';
-      b.onclick = () => setMeasuring(!measuring);
-      div.appendChild(b); return div;
-    },
-    onRemove() {}
-  }, "bottom-right");
+  // Medir va en la columna, debajo de Tracks (Jorge 2026-11-29); antes estaba en el bloque de la esquina
+  const measureBtn = document.createElement("button");
+  measureBtn.className = "btn-measure"; measureBtn.type = "button"; measureBtn.title = "Medir distancia y desnivel";
+  measureBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="8" width="20" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8.2 9.6l1.2 1.7M11 7.6l1.6 2.3M13.8 5.6l1.2 1.7" transform="rotate(0)"/></svg>';
+  measureBtn.onclick = () => setMeasuring(!measuring);
 
   // Panel de capas: un icono por apartado en la columna de la derecha (pedido por Jorge 2026-11-27).
   // Se abre un apartado cada vez; el mismo icono o la ✕ lo cierran.
@@ -2040,10 +2034,12 @@ ${pts}
   // «Sin conexión» va abajo, junto a la ubicación (Jorge 2026-11-28)
   const offlineControl = { onAdd() { const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     d.appendChild(mkSecBtn(...SECS.find(s => s[0] === "offline"))); return d; }, onRemove() {} };
+  const legendControl = { onAdd() { const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    const b = mkSecBtn(...SECS.find(s => s[0] === "leyenda")); b.classList.add("btn-legend"); d.appendChild(b); return d; }, onRemove() {} };
   const secControl = { onAdd() {
     const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     for (const [id, ico, name] of SECS) {
-      if (id === "offline" || id === "tiempo" || id === "recom" || id === "parte") continue;   // parte: botón arriba, junto al buscador   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
+      if (id === "offline" || id === "tiempo" || id === "recom" || id === "parte" || id === "leyenda") continue;   // parte: botón arriba, junto al buscador   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
       b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
       b.innerHTML = `<span aria-hidden="true">${ico}</span>`;
@@ -2058,6 +2054,7 @@ ${pts}
         const kb = document.createElement("button"); kb.type = "button"; kb.className = "btn-emoji btn-ski on"; kb.title = "Pistas y remontes";
         kb.setAttribute("aria-label", "Pistas y remontes"); kb.innerHTML = '<span aria-hidden="true">🚡</span>'; kb.onclick = () => toggleSki();
         d.appendChild(kb);
+        d.appendChild(measureBtn);
       }
       if (id === "aludes") {   // botón directo (debajo de Aludes, Jorge 2026-11-28): pendiente de aludes (≥25°) encendida/apagada (Jorge 2026-11-28)
         const sb = document.createElement("button"); sb.type = "button"; sb.className = "btn-emoji btn-slope"; sb.title = "Pendiente ≥25°";
@@ -2933,15 +2930,45 @@ ${pts}
     if (!parts.length) return null;
     return parts.join(" · ") + `<br><span style="color:var(--muted)">${h != null ? Math.round(h).toLocaleString("es-ES") + " m · " : ""}${document.getElementById("wxbar-at").textContent} · previsión</span>`;
   };
+  // ---------- Información del punto bajo el cursor (Jorge 2026-11-29), aunque no haya capa del tiempo ----------
+  const NEAR_T = new Set(["place", "peak", "saddle", "lake", "shelter", "unguarded_hut", "hut", "Cresta", "Valle", "Glaciar", "Arista", "spring", "Lugar", "Mirador", "Cascada", "river", "Pista de esquí", "Remonte"]);
+  let nearIdx = null;
+  const nearest = async (lon, lat) => {
+    if (!nearIdx) { try { nearIdx = (await loadIndex()).map(x => x[1]).filter(r => NEAR_T.has(r[1])); } catch { nearIdx = []; } }
+    const kx = Math.cos(lat * Math.PI / 180) * 111.32; let best = null, bd = 1e9;
+    for (const r of nearIdx) { const dx = (r[3] - lon) * kx, dy = (r[4] - lat) * 110.57, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = r; } }
+    return best && bd < 9 ? { r: best, km: Math.sqrt(bd) } : null;   // hasta 3 km
+  };
+  const pointInfo = async c => {
+    const [h, nr] = await Promise.all([elevation(c).then(v => v ?? elevWorld(c)), nearest(c[0], c[1])]);
+    const L = [];
+    if (nr) L.push(`${nr.km < 0.15 ? "" : "cerca de "}<b>${esc(nr.r[0])}</b>${nr.r[2] ? ` ${nr.r[2]} m` : ""}${nr.km < 0.15 ? "" : ` <span style="color:var(--muted)">(${nr.km < 1 ? Math.round(nr.km * 1000 / 50) * 50 + " m" : (Math.round(nr.km * 10) / 10).toLocaleString("es-ES") + " km"})</span>`}`);
+    const p = [];
+    if (h != null) p.push(`<b>${Math.round(h).toLocaleString("es-ES")} m</b>`);
+    if (tGrid?.v?.temperature_2m && inLat(TG, c[0], c[1])) {
+      const i = document.getElementById("wxtemp").checked ? Math.min(+wxBarHour.value, tGrid.time.length - 1) : nowIndex(tGrid.time), v = tGrid.v;
+      const t = h == null ? null : bilinear(TG, c[0], c[1], q => v.temperature_2m[q][i] == null ? null : v.temperature_2m[q][i] + LAPSE * (tGrid.elev[q] - h));
+      if (t != null) p.push(`<b>${(Math.round(t * 10) / 10).toLocaleString("es-ES")} °C</b>`);
+      const ws = v.wind_speed_10m && bilinear(TG, c[0], c[1], q => v.wind_speed_10m[q][i]), wg = v.wind_gusts_10m && bilinear(TG, c[0], c[1], q => v.wind_gusts_10m[q][i]);
+      let dir = "";
+      if (wField && windHour >= 0) { const u = bilinear(WG, c[0], c[1], q => wField.u[windHour][q]), vv = bilinear(WG, c[0], c[1], q => wField.v[windHour][q]);
+        if (u != null && vv != null) dir = " " + DIR16[Math.round(((Math.atan2(-u, -vv) * 180 / Math.PI + 360) % 360) / 22.5) % 16]; }
+      if (ws != null) p.push(`viento <b>${Math.round(ws)}${dir}</b>${wg != null ? ` (rachas ${Math.round(wg)})` : ""} km/h`);
+    }
+    if (p.length) L.push(p.join(" · "));
+    return L.length ? L.join("<br>") : null;
+  };
   let tipBusy = false, tipNext = null;
   map.on("mousemove", e => {
-    if (!wxActive() || measuring || wxMode || matchMedia("(hover: none)").matches) { wxTip.hidden = true; return; }
+    if (measuring || wxMode || matchMedia("(hover: none)").matches) { wxTip.hidden = true; return; }
     tipNext = e;
     if (tipBusy) return;
     tipBusy = true;
     requestAnimationFrame(async () => {
       const ev = tipNext; tipBusy = false;
-      const html = await wxValueAt([ev.lngLat.lng, ev.lngLat.lat]);
+      const c = [ev.lngLat.lng, ev.lngLat.lat], F = WXF.find(f => f.id === wxVarEl.value);
+      const extra = wxActive() && (F?.id !== "temperature_2m" || document.getElementById("wxwind").checked) ? await wxValueAt(c) : null;
+      const base = await pointInfo(c), html = [base, extra && extra.split("<br>")[0]].filter(Boolean).join("<br>");
       if (!html) { wxTip.hidden = true; return; }
       wxTip.innerHTML = html; wxTip.hidden = false;
       wxTip.style.left = `${ev.point.x + 14}px`; wxTip.style.top = `${ev.point.y + 14}px`;
@@ -2953,11 +2980,13 @@ ${pts}
     const upd = async () => {
       if (busy) { again = true; return; } busy = true;
       const cross = document.querySelector(".fc-cross");
-      if (cross && !cross.hidden && wxActive() && !measuring) {
+      if (cross && !cross.hidden && !measuring) {
         const r = cross.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
         const ll = map.unproject([r.left + r.width / 2 - m.left, r.top + r.height / 2 - m.top]);
-        const html = await wxValueAt([ll.lng, ll.lat]), b = html && html.match(/<b>[^<]*<\/b>/g);
-        if (b) { wxTip.innerHTML = b.slice(0, 2).join(" · "); wxTip.hidden = false; wxTip.classList.add("tip-m");
+        const c = [ll.lng, ll.lat], F = WXF.find(f => f.id === wxVarEl.value);
+        const extra = wxActive() && F?.id !== "temperature_2m" ? (await wxValueAt(c))?.match(/<b>[^<]*<\/b>/)?.[0] : null;
+        const html = [await pointInfo(c), extra].filter(Boolean).join("<br>");
+        if (html) { wxTip.innerHTML = html; wxTip.hidden = false; wxTip.classList.add("tip-m");
           wxTip.style.left = `${r.left - m.left + r.width / 2 + 10}px`; wxTip.style.top = `${r.top - m.top - 8}px`; }
       }
       busy = false; if (again) { again = false; upd(); }
@@ -3631,6 +3660,7 @@ ${pts}
   map.addControl(secControl, "top-right");
   map.addControl(varsControl, "top-right");
   map.addControl(offlineControl, "bottom-right");
+  map.addControl(legendControl, "bottom-right");
   // Lo único propio del apartado del tiempo (isolíneas y partículas de viento) pasa a la barra del tiempo
   { const ext = document.createElement("span"); ext.className = "wx-ext";
     for (const [id, txt] of [["wxiso", "Isolíneas"], ["wxwind", "Partículas de viento"]]) {
