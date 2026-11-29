@@ -2469,7 +2469,8 @@ ${pts}
     const lonW = x / n * 360 - 180, lonE = (x + 1) / n * 360 - 180;
     const latN = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, latS = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 1) / n))) * 180 / Math.PI;
     const tgE = TG.lo0 + (TG.nc - 1) * TG.dlo, tgN = TG.la0 + (TG.nr - 1) * TG.dla;
-    const insideAran = lonW >= TG.lo0 && lonE <= tgE && latS >= TG.la0 && latN <= tgN;
+    const BL = 0.12;   // franja (grados) donde se mezclan la malla de Aran y la regional: sin costura
+    const insideAran = lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
     let reg = null, rIdx = -1;
     if (!insideAran) {
       reg = await loadRegion();
@@ -2491,17 +2492,18 @@ ${pts}
       for (let i = 0; i < W; i++) {
         const k = j * W + i, hPix = el.H[(j * S) * el.W + i * S];
         const lon = (x + (i + 0.5) / W) / n * 360 - 180;
-        let L = null, vv = null, ee = null;
-        if (tAt && inLat(TG, lon, lat)) { L = TG; vv = tAt; ee = g0.elev; }
-        else for (const b of bAt) if (inLat(b.L, lon, lat)) { L = b.L; vv = b.v; ee = b.elev; break; }
-        if (!L) continue;
-        const t = F.lapse ? bilinear(L, lon, lat, q => vv[q] == null ? null : vv[q] + LAPSE * (ee[q] - hPix))
-                          : bilinear(L, lon, lat, q => vv[q]);
+        // distancia (grados) al borde de una malla: para mezclar y difuminar sin cortes rectos (Jorge 2026-11-29)
+        const edge = Lx => Math.min(lon - Lx.lo0, Lx.lo0 + (Lx.nc - 1) * Lx.dlo - lon, lat - Lx.la0, Lx.la0 + (Lx.nr - 1) * Lx.dla - lat);
+        const val = (Lx, vx, ex) => F.lapse ? bilinear(Lx, lon, lat, q => vx[q] == null ? null : vx[q] + LAPSE * (ex[q] - hPix)) : bilinear(Lx, lon, lat, q => vx[q]);
+        let tf = null, wf = 0, tc = null, fade = 1;
+        if (tAt && inLat(TG, lon, lat)) { tf = val(TG, tAt, g0.elev); wf = Math.min(1, edge(TG) / BL); }
+        if (wf < 1) for (const b of bAt) if (inLat(b.L, lon, lat)) { tc = val(b.L, b.v, b.elev); if (tf == null) fade = Math.min(1, edge(b.L) / 0.35); break; }
+        const t = tf == null ? tc : tc == null ? tf : tf * wf + tc * (1 - wf);
         if (t == null) continue;
         VAL[k] = t;
         if (F.min != null && t < F.min) continue;
         const rgb = rampRGB(F.stops, t);
-        o[4 * k] = rgb[0]; o[4 * k + 1] = rgb[1]; o[4 * k + 2] = rgb[2]; o[4 * k + 3] = 165;
+        o[4 * k] = rgb[0]; o[4 * k + 1] = rgb[1]; o[4 * k + 2] = rgb[2]; o[4 * k + 3] = Math.round(165 * fade);
       }
     }
     // Isolineas: pixeles donde el valor cruza un multiplo del paso (0 grados mas grueso y en azul)
