@@ -2625,6 +2625,7 @@ ${pts}
     ["Salardú", 0.90499, 42.70826, 1267], ["Tredòs", 0.91594, 42.70203, 1297], ["Bagergue", 0.91619, 42.7191, 1420],
     ["Baqueira", 0.93164, 42.69927, 1500], ["Arres", 0.71114, 42.75449, 1218], ["Betlan", 0.78664, 42.72858, 1052],
     ["Montgarri", 1.004, 42.76043, 1645], ["Orri", 0.95059, 42.70528, 1850], ["Pla de Beret", 0.958, 42.722, 1860], ["Port de la Bonaigua", 0.98245, 42.66351, 2076]];
+  window.__map = map;   // para comprobar el mapa desde la consola
   window.__towns = () => {
     const src = map.getSource("towns"), A = tGrid?.v?.temperature_2m; if (!src || !A) return;
     const i = document.getElementById("wxtemp").checked ? Math.min(+wxBarHour.value, tGrid.time.length - 1) : nowIndex(tGrid.time);
