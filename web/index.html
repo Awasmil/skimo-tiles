@@ -648,6 +648,8 @@
   .pt-tab { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
   .pt-tab th, .pt-tab td { padding: 3px 2px; border-bottom: 1px solid rgba(127,127,127,.15); }
   .pt-tab tr > th:first-child { text-align: left; text-transform: capitalize; }
+  .pt-nev { margin-top: 8px; } .pt-nev > div { margin-top: 2px; }
+  .pt-ok { color: #1b7f3b; font-weight: 600; } .pt-bad { color: #c0392b; font-weight: 600; } .pt-mid { color: #b07d10; font-weight: 600; }
   .pt-mb { width: 100%; height: 330px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
   @media (max-width: 600px) {
@@ -3885,6 +3887,33 @@ ${pts}
   };
   const firstSentences = (t, n = 2) => (t.match(/[^.!?]+[.!?]+/g) || [t]).slice(0, n).join(" ").trim();
   const fmtAt = (d, opt) => d ? new Date(d).toLocaleString("es-ES", opt || { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "–";
+  // Nevadas de los próximos días (Jorge 2026-11-29): cantidad, cota de nieve y de dónde entra (viento a 700 hPa, ~3000 m).
+  // En Aran las del norte/noroeste son las buenas; las de sur o levante, no. Cota de nieve ≈ isoterma 0 °C − 300 m (estimación).
+  const nevadas = async days => {
+    const key = "skimo-nevadas", url = "https://api.open-meteo.com/v1/forecast?latitude=42.70&longitude=0.93&elevation=2000&hourly=snowfall,freezing_level_height,wind_direction_700hPa,wind_speed_700hPa&forecast_days=4&timezone=Europe%2FMadrid";
+    let j = null;
+    try { const c = JSON.parse(lsGet(key) || "null"); if (c && Date.now() - c.t < 36e5) j = c.j; } catch {}
+    if (!j) try { j = await (await fetch(url)).json(); lsSet(key, JSON.stringify({ t: Date.now(), j })); } catch { try { j = JSON.parse(lsGet(key) || "null")?.j; } catch {} }
+    if (!j?.hourly) return "";
+    const h = j.hourly, from = deg => {
+      const s = DIR16[Math.round(deg / 22.5) % 16];
+      return (deg >= 292.5 || deg < 45) ? [s, "ok", "del norte: buena"] : deg < 135 ? [s, "bad", "de levante: no buena"] : deg < 247.5 ? [s, "bad", "del sur: no buena"] : [s, "mid", "del oeste: regular"];
+    };
+    let total = 0;
+    const lines = days.map(day => {
+      const ks = h.time.map((t, k) => t.startsWith(day) && h.snowfall[k] > 0.05 ? k : -1).filter(k => k >= 0);
+      const cm = ks.reduce((a, k) => a + h.snowfall[k], 0); total += cm;
+      const dTxt = new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" });
+      if (cm < 0.5) return `<div><b>${dTxt}</b>: sin nevada</div>`;
+      // dirección media ponderada por la nieve que cae
+      let sx = 0, sy = 0; ks.forEach(k => { const a = h.wind_direction_700hPa[k] * Math.PI / 180, w = h.snowfall[k]; sx += Math.sin(a) * w; sy += Math.cos(a) * w; });
+      const deg = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360, [s, cls, txt] = from(deg);
+      const cota = ks.map(k => h.freezing_level_height[k]).filter(x => x != null).map(x => Math.max(0, Math.round((x - 300) / 100) * 100));
+      return `<div><b>${dTxt}</b>: ${Math.round(cm)} cm · cota ${cota.length ? (Math.min(...cota) === Math.max(...cota) ? Math.min(...cota) : `${Math.min(...cota)}–${Math.max(...cota)}`) + " m" : "–"} · entra del <b>${s}</b> <span class="pt-${cls}">${cls === "ok" ? "✅" : cls === "bad" ? "⚠" : "≈"} ${txt}</span></div>`;
+    });
+    return `<div class="pt-nev"><b>Nevadas · nieve acumulada 3 días: ${total >= 0.5 ? Math.round(total) + " cm" : "nada"}</b>${lines.join("")}
+      <div class="pt-sub">A 2000 m en Baqueira · estimación (Open-Meteo): cota de nieve ≈ isoterma 0 °C − 300 m; dirección = viento a ~3000 m mientras nieva.</div></div>`;
+  };
   window.__parteRender = async () => {
     const el = document.getElementById("parte"); if (!el || openSec !== "parte") return;
     if (!maData) await loadMA();
@@ -3931,7 +3960,7 @@ ${pts}
           <td>${iso.length ? `${Math.round(Math.min(...iso) / 100) * 100}–${Math.round(Math.max(...iso) / 100) * 100}` : "–"}</td><td>${snow >= 0.5 ? Math.round(snow) + " cm" : "–"}</td><td>${gust.length ? Math.round(Math.max(...gust)) : "–"}</td></tr>`;
       }).join("");
       H.push(`<div class="pt-blk"><h3>Previsión 3 días · Baqueira</h3><table class="pt-tab"><tr><th></th><th>1800 m<br><span>mín/máx</span></th><th>2500 m<br><span>mín/máx</span></th><th>Iso 0°<br><span>m</span></th><th>Nieve<br><span>nueva</span></th><th>Rachas<br><span>km/h</span></th></tr>${rows}</table>
-        <div class="pt-sub">Estimación: modelo (mejor combinación de Open-Meteo) corregido por cota · consultado ${fmtAt(tGrid.at)}</div></div>`);
+        <div class="pt-sub">Estimación: modelo (mejor combinación de Open-Meteo) corregido por cota · consultado ${fmtAt(tGrid.at)}</div>${await nevadas(days)}</div>`);
     }
     // 4) Meteoaran (texto de los meteorólogos de Aran)
     if (maData?.days?.length) H.push(`<div class="pt-blk"><h3>Meteoaran <span class="pt-sub">${maData.date || ""}</span></h3>
