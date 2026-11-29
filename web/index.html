@@ -1717,6 +1717,7 @@
     const r = await satFile.getZxy(zz, X, Y); if (!r) return null;
     const bmp = await createImageBitmap(new Blob([r.data])), W = 256, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
     g.imageSmoothingEnabled = true;   // ampliación suave de la parte que toca
+    const px = W / (bmp.width / k); if (px > 3) g.filter = `blur(${Math.min(24, px * 0.7).toFixed(1)}px)`;   // bordes de la nieve suaves, sin cuadros de 10 m
     g.drawImage(bmp, (x - X * k) * bmp.width / k, (y - Y * k) * bmp.height / k, bmp.width / k, bmp.height / k, 0, 0, W, W);
     return g.getImageData(0, 0, W, W).data;
   };
@@ -1733,10 +1734,10 @@
       const r = o[i], gg = o[i + 1], b = o[i + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * b) / 255;
       const sr = sat[i], sg = sat[i + 1], sb = sat[i + 2], sl = (0.3 * sr + 0.59 * sg + 0.11 * sb) / 255;
       const ssat = (Math.max(sr, sg, sb) - Math.min(sr, sg, sb)) / 255;
-      const snow = sstep(0.40, 0.62, sl) * (1 - sstep(0.10, 0.24, ssat));
+      const snow = sstep(0.36, 0.56, sl) * (1 - sstep(0.12, 0.28, ssat));
       if (snow <= 0.01) continue;
       const tree = gg >= r && lo < 0.42 ? sstep(0.42, 0.22, lo) : 0;   // copas oscuras y verdes: se dejan ver
-      const w = snow * (1 - 0.85 * tree), k = Math.min(1, 0.72 + 0.42 * lo);   // la nieve conserva la textura de la ortofoto
+      const w = snow * (1 - 0.8 * tree), k = Math.min(1, 0.84 + 0.3 * lo);   // la nieve conserva la textura de la ortofoto
       o[i] = r * (1 - w) + 236 * k * w; o[i + 1] = gg * (1 - w) + 242 * k * w; o[i + 2] = b * (1 - w) + 251 * k * w;
     }
     g.putImageData(img, 0, 0);
