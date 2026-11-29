@@ -1457,6 +1457,8 @@
     setVis("pnoa", r.value === "pnoa");
     setVis("satwinter", r.value === "winter" || r.value === "synth");   // de lejos, el satélite; de cerca, el sintético
     setVis("synwinter", r.value === "synth");
+    // con el invierno (que lleva su propio relieve de 2 m) el sombreado general se desvanece al acercarse: si no, lo emborrona
+    onStyle(() => map.setPaintProperty("hillshade", "hillshade-exaggeration", r.value === "synth" ? ["interpolate", ["linear"], ["zoom"], 9, 0.5, 11.5, 0] : 0.5));
   }));
   onStyle(() => {
     if (map.getSource("synwinter")) return;
