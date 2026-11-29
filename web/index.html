@@ -672,7 +672,7 @@
   #pt-snap { width: 100%; height: auto; border-radius: 8px; display: block; }
   .pt-leg { height: 7px; border-radius: 4px; margin-top: 4px; } .pt-legt { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
   .pt-maimg { width: 100%; max-width: 420px; display: block; margin: 4px auto 6px; border-radius: 8px; }
-  .pt-detail { align-self: center; margin-left: 4px; font: 600 12px system-ui, sans-serif; color: #1e3a5f; white-space: nowrap; }
+  .pt-chips button.pt-detail { background: #e8a33d; border-color: #e8a33d; color: #1e3a5f; } .pt-chips button.pt-detail b { color: #1e3a5f; }
   @media (min-width: 1200px) {
     body .topbar { align-items: stretch; }
     body .topbar > :not([hidden]) { height: 48px !important; box-sizing: border-box; }
@@ -4055,7 +4055,7 @@ ${pts}
       const T = tGrid.time, A = tGrid.v.snow_acc, k0 = nowIndex(T), t0 = new Date(T[k0]).getTime(), P = [0.93, 42.70];
       const idxAt = n => { const i = T.findIndex(t => new Date(t).getTime() >= t0 + n * 864e5); return i < 0 ? T.length - 1 : i; };
       const chips = [1, 2, 3, 4, 7, 12, 16].map(n => { const v = bilinear(TG, P[0], P[1], q => A[q][idxAt(n)]); return `<button type="button" data-n="${n}" class="${n === snapN ? "on" : ""}"><span>${n} ${n === 1 ? "día" : "días"}</span><b>${v == null ? "–" : Math.round(v)} cm</b></button>`; }).join("");
-      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<a href="#" id="pt-detail" class="pt-detail">Previsión detallada ›</a></div>
+      H.push(`<div class="pt-blk"><h3>Nieve nueva prevista · Baqueira</h3><div class="pt-chips" id="pt-chips">${chips}<button type="button" id="pt-detail" class="pt-detail"><span>Previsión</span><b>detallada ›</b></button></div>
         <canvas id="pt-snap" width="640" height="250"></canvas><div class="pt-leg" style="background:linear-gradient(90deg,${WXF.find(x => x.id === "snow_acc").bar})"></div>
         <div class="pt-legt"><span>cm</span><span>2</span><span>5</span><span>10</span><span>50</span><span>1 m</span><span>3 m</span></div>
         <div class="pt-sub" id="pt-snap-t">Pirineo entero · acumulada desde ahora · estimación (mejor combinación de Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.</div></div>`);
@@ -4067,7 +4067,8 @@ ${pts}
       ${maData.days.slice(0, 3).map(x => `<div class="pt-txt"><b>${x.title}:</b> ${firstSentences(x.text, 2)}${firstSentences(x.text, 99).length > firstSentences(x.text, 2).length + 5 ? `<details class="pt-more"><summary>Leer completo</summary>${x.text}</details>` : ""}${Object.keys(x.temps || {}).length ? ` <span class="pt-sub">(${Object.entries(x.temps).map(([k, t]) => `${k} ${t.replace(/\s*°C/g, "°")}`).join(" · ")})</span>` : ""}</div>`).join("")}
       <div class="pt-src"><a href="${maData.url}" target="_blank" rel="noopener">Previsión completa en meteoaran.com ↗</a></div></div>`);
     else H.push(`<div class="pt-blk"><h3>Meteoaran</h3><div><a href="https://meteoaran.com/es/forecast" target="_blank" rel="noopener">Previsión en meteoaran.com ↗</a></div></div>`);
-    H.splice(1, 0, H.pop());   // Meteoaran, la más fiable a 2–3 días (Jorge 2026-11-29), va justo después de aludes
+    H.splice(1, 0, H.pop());
+    { const si = H.findIndex(x => x.includes("Nieve nueva prevista")); if (si > 2) H.splice(2, 0, H.splice(si, 1)[0]); }   // nieve nueva, justo debajo de Meteoaran (Jorge 2026-11-29)   // Meteoaran, la más fiable a 2–3 días (Jorge 2026-11-29), va justo después de aludes
     // 5) Meteoblue (widget gratuito, 3 días a 1800 m en Baqueira)
     H.push(`<div class="pt-blk"><h3>Meteoblue · Baqueira 1800 m</h3>
       <iframe class="pt-mb" scrolling="no" loading="lazy" title="Previsión Meteoblue" src="https://www.meteoblue.com/es/tiempo/widget/daily/pla-de-baqueira_espa%C3%B1a_9794354?geoloc=fixed&days=3&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&precipunit=MILLIMETER&coloured=coloured&pictoicon=1&maxtemperature=1&mintemperature=1&windspeed=1&windgust=1&winddirection=1&precipitation=1&precipitationprobability=1&layout=light"></iframe>
