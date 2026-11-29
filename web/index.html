@@ -1023,7 +1023,7 @@
   <div class="head"><span id="panel-title">Capas</span><button type="button" id="panel-x" aria-label="Cerrar">✕</button></div>
   <div class="body">
   <section class="sec" data-sec="base"><h2>Base</h2>
-  <label><input type="radio" name="base" value="map" checked> Mapa</label>
+  <label><input type="radio" name="base" value="map"> Mapa</label>
   <label><input type="radio" name="base" value="pnoa"> Ortofoto (PNOA)</label>
   <label><input type="radio" name="base" value="winter"> Satélite invierno <span id="sat-date" style="color:var(--muted);font-size:12px"></span></label>
   <label><input type="radio" name="base" value="synth"> Invierno sintético · 25 cm <span style="color:var(--muted);font-size:12px">(pleno invierno: ortofoto ICGC + nieve por encima de ~1500 m, roca en paredes; estimación, con red)</span></label>
@@ -1468,6 +1468,9 @@
     try { const L = map.getStyle().layers, i = L.findIndex(l => l.id === "satwinter"); if (i >= 0 && L[i + 1]) map.moveLayer("synwinter", L[i + 1].id); } catch {}
     setVis("synwinter", document.querySelector("input[name=base]:checked")?.value === "synth");
   });
+  // Mapa base al entrar según la estación (Jorge 2026-11-29): invierno sintético de noviembre a mayo, ortofoto de verano de junio a octubre
+  { const m = new Date().getMonth() + 1, v = m >= 6 && m <= 10 ? "pnoa" : "synth";
+    const r = document.querySelector(`input[name=base][value=${v}]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change")); } }
   getData("sat-winter.json").then(j => {
     if (j?.date) document.getElementById("sat-date").textContent = "(" + new Date(j.date).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
       + (j.cloud_pct != null ? `, ${String(j.cloud_pct).replace(".", ",")} % nubes` : "") + ")";
