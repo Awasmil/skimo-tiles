@@ -1342,7 +1342,9 @@
   // Añade capas propias en cuanto el estilo está listo ("style.load"), sin esperar a "load", que en 3D o con
   // red lenta puede tardar mucho (espera a todas las teselas). Cada bloque va aislado: si uno falla, los demás siguen.
   // pantalla de carga fuera en cuanto el mapa está pintado (o a los 8 s si tarda)
-  map.once("idle", () => window.__hideSplash?.()); map.once("load", () => setTimeout(() => window.__hideSplash?.(), 1500)); map.once("style.load", () => setTimeout(() => window.__hideSplash?.(), 2500));
+  map.once("idle", () => window.__hideSplash?.());
+  // créditos siempre plegados (MapLibre los abre al cargar y tapaban la fila de arriba en el móvil)
+  map.once("load", () => setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 300)); map.once("load", () => setTimeout(() => window.__hideSplash?.(), 1500)); map.once("style.load", () => setTimeout(() => window.__hideSplash?.(), 2500));
   const onStyle = fn => {
     const run = () => { try { fn(); } catch (e) { console.error(e); } applyPending(); };
     if (map.style?._loaded) run(); else map.once("style.load", run);
@@ -3357,7 +3359,7 @@ ${pts}
         // Roundshot guarda una foto cada 10 min: ‹ › para ir hacia atrás y adelante (Jorge 2026-11-29)
         const t = Date.UTC(+m[2], +m[3] - 1, +m[4], +m[5], +m[6]);
         window.__pano = { base: m[1], latest: t, t, src };
-        cap.textContent = panoLabel(t, t, src);
+        cap.textContent = panoLabel(t, t, src); cap.hidden = false;
         ["sp-prev", "sp-next"].forEach(id => document.getElementById(id).hidden = false);
       }).catch(() => {}); }
     else { spImg.removeAttribute("src"); if (spFrame.src !== url) spFrame.src = url; }
@@ -3405,7 +3407,7 @@ ${pts}
     const d = new Date(t), day = `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`, hm = `${p2(d.getUTCHours())}-${p2(d.getUTCMinutes())}-00`;
     const pi = pano.querySelector("img"), ratio = pano.scrollLeft / Math.max(1, pano.scrollWidth - pano.clientWidth);
     P.t = t;
-    pi.onload = () => { pano.scrollLeft = ratio * (pano.scrollWidth - pano.clientWidth); document.getElementById("sp-cap").textContent = panoLabel(t, P.latest, P.src); };
+    pi.onload = () => { pano.scrollLeft = ratio * (pano.scrollWidth - pano.clientWidth); { const c = document.getElementById("sp-cap"); c.textContent = panoLabel(t, P.latest, P.src); c.hidden = false; } };
     pi.onerror = () => { if (tries < 6) panoGo(dir || -1, tries + 1); };   // si falta una foto, salta a la siguiente
     pi.src = `${P.base}/${day}/${hm}/${day}-${hm}_default.jpg`;
   };
