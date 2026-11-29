@@ -19,7 +19,7 @@
 <style>
   :root { --bg: rgba(255,255,255,.94); --fg: #1b2430; --muted: #5b6573; --accent: #1e3a5f; }
   @media (prefers-color-scheme: dark) { :root { --bg: rgba(24,28,34,.94); --fg: #e8ecf1; --muted: #9aa4b2; --accent: #8fb6e8; } }
-  html, body { margin: 0; height: 100%; background: #eef1ec; font: 14px/1.35 system-ui, -apple-system, sans-serif; color: var(--fg); }
+  html, body { margin: 0; height: 100%; min-height: 100lvh; background: #eef1ec; font: 14px/1.35 system-ui, -apple-system, sans-serif; color: var(--fg); }
   #map { position: fixed; inset: 0; }
   :root { --tb: 0px; }
   @supports (height: 100lvh) {
@@ -2628,9 +2628,13 @@ ${pts}
   window.__towns = () => {
     const src = map.getSource("towns"), A = tGrid?.v?.temperature_2m; if (!src || !A) return;
     const i = document.getElementById("wxtemp").checked ? Math.min(+wxBarHour.value, tGrid.time.length - 1) : nowIndex(tGrid.time);
+    // con el mapa del tiempo en otra variable (nieve, viento…), los pueblos muestran esa variable (Jorge 2026-11-29)
+    const F = WXF.find(x => x.id === wxVarEl.value), V = document.getElementById("wxtemp").checked && F && !F.lapse && !F.custom ? tGrid.v?.[F.id] : null;
     src.setData({ type: "FeatureCollection", features: TOWNS.map(([n, lon, lat, h]) => {
-      const t = bilinear(TG, lon, lat, k => A[k]?.[i] == null ? null : A[k][i] + LAPSE * (tGrid.elev[k] - h));
-      return { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { t: t == null ? n : `${n} ${Math.round(t)}°` } };
+      let txt;
+      if (V) { const v = bilinear(TG, lon, lat, k => V[k]?.[i]); txt = v == null ? n : `${n} ${v < 10 && F.unit !== "m" ? Math.round(v * 10) / 10 : Math.round(v)} ${F.unit}`.replace(".", ","); }
+      else { const t = bilinear(TG, lon, lat, k => A[k]?.[i] == null ? null : A[k][i] + LAPSE * (tGrid.elev[k] - h)); txt = t == null ? n : `${n} ${Math.round(t)}°`; }
+      return { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { t: txt } };
     }) });
   };
   onStyle(() => {
