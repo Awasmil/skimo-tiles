@@ -167,6 +167,8 @@
   .vfly button[data-v="temperature_2m"]::before { content: "Temp."; } .vfly button[data-v="freezing_level_height"]::before { content: "Iso 0°"; }
   .vfly button[data-v="cloud_cover"]::before { content: "Nubes"; } .vfly button[data-v="snow_state"]::before { content: "Estado"; }
   .vfly button[data-v="sun"]::before { content: "Sol"; } .vfly button[aria-label="Caras y horas"]::before { content: "Caras"; }
+  .vfly button[data-short]::before { content: attr(data-short); }
+  .maplibregl-ctrl-group button.btn-aspect.on { background: #1e3a5f; color: #fff; box-shadow: inset 0 0 0 2px #e8a33d; }
   .sp-body { display: flex; gap: 8px; }
   .sp-main { position: relative; flex: 1; min-width: 0; }
   #sp-img { cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -1225,6 +1227,9 @@
     "🎿": '<path d="M5.2 2.8c-1.2.9-.9 2 .1 3.2L18.6 21"/><path d="M18.8 2.8c1.2.9.9 2-.1 3.2L5.4 21"/><path d="M8.5 9.5l7 0" stroke-width="1.4" opacity=".6"/>',
     "🏠": '<path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M5.8 9.4V20h4.4v-5.6h3.6V20h4.4V9.4"/>',
     "📑": '<rect x="3.5" y="4" width="5" height="4.2" rx="1"/><path d="M12 6.1h8.5"/><rect x="3.5" y="10" width="5" height="4.2" rx="1"/><path d="M12 12.1h8.5"/><rect x="3.5" y="16" width="5" height="4.2" rx="1"/><path d="M12 18.1h8.5"/>',
+    "zones": '<path d="M3 19c3-5 5.5-9 9-15 3.5 6 6 10 9 15z"/><path d="M8.5 19l3.5-6 3.5 6"/>',
+    "slopeall": '<path d="M3 20h18V5.5z"/><path d="M9 20V15.5M14 20V11"/>',
+    "aspect": '<circle cx="12" cy="13" r="8"/><path d="M12 13 9.6 7.6 12 4.5l2.4 3.1z"/>',
     "slope": '<path d="M3 20h18V5.5z"/><path d="M14.6 20a6.5 6.5 0 0 0-1.2-3.8"/>',
     "road": '<path d="M9.3 3h5.4L21 21H3z"/><path d="M12 5v2.6M12 10.2v3M12 16v3"/>',
   };
@@ -2057,21 +2062,43 @@ ${pts}
   // «Sin conexión» va abajo, junto a la ubicación (Jorge 2026-11-28)
   const offlineControl = { onAdd() { const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     d.appendChild(mkSecBtn(...SECS.find(s => s[0] === "offline"))); return d; }, onRemove() {} };
+  // Botón de la columna con desplegable de capas (como los grupos del tiempo): el toque enciende la principal y abre las demás;
+  // con algo encendido y abierto, otro toque lo apaga todo.
+  const layerGroup = (btn, mainId, items) => {
+    const g = document.createElement("div"); g.className = "vgrp lgrp";
+    const fly = document.createElement("div"); fly.className = "vfly"; fly.hidden = true;
+    const cbs = items.map(([cid, ico, short, title]) => {
+      const x = document.createElement("button"); x.type = "button"; x.className = "btn-emoji"; x.dataset.short = short; x.title = title; x.setAttribute("aria-label", title);
+      x.innerHTML = icoSvg(ico); x.onclick = e => { e.stopPropagation(); const cb = document.getElementById(cid); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); };
+      fly.appendChild(x); const cb = document.getElementById(cid); cb.addEventListener("change", sync); return cb; });
+    function sync() { [...fly.children].forEach((x, i) => x.classList.toggle("on", cbs[i].checked)); btn.classList.toggle("on", cbs.some(c => c.checked)); }
+    btn.onclick = () => {
+      const open = !fly.hidden, any = cbs.some(c => c.checked);
+      document.querySelectorAll(".lgrp .vfly").forEach(v => { if (v !== fly) { v.hidden = true; v.parentElement.classList.remove("open"); } });
+      if (open && any) { cbs.forEach(c => { if (c.checked) { c.checked = false; c.dispatchEvent(new Event("change")); } }); fly.hidden = true; g.classList.remove("open"); return; }
+      if (open) { fly.hidden = true; g.classList.remove("open"); return; }
+      if (!any) { const m = document.getElementById(mainId); m.checked = true; m.dispatchEvent(new Event("change")); }
+      fly.hidden = false; g.classList.add("open");
+    };
+    g.append(btn, fly); setTimeout(sync, 0); return g;
+  };
   const legendControl = { onAdd() { const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     const b = mkSecBtn(...SECS.find(s => s[0] === "leyenda")); b.classList.add("btn-legend"); d.appendChild(b); return d; }, onRemove() {} };
   const secControl = { onAdd() {
     const d = document.createElement("div"); d.className = "maplibregl-ctrl maplibregl-ctrl-group";
     for (const [id, ico, name] of SECS) {
-      if (id === "offline" || id === "tiempo" || id === "recom" || id === "parte" || id === "leyenda") continue;   // parte: botón arriba, junto al buscador   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
+      if (id === "offline" || id === "tiempo" || id === "recom" || id === "parte" || id === "leyenda" || id === "capas") continue;   // capas: repartido (Jorge 2026-11-29)   // parte: botón arriba, junto al buscador   // recom: va en el desplegable de Estado de la nieve   // tiempo: ya está en los botones de variables y en su barra (Jorge 2026-11-28)
       const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
       b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
       b.innerHTML = `<span aria-hidden="true">${ico}</span>`;
       if (id === "inicio") {   // vuelve a la vista de entrada: Salardú en 2D, sombreado + temperatura (Jorge 2026-11-29)
         b.onclick = () => { location.href = location.pathname; }; secBtns[id] = b; d.appendChild(b); continue;
       }
-      b.onclick = id === "aludes"   // un toque enciende/apaga el rayado del boletín; el parte se abre tocando su nombre (Jorge 2026-11-28)
-        ? () => { const cb = document.getElementById("danger"); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); }
-        : () => setSec(openSec === id ? null : id);
+      if (id === "aludes") {   // ⚠️: primero siempre el Lauegi; al lado, Lauegi y Zonas ICGC (Jorge 2026-11-29)
+        secBtns[id] = b; d.appendChild(layerGroup(b, "danger", [["danger", "⚠", "Lauegi", "Rayado del boletín del Lauegi"], ["avalanche", "zones", "Zonas ICGC", "Zonas de aludes (mapa histórico del ICGC)"]]));
+        continue;
+      }
+      b.onclick = () => setSec(openSec === id ? null : id);
       secBtns[id] = b; d.appendChild(b);
       if (id === "tracks") {   // pistas y remontes de Baqueira-Beret: un toque los muestra u oculta (Jorge 2026-11-28)
         const kb = document.createElement("button"); kb.type = "button"; kb.className = "btn-emoji btn-ski on"; kb.title = "Pistas y remontes";
@@ -2080,15 +2107,21 @@ ${pts}
         d.appendChild(measureBtn);
       }
       if (id === "aludes") {   // botón directo (debajo de Aludes, Jorge 2026-11-28): pendiente de aludes (≥25°) encendida/apagada (Jorge 2026-11-28)
-        const sb = document.createElement("button"); sb.type = "button"; sb.className = "btn-emoji btn-slope"; sb.title = "Pendiente ≥25°";
-        sb.setAttribute("aria-label", "Pendiente de aludes (≥25°)");
-        sb.innerHTML = icoSvg("slope");
-        sb.onclick = () => { const cb = document.getElementById("slopeaval"); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); };
-        d.appendChild(sb);
+        const sb = document.createElement("button"); sb.type = "button"; sb.className = "btn-emoji btn-slope"; sb.title = "Pendiente";
+        sb.setAttribute("aria-label", "Pendiente"); sb.innerHTML = icoSvg("slope");
+        d.appendChild(layerGroup(sb, "slopeaval", [["slopeaval", "slope", "≥25°", "Pendiente de aludes (≥25°)"], ["slope", "slopeall", "Toda", "Pendiente (toda)"]]));
+        const ab = document.createElement("button"); ab.type = "button"; ab.className = "btn-emoji btn-aspect"; ab.title = "Orientación";
+        ab.setAttribute("aria-label", "Orientación"); ab.innerHTML = icoSvg("aspect");
+        ab.onclick = () => { const cb = document.getElementById("aspect"); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); };
+        document.getElementById("aspect").addEventListener("change", e => ab.classList.toggle("on", e.target.checked));
+        d.appendChild(ab);
       }
     }
     return d; }, onRemove() {} };
   setSec(null);
+  { const base = panel.querySelector('.sec[data-sec="base"]');
+    for (const id of ["hillshade", "contours", "labels"]) { const l = document.getElementById(id)?.closest("label"); if (l) base.appendChild(l); }
+    const lg = document.getElementById("legend-labels"); if (lg) base.appendChild(lg); }
   // En el movil, tocar el mapa cierra el panel para no tapar lo que se mira
   map.on("click", () => { if (window.innerWidth < 600 && openSec) setSec(null); });
 
@@ -2823,6 +2856,15 @@ ${pts}
         "text-anchor": "bottom", "text-offset": [0, -0.4], "text-allow-overlap": true, "text-ignore-placement": true },
       paint: { "text-color": "#1e3a5f", "text-halo-color": "rgba(255,255,255,.95)", "text-halo-width": 2 } });
     window.__towns();
+    // Un solo nombre por pueblo (Jorge 2026-11-29): se ocultan en el mapa base los nombres que ya salen con su temperatura
+    map.once("idle", () => {
+      const names = ["literal", TOWNS.map(t => t[0]).concat(["Era Bonaigua", "Garos", "Salardu", "Tredos", "Baqueira 1500"])];
+      for (const L of map.getStyle().layers) {
+        if (L.type !== "symbol" || /^(towns|stations|ski-|acts|measure|wx)/.test(L.id)) continue;
+        const cond = ["!", ["in", ["coalesce", ["get", "name"], ""], names]], f = map.getFilter(L.id);
+        try { map.setFilter(L.id, f ? ["all", f, cond] : cond); } catch {}
+      }
+    });
   });
   document.getElementById("wxtemp").addEventListener("change", () => window.__towns());
   // Flechas de direccion del viento (AROME 1,3 km, malla ~1,6 km) cuando el mapa del tiempo muestra viento o rachas
@@ -3696,7 +3738,7 @@ ${pts}
   // Marca en el icono de cada apartado si tiene algo encendido sobre el mapa (Jorge 2026-11-28)
   const ACTIVE = {
     base: () => document.querySelector("input[name=base]:checked")?.value !== "map",
-    capas: () => ["hillshade", "slopeaval", "slope", "aspect", "avalanche", "contours", "labels"].some(i => document.getElementById(i)?.checked),
+    capas: () => false,
     tracks: () => ["routes", "paths", "water", "acts"].some(i => document.getElementById(i)?.checked),
     tiempo: () => ["wxtemp", "wxwind"].some(i => document.getElementById(i)?.checked),
   };
