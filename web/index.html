@@ -650,6 +650,15 @@
   .pt-tab tr > th:first-child { text-align: left; text-transform: capitalize; }
   .pt-nev { margin-top: 8px; } .pt-nev > div { margin-top: 2px; }
   .pt-ok { color: #1b7f3b; font-weight: 600; } .pt-bad { color: #c0392b; font-weight: 600; } .pt-mid { color: #b07d10; font-weight: 600; }
+  .pt-sched { width: 100%; border-collapse: collapse; font-size: 11px; color: var(--muted); }
+  .pt-sched th { text-align: left; font-weight: 600; } .pt-sched td, .pt-sched th { padding: 1px 4px 1px 0; border-bottom: 1px solid rgba(127,127,127,.15); }
+  .pt-sched td:first-child { color: var(--fg); }
+  .pt-tag { font-size: 10px; font-weight: 700; color: #fff; background: #1e3a5f; border-radius: 6px; padding: 1px 6px; }
+  .pt-main { background: rgba(30,58,95,.05); border-radius: 8px; padding: 8px; margin: 4px -4px; }
+  .newver { position: fixed; z-index: 9500; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 6px); background: #1e3a5f; color: #fff;
+    border-radius: 20px; padding: 8px 14px; font: 600 13px system-ui, sans-serif; box-shadow: 0 3px 14px rgba(0,0,0,.35); display: flex; gap: 10px; align-items: center; }
+  .newver[hidden] { display: none; }
+  .newver button { border: 0; border-radius: 14px; background: #e8a33d; color: #000; font: 700 12px system-ui, sans-serif; padding: 5px 10px; cursor: pointer; }
   .pt-mb { width: 100%; height: 330px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
   @media (max-width: 600px) {
@@ -3963,21 +3972,47 @@ ${pts}
         <div class="pt-sub">Estimación: modelo (mejor combinación de Open-Meteo) corregido por cota · consultado ${fmtAt(tGrid.at)}</div>${await nevadas(days)}</div>`);
     }
     // 4) Meteoaran (texto de los meteorólogos de Aran)
-    if (maData?.days?.length) H.push(`<div class="pt-blk"><h3>Meteoaran <span class="pt-sub">${maData.date || ""}</span></h3>
+    if (maData?.days?.length) H.push(`<div class="pt-blk pt-main"><h3>Meteoaran <span class="pt-tag">fuente principal · 2–3 días</span> <span class="pt-sub">${maData.date || ""}</span></h3>
       ${maData.headline ? `<div><b>${maData.headline}</b></div>` : ""}
       ${maData.days.slice(0, 3).map(x => `<div class="pt-txt"><b>${x.title}:</b> ${firstSentences(x.text, 2)}${Object.keys(x.temps || {}).length ? ` <span class="pt-sub">(${Object.entries(x.temps).map(([k, t]) => `${k} ${t.replace(/\s*°C/g, "°")}`).join(" · ")})</span>` : ""}</div>`).join("")}
       <div class="pt-src"><a href="${maData.url}" target="_blank" rel="noopener">Previsión completa en meteoaran.com ↗</a></div></div>`);
     else H.push(`<div class="pt-blk"><h3>Meteoaran</h3><div><a href="https://meteoaran.com/es/forecast" target="_blank" rel="noopener">Previsión en meteoaran.com ↗</a></div></div>`);
+    H.splice(1, 0, H.pop());   // Meteoaran, la más fiable a 2–3 días (Jorge 2026-11-29), va justo después de aludes
     // 5) Meteoblue (widget gratuito, 3 días a 1800 m en Baqueira)
     H.push(`<div class="pt-blk"><h3>Meteoblue · Baqueira 1800 m</h3>
       <iframe class="pt-mb" loading="lazy" title="Previsión Meteoblue" src="https://www.meteoblue.com/es/tiempo/widget/daily/42.700N0.935E1800_Europe%2FMadrid?geoloc=fixed&days=3&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&precipunit=MILLIMETER&coloured=coloured&pictoicon=1&maxtemperature=1&mintemperature=1&windspeed=1&windgust=1&winddirection=1&precipitation=1&precipitationprobability=1&layout=light"></iframe>
       <div class="pt-src"><a href="https://www.meteoblue.com/es/tiempo/semana/42.700N0.935E1800_Europe%2FMadrid" target="_blank" rel="noopener">meteoblue ↗</a></div></div>`);
-    // 6) Cuándo mirar
-    H.push(`<div class="pt-note"><b>Cuándo está al día:</b> Lauegi publica a las 17:00 el boletín del día siguiente · Meteoaran, por la mañana · la estación, cada hora · el modelo, cada ~3 h. Para planear mañana: a partir de las 17:30; el mismo día, después de las 9:00.</div>`);
+    // Mini horario: última actualización de cada fuente y cuándo sale la siguiente (Jorge 2026-11-29)
+    const hm = x => x ? new Date(x).toLocaleString("es-ES", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "–";
+    const nowH = new Date().getHours(), d0 = stData["9988B"];
+    const sched = [
+      ["Aludes · Lauegi", hm(bulletins?.[0]?.publicationTime), nowH < 17 ? "hoy 17:00" : "mañana 17:00"],
+      ["Meteoaran", maData ? `${maData.date || ""} (leído ${new Date(maData.at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })})` : "–", "cada mañana"],
+      ["Estación Cap de Vaquèira", d0 ? hm(d0.time.replace(/\+0000$/, "Z")) : "–", "cada hora"],
+      ["Previsión por cotas (modelo)", hm(tGrid?.at), "cada ~3 h"],
+      ["Meteoblue", "en directo", "–"]];
+    H.unshift(`<table class="pt-sched"><tr><th>Fuente</th><th>Actualizado</th><th>Próxima</th></tr>${sched.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
+      <div class="pt-sub" style="margin:2px 0 6px">Para planear mañana, mejor después de las 17:30; el mismo día, después de las 9:00.</div>`);
     el.innerHTML = H.join("");
     document.getElementById("pt-recom")?.addEventListener("click", e => { e.preventDefault(); setSec("recom"); });
   };
   document.getElementById("parte-btn").onclick = () => setSec(openSec === "parte" ? null : "parte");
+  // ---------- Siempre al día (Jorge 2026-11-29) ----------
+  // Al volver a la app tras 10 min o más, se recarga (datos nuevos y vista de entrada). Con la app abierta, cada 5 min se
+  // mira si hay versión nueva de la web y se avisa. Sin red no se recarga (para no quedarse en blanco en la montaña).
+  { const nv = document.createElement("div"); nv.className = "newver"; nv.hidden = true;
+    nv.innerHTML = '<span>Hay una versión nueva</span><button type="button">Actualizar</button>'; document.body.appendChild(nv);
+    nv.querySelector("button").onclick = () => location.reload();
+    const tag = async () => { try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }); return r.ok ? (r.headers.get("etag") || r.headers.get("last-modified")) : null; } catch { return null; } };
+    let t0 = null, away = 0; tag().then(t => t0 = t);
+    setInterval(async () => { if (document.hidden || !navigator.onLine) return; const t = await tag(); if (t && t0 && t !== t0) nv.hidden = false; }, 5 * 60e3);
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden) { away = Date.now(); return; }
+      if (!navigator.onLine) return;
+      if (away && Date.now() - away > 10 * 60e3) { location.reload(); return; }
+      const t = await tag(); if (t && t0 && t !== t0) nv.hidden = false;
+    });
+  }
 
   wxBarHour.addEventListener("input", () => { if (openSec === "recom") recomRender(); });
   // ---------- Vista al entrar (pedido por Jorge 2026-11-28): SIEMPRE solo sombreado + rayado y parte del Lauegi
