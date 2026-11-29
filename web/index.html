@@ -1748,14 +1748,14 @@
     // luego desenfoque gaussiano (3 pasadas de caja) para copas redondas y bordes finos de la nieve
     let TR = new Float32Array(65536);
     for (let q = 0; q < 65536; q++) { const rr = o[4 * q], g2 = o[4 * q + 1], b2 = o[4 * q + 2], l = LU[q];
-      TR[q] = g2 >= rr * 0.95 && g2 > b2 + 2 && l < 0.30 ? sstep(0.30, 0.14, l) : 0; }
+      TR[q] = g2 >= rr * 0.95 && g2 > b2 + 2 && l < 0.27 ? sstep(0.27, 0.13, l) : 0; }
     const boxBlur = (A, rad) => { const B = new Float32Array(65536), C = new Float32Array(65536), n = 2 * rad + 1;
       for (let j = 0; j < 256; j++) { let a = 0; for (let i = -rad; i <= rad; i++) a += A[j * 256 + Math.min(255, Math.max(0, i))];
         for (let i = 0; i < 256; i++) { B[j * 256 + i] = a / n; a += A[j * 256 + Math.min(255, i + rad + 1)] - A[j * 256 + Math.max(0, i - rad)]; } }
       for (let i = 0; i < 256; i++) { let a = 0; for (let j = -rad; j <= rad; j++) a += B[Math.min(255, Math.max(0, j)) * 256 + i];
         for (let j = 0; j < 256; j++) { C[j * 256 + i] = a / n; a += B[Math.min(255, j + rad + 1) * 256 + i] - B[Math.max(0, j - rad) * 256 + i]; } }
       return C; };
-    for (let k = 0; k < 3; k++) TR = boxBlur(TR, 1);
+    TR = boxBlur(TR, 1);   // una pasada: copas definidas pero sin bordes de píxel
     if (geo) for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
       const p = 4 * (j * 256 + i), fx = (i + 0.5) * geo.O / 256, fy = (j + 0.5) * geo.O / 256;
       const h = sample(geo.H, geo.O, fx, fy), gx = sample(geo.GX, geo.O, fx, fy), gy = sample(geo.GY, geo.O, fx, fy);
@@ -1763,7 +1763,7 @@
       const slopeDeg = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI, rock = sstep(40, 54, slopeDeg);
       const r = o[p], gg = o[p + 1], bb = o[p + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * bb) / 255;
       // árbol: máscara suavizada (los lagos, azules, y los prados, más claros, se cubren de nieve)
-      const tree = sstep(0.12, 0.55, TR[j * 256 + i]);
+      const tree = sstep(0.25, 0.7, TR[j * 256 + i]);
       // Estilo Strava (Jorge 2026-11-29): todo en grises, relieve marcado con luz del NO (exagerado ×2), nieve blanca al sol y gris en
       // sombra, árboles casi negros, roca gris con su textura. Por debajo de la cota de nieve, la ortofoto en grises con el mismo relieve.
       const ex = 2, nlen = Math.hypot(ex * gx, ex * gy, 1), sh = Math.max(0, Math.min(1, (0.5 * ex * gx + 0.5 * ex * gy + 0.707) / nlen / 0.707));   // llano = 1
