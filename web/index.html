@@ -1759,17 +1759,23 @@
     if (geo) for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
       const p = 4 * (j * 256 + i), fx = (i + 0.5) * geo.O / 256, fy = (j + 0.5) * geo.O / 256;
       const h = sample(geo.H, geo.O, fx, fy), gx = sample(geo.GX, geo.O, fx, fy), gy = sample(geo.GY, geo.O, fx, fy);
-      const line = sstep(1350, 1650, h); if (line <= 0.01) continue;
+      const line = sstep(1350, 1650, h);
       const slopeDeg = Math.atan(Math.hypot(gx, gy)) * 180 / Math.PI, rock = sstep(40, 54, slopeDeg);
       const r = o[p], gg = o[p + 1], bb = o[p + 2], lo = (0.3 * r + 0.59 * gg + 0.11 * bb) / 255;
       // árbol: máscara suavizada (los lagos, azules, y los prados, más claros, se cubren de nieve)
       const tree = sstep(0.12, 0.55, TR[j * 256 + i]);
-      const w = line * (1 - 0.88 * rock) * (1 - 0.82 * tree); if (w <= 0.01) continue;
-      // relieve sobre la nieve: normal (-gx, gy, 1), luz del noroeste a 45°
-      const nl = Math.hypot(gx, gy, 1), sh = Math.max(0, Math.min(1, (0.5 * gx + 0.5 * gy + 0.707) / nl * 1.15));
-      const tex = 0.93 + 0.12 * lo;   // un poco de la textura de la ortofoto
-      const sr = (188 + 66 * sh) * tex, sg = (204 + 52 * sh) * tex, sb = (228 + 30 * sh) * tex;   // sombras azuladas, sol blanco
-      o[p] = r * (1 - w) + Math.min(255, sr) * w; o[p + 1] = gg * (1 - w) + Math.min(255, sg) * w; o[p + 2] = bb * (1 - w) + Math.min(255, sb) * w;
+      // Estilo Strava (Jorge 2026-11-29): todo en grises, relieve marcado con luz del NO (exagerado ×2), nieve blanca al sol y gris en
+      // sombra, árboles casi negros, roca gris con su textura. Por debajo de la cota de nieve, la ortofoto en grises con el mismo relieve.
+      const ex = 2, nlen = Math.hypot(ex * gx, ex * gy, 1), sh = Math.max(0, Math.min(1, (0.5 * ex * gx + 0.5 * ex * gy + 0.707) / nlen / 0.707));   // llano = 1
+      const shade = 0.4 + 0.6 * Math.min(1, sh * 1.03);
+      const base = Math.min(255, (0.35 + 0.9 * lo) * 255 * (0.45 + 0.55 * sh));   // ortofoto en grises + relieve
+      const snowV = 255 * Math.min(1, shade * (0.97 + 0.06 * lo));
+      const treeV = 38 + 70 * lo * (0.55 + 0.45 * sh);
+      const rockV = Math.min(255, (0.45 + 0.75 * lo) * 255 * (0.45 + 0.55 * sh));
+      let v = base * (1 - line) + snowV * line;
+      v = v * (1 - rock * line) + rockV * rock * line;
+      v = v * (1 - tree) + treeV * tree;
+      o[p] = v * 0.97; o[p + 1] = v * 0.985; o[p + 2] = Math.min(255, v * 1.01 + 3);   // apenas azulado
     }
     g.putImageData(img, 0, 0);
     return { data: await (await c.convertToBlob({ type: "image/jpeg", quality: 0.86 })).arrayBuffer() };
