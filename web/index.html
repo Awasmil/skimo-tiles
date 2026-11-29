@@ -617,6 +617,18 @@
     body .sidepanel.bare #sp-live, body .sidepanel.bare #sp-open { flex: none; }
     body .sidepanel.bare #sp-close { position: sticky; right: 0; flex: none; order: 99; }
   }
+  /* Móvil (Jorge 2026-11-29): barra del tiempo y bloque abajo del todo; escala e «i» arriba a la izquierda;
+     viñeta del cursor; la ✕ de las webcams encima de su fila; sitio para los desplegables de 3 botones */
+  .wxtip.tip-m { transform: translateY(-100%); font-size: 15px; padding: 4px 9px; white-space: nowrap; }
+  @media (max-width: 600px) {
+    body .wxbar.windy:not(.wide) { bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--tb)); }
+    body .maplibregl-ctrl-bottom-right, body.wx-on .maplibregl-ctrl-bottom-right { bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+    body .maplibregl-ctrl-top-right { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 150px + var(--tb)) !important; padding-left: 170px !important; }
+    body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 78px); bottom: auto !important; margin-bottom: 0 !important; }
+    body .maplibregl-ctrl-bottom-left .maplibregl-ctrl { margin: 0 0 4px 10px; }
+    body .sidepanel.bare #sp-close { position: absolute; right: 8px; top: -46px; width: 38px; height: 38px; }
+    body .sidepanel.bare .sp-head { padding-right: 0; }
+  }
   /* Iconos propios en el azul del logo (Jorge 2026-11-28) */
   .maplibregl-ctrl-group button { color: #1e3a5f; }
   .maplibregl-ctrl button svg.ico { display: block; margin: auto; width: 20px; height: 20px; }
@@ -2790,6 +2802,23 @@ ${pts}
     });
   });
   map.getCanvas().addEventListener("mouseleave", () => { wxTip.hidden = true; });
+  // Móvil (Jorge 2026-11-29): al mover el mapa, viñeta con el valor bajo el cursor de esquís («3 cm», «-2 °C»)
+  { let busy = false, again = false, hideT = null;
+    const upd = async () => {
+      if (busy) { again = true; return; } busy = true;
+      const cross = document.querySelector(".fc-cross");
+      if (cross && !cross.hidden && wxActive() && !measuring) {
+        const r = cross.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
+        const ll = map.unproject([r.left + r.width / 2 - m.left, r.top + r.height / 2 - m.top]);
+        const html = await wxValueAt([ll.lng, ll.lat]), b = html && html.match(/<b>[^<]*<\/b>/g);
+        if (b) { wxTip.innerHTML = b.slice(0, 2).join(" · "); wxTip.hidden = false; wxTip.classList.add("tip-m");
+          wxTip.style.left = `${r.left - m.left + r.width / 2 + 10}px`; wxTip.style.top = `${r.top - m.top - 8}px`; }
+      }
+      busy = false; if (again) { again = false; upd(); }
+    };
+    map.on("move", () => { if (!matchMedia("(hover: none)").matches) return; clearTimeout(hideT); upd(); });
+    map.on("moveend", () => { if (!matchMedia("(hover: none)").matches) return; upd(); clearTimeout(hideT); hideT = setTimeout(() => { wxTip.hidden = true; }, 5000); });
+  }
   let tapPopup = null;
   map.on("click", async e => {
     if (!wxActive() || measuring || wxMode || !matchMedia("(hover: none)").matches) return;
@@ -3319,14 +3348,17 @@ ${pts}
     const isImg = kind === "img", isPano = kind === "pano", spImg = document.getElementById("sp-img"), pano = document.getElementById("sp-pano");
     spFrame.hidden = isImg || isPano; spImg.hidden = !isImg; pano.hidden = !isPano;
     if (isImg) { spFrame.src = "about:blank"; spImg.src = url + "?t=" + Date.now(); }   // foto fija: sin caché
-    else if (isPano) { spFrame.src = "about:blank"; spImg.removeAttribute("src"); const pi = pano.querySelector("img");
+    else if (isPano) { window.__pano = null; spFrame.src = "about:blank"; spImg.removeAttribute("src"); const pi = pano.querySelector("img"); pi.onerror = null;
       pi.onload = () => { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) / 2; };   // empieza por el centro
       pi.src = url + "?t=" + Math.floor(Date.now() / 300000); const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = src;
       // hora de la imagen: va en la dirección final de la foto (…/AAAA-MM-DD/HH-MM-SS/…)
       fetch(url.replace(/\/default$/, "/thumbnail"), { cache: "no-store" }).then(r => {
-        const m = r.url.match(/(\d{4})-(\d\d)-(\d\d)\/(\d\d)-(\d\d)-\d\d\//); if (!m || sideOpen !== key) return;
-        const today = new Date().toISOString().slice(0, 10) === `${m[1]}-${m[2]}-${m[3]}`;
-        cap.textContent = `${src} · ${today ? "" : `${+m[3]}/${+m[2]} `}${m[4]}:${m[5]}`;
+        const m = r.url.match(/^(.*)\/(\d{4})-(\d\d)-(\d\d)\/(\d\d)-(\d\d)-\d\d\//); if (!m || sideOpen !== key) return;
+        // Roundshot guarda una foto cada 10 min: ‹ › para ir hacia atrás y adelante (Jorge 2026-11-29)
+        const t = Date.UTC(+m[2], +m[3] - 1, +m[4], +m[5], +m[6]);
+        window.__pano = { base: m[1], latest: t, t, src };
+        cap.textContent = panoLabel(t, t, src);
+        ["sp-prev", "sp-next"].forEach(id => document.getElementById(id).hidden = false);
       }).catch(() => {}); }
     else { spImg.removeAttribute("src"); if (spFrame.src !== url) spFrame.src = url; }
     const op = document.getElementById("sp-open"); op.href = S.all || url; op.textContent = S.all ? "Todas ↗" : "Abrir";
@@ -3360,8 +3392,25 @@ ${pts}
     const up = () => { px = null; pano.classList.remove("drag"); }; pano.addEventListener("pointerup", up); pano.addEventListener("pointercancel", up);
   }
   document.getElementById("sp-strip").onclick = e => { const b = e.target.closest("[data-ph]"); if (b) showPhoto(+b.dataset.ph); };
-  document.getElementById("sp-prev").onclick = () => showPhoto(spPhoto - 1);
-  document.getElementById("sp-next").onclick = () => showPhoto(spPhoto + 1);
+  // Panorámica: ‹ › de 10 en 10 min por el archivo de Roundshot (horas locales, como las guarda Roundshot)
+  const p2 = v => String(v).padStart(2, "0");
+  function panoLabel(t, latest, src) {
+    const d = new Date(t), today = new Date().toISOString().slice(0, 10) === d.toISOString().slice(0, 10);
+    const ago = latest - t, agoTxt = ago <= 0 ? "última" : ago < 864e5 ? `hace ${ago >= 36e5 ? Math.floor(ago / 36e5) + " h " : ""}${Math.round(ago % 36e5 / 6e4)} min` : `hace ${Math.round(ago / 864e5)} d`;
+    return `${src} · ${today ? "" : `${d.getUTCDate()}/${d.getUTCMonth() + 1} `}${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} · ${agoTxt}`;
+  }
+  const panoGo = (dir, tries = 0) => {
+    const P = window.__pano, pano = document.getElementById("sp-pano"); if (!P || pano.hidden) return;
+    const t = Math.min(P.latest, P.t + dir * 6e5); if (t === P.t && dir > 0) return;
+    const d = new Date(t), day = `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`, hm = `${p2(d.getUTCHours())}-${p2(d.getUTCMinutes())}-00`;
+    const pi = pano.querySelector("img"), ratio = pano.scrollLeft / Math.max(1, pano.scrollWidth - pano.clientWidth);
+    P.t = t;
+    pi.onload = () => { pano.scrollLeft = ratio * (pano.scrollWidth - pano.clientWidth); document.getElementById("sp-cap").textContent = panoLabel(t, P.latest, P.src); };
+    pi.onerror = () => { if (tries < 6) panoGo(dir || -1, tries + 1); };   // si falta una foto, salta a la siguiente
+    pi.src = `${P.base}/${day}/${hm}/${day}-${hm}_default.jpg`;
+  };
+  document.getElementById("sp-prev").onclick = () => spPhoto >= 0 ? showPhoto(spPhoto - 1) : panoGo(-1);
+  document.getElementById("sp-next").onclick = () => spPhoto >= 0 ? showPhoto(spPhoto + 1) : panoGo(1);
   { const im = document.getElementById("sp-img"); let x0 = null;
     im.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
     im.addEventListener("touchend", e => { if (x0 == null || spPhoto < 0) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
