@@ -1167,7 +1167,7 @@
   // sin pasar por la red. Si hay una copia guardada, se usa siempre (aunque haya version nueva).
   const OFFLINE_CACHE = "skimo-offline";
   const PM_FILES = ["aran-base", "aran-terrain", "aran-slope", "aran-slope-aval", "aran-aspect", "aran-contours",
-    "aran-osm", "aran-routes", "aran-aludes", "aran-sat-winter", "aran-synwinter"].map(n => n + ".pmtiles");
+    "aran-osm", "aran-routes", "aran-aludes", "aran-sat-winter", "aran-synwinter", "aran-synwinter-z17"].map(n => n + ".pmtiles");
   const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
   const offlineCache = "caches" in window ? await caches.open(OFFLINE_CACHE).catch(() => null) : null;
@@ -1459,6 +1459,7 @@
     setVis("pnoa", r.value === "pnoa");
     setVis("satwinter", r.value === "winter" || r.value === "synth");   // de lejos, el satélite; de cerca, el sintético
     setVis("synwinter", r.value === "synth");
+    setVis("synwinter17", r.value === "synth");
     // con el invierno (que lleva su propio relieve de 2 m) el sombreado general se desvanece al acercarse: si no, lo emborrona
     onStyle(() => map.setPaintProperty("hillshade", "hillshade-exaggeration", r.value === "synth" ? ["interpolate", ["linear"], ["zoom"], 9, 0.5, 11.5, 0] : 0.5));
   }));
@@ -1471,6 +1472,13 @@
     map.addLayer({ id: "synwinter", type: "raster", source: "synwinter", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } });
     try { const L = map.getStyle().layers, i = L.findIndex(l => l.id === "satwinter"); if (i >= 0 && L[i + 1]) map.moveLayer("synwinter", L[i + 1].id); } catch {}
     setVis("synwinter", document.querySelector("input[name=base]:checked")?.value === "synth");
+    // Nivel 17 (el doble de nítido) solo en las zonas A (Beret–Montgarri–Bonaigua) y B (Restanca–Colomèrs–Saboredo), Jorge 2026-11-29
+    const z17 = "aran-synwinter-z17.pmtiles";
+    map.addSource("synwinter17", { type: "raster", tileSize: 256,
+      url: usingOffline && !pmFiles[z17] ? "pmtiles://" + new URL(deployedDir, location.href).href + z17 : pm(z17) });
+    map.addLayer({ id: "synwinter17", type: "raster", source: "synwinter17", minzoom: 17, layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } });
+    try { const L = map.getStyle().layers, i = L.findIndex(l => l.id === "synwinter"); if (i >= 0 && L[i + 1]) map.moveLayer("synwinter17", L[i + 1].id); } catch {}
+    setVis("synwinter17", document.querySelector("input[name=base]:checked")?.value === "synth");
   });
   // Mapa base al entrar según la estación (Jorge 2026-11-29): invierno sintético de noviembre a mayo, ortofoto de verano de junio a octubre
   { const m = new Date().getMonth() + 1, v = m >= 6 && m <= 10 ? "pnoa" : "synth";
