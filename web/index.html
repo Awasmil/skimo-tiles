@@ -671,6 +671,7 @@
   .pt-chips button.on { background: #1e3a5f; color: #fff; border-color: #e8a33d; } .pt-chips button.on b { color: #fff; }
   #pt-snap { width: 100%; height: auto; border-radius: 8px; display: block; }
   .pt-leg { height: 7px; border-radius: 4px; margin-top: 4px; } .pt-legt { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+  .pt-maimg { width: 100%; max-width: 420px; display: block; margin: 4px auto 6px; border-radius: 8px; }
   .pt-mb { width: 100%; height: 330px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
   @media (max-width: 600px) {
@@ -2756,6 +2757,7 @@ ${pts}
     window.__markFc?.();
     window.__wxUi?.();
     window.__towns?.();
+    window.__wxCard?.();
   };
   // ---------- Temperatura de los pueblos principales (Jorge 2026-11-29): «Vielha 3°», a la hora de la barra ----------
   // Coordenadas y cota de OpenStreetMap; temperatura de la malla corregida a la cota del pueblo (estimación)
@@ -3322,7 +3324,29 @@ ${pts}
   window.__wxUi = wxUi;
   // Tarjeta del punto: temperatura ahora y 4 días (de la previsión del punto; tocarla abre la tabla completa)
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  // Símbolo a partir del texto de Meteoaran (no publican los símbolos como datos)
+  const maIcon = t => { t = (t || "").toLowerCase();
+    if (/nevad|nevar|copos/.test(t) && !/inapreciable/.test(t)) return "🌨️";
+    if (/tormenta/.test(t)) return "⛈️";
+    if (/chubasc|precipitaci|lluvi|llovizn/.test(t)) return /d[ée]bil|alguna|aislad|inapreciable/.test(t) ? "🌦️" : "🌧️";
+    if (/niebla|nieblas|bruma/.test(t)) return /solead|sol\b|despejad/.test(t) ? "🌤️" : "🌫️";
+    if (/cubiert|nublad|encapotad/.test(t)) return "☁️";
+    if (/nubes|nubosidad|velado|intervalos|claros/.test(t)) return "⛅";
+    if (/solead|despejad|sol\b|soleado/.test(t)) return "☀️";
+    return "⛅"; };
   const renderCard = () => {
+    // Tarjeta fija (Jorge 2026-11-29): refleja Meteoaran (sus días, símbolo según su texto y temperaturas de Salardú),
+    // y no cambia al mover el cursor. El número grande: temperatura de ahora en Baqueira 1800 (modelo, corregida por cota).
+    const ma = window.__maData?.();
+    if (ma?.days?.length && tGrid?.v?.temperature_2m) {
+      const k = nowIndex(tGrid.time), P = FC_DEF, A = tGrid.v.temperature_2m;
+      const now = bilinear(TG, P.lon, P.lat, q => A[q][k] == null ? null : A[q][k] + LAPSE * (tGrid.elev[q] - 1800));
+      const days = ma.days.slice(0, 4).map(x => { const tt = x.temps?.["Salardú"] || Object.values(x.temps || {})[0] || "";
+        const m = tt.match(/(-?\d+)\s*°C\s*\/\s*(-?\d+)/); const wd = x.title.split(" ")[0].slice(0, 3).toUpperCase();
+        return `<div class="d"><div>${wd}</div><div class="ic">${maIcon(x.text)}</div><b>${m ? `${m[1]}° / ${m[2]}°` : "–"}</b></div>`; }).join("");
+      cardEl.innerHTML = `<div><div class="now">${now == null ? "–" : Math.round(now)}<sup>°</sup></div><div class="pl">Meteoaran · Salardú</div></div>${days}`;
+      return;
+    }
     if (!fcData?.hourly) { cardEl.innerHTML = `<div class="pl">Cargando previsión…</div>`; return; }
     const H = fcData.hourly, D = fcData.daily, k = nowIndex(H.time);
     const days = D.time.slice(0, 4).map((d, i) => `<div class="d"><div>${new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short" }).toUpperCase()}</div>
@@ -4019,6 +4043,7 @@ ${pts}
     }
     // 4) Meteoaran (texto de los meteorólogos de Aran)
     if (maData?.days?.length) H.push(`<div class="pt-blk pt-main"><h3>Meteoaran <span class="pt-tag">fuente principal · 2–3 días</span> <span class="pt-sub">${maData.date || ""}</span></h3>
+      ${maData.img ? `<img class="pt-maimg" src="https://raw.githubusercontent.com/Awasmil/skimo-tiles/main/data/${maData.img}?v=${encodeURIComponent(maData.at)}" alt="Previsión de Meteoaran con sus símbolos" loading="lazy">` : ""}
       ${maData.headline ? `<div><b>${maData.headline}</b></div>` : ""}
       ${maData.days.slice(0, 3).map(x => `<div class="pt-txt"><b>${x.title}:</b> ${firstSentences(x.text, 2)}${firstSentences(x.text, 99).length > firstSentences(x.text, 2).length + 5 ? `<details class="pt-more"><summary>Leer completo</summary>${x.text}</details>` : ""}${Object.keys(x.temps || {}).length ? ` <span class="pt-sub">(${Object.entries(x.temps).map(([k, t]) => `${k} ${t.replace(/\s*°C/g, "°")}`).join(" · ")})</span>` : ""}</div>`).join("")}
       <div class="pt-src"><a href="${maData.url}" target="_blank" rel="noopener">Previsión completa en meteoaran.com ↗</a></div></div>`);
@@ -4033,7 +4058,7 @@ ${pts}
     const nowH = new Date().getHours(), d0 = stData["9988B"];
     const sched = [
       ["Aludes · Lauegi", hm(bulletins?.[0]?.publicationTime), nowH < 17 ? "hoy 17:00" : "mañana 17:00"],
-      ["Meteoaran", maData ? `${maData.date || ""} (leído ${new Date(maData.at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })})` : "–", "cada mañana"],
+      ["Meteoaran", maData ? `${maData.date || ""} (leído ${new Date(maData.at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })})` : "–", "cada mañana ~8:00"],
       ["Estación Cap de Vaquèira", d0 ? hm(d0.time.replace(/\+0000$/, "Z")) : "–", "cada hora"],
       ["Previsión por cotas (modelo)", hm(tGrid?.at), "cada ~3 h"],
       ["Meteoblue", "en directo", "–"]];
@@ -4052,7 +4077,8 @@ ${pts}
     const b = document.getElementById("parte-btn"), k = parteKey();
     b.classList.toggle("new", k !== "||" && k !== lsGet("skimo-parte-seen") && openSec !== "parte");
   };
-  loadMA().then(() => window.__parteBadge());
+  window.__maData = () => maData;
+  loadMA().then(() => { window.__parteBadge(); window.__wxCard?.(); });
   // ---------- Siempre al día (Jorge 2026-11-29) ----------
   // Al volver a la app tras 10 min o más, se recarga (datos nuevos y vista de entrada). Con la app abierta, cada 5 min se
   // mira si hay versión nueva de la web y se avisa. Sin red no se recarga (para no quedarse en blanco en la montaña).
