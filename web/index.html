@@ -2571,7 +2571,30 @@ ${pts}
     drawArrows();
     window.__markFc?.();
     window.__wxUi?.();
+    window.__towns?.();
   };
+  // ---------- Temperatura de los pueblos principales (Jorge 2026-11-29): «Vielha 3°», a la hora de la barra ----------
+  // Coordenadas y cota de OpenStreetMap; temperatura de la malla corregida a la cota del pueblo (estimación)
+  const TOWNS = [["Vielha", 0.79547, 42.70176, 971], ["Garòs", 0.84585, 42.69969, 1117], ["Arties", 0.87207, 42.70005, 1143],
+    ["Salardú", 0.90499, 42.70826, 1267], ["Tredòs", 0.91594, 42.70203, 1297], ["Bagergue", 0.91619, 42.7191, 1420],
+    ["Baqueira", 0.93164, 42.69927, 1500], ["Arres", 0.71114, 42.75449, 1218]];
+  window.__towns = () => {
+    const src = map.getSource("towns"), A = tGrid?.v?.temperature_2m; if (!src || !A) return;
+    const i = document.getElementById("wxtemp").checked ? Math.min(+wxBarHour.value, tGrid.time.length - 1) : nowIndex(tGrid.time);
+    src.setData({ type: "FeatureCollection", features: TOWNS.map(([n, lon, lat, h]) => {
+      const t = bilinear(TG, lon, lat, k => A[k]?.[i] == null ? null : A[k][i] + LAPSE * (tGrid.elev[k] - h));
+      return { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { t: t == null ? n : `${n} ${Math.round(t)}°` } };
+    }) });
+  };
+  onStyle(() => {
+    if (!map.getSource("towns")) map.addSource("towns", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    if (!map.getLayer("towns")) map.addLayer({ id: "towns", type: "symbol", source: "towns", minzoom: 10,
+      layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Medium"], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 11, 14, 14],
+        "text-anchor": "bottom", "text-offset": [0, -0.4], "text-allow-overlap": true, "text-ignore-placement": true },
+      paint: { "text-color": "#1e3a5f", "text-halo-color": "rgba(255,255,255,.95)", "text-halo-width": 2 } });
+    window.__towns();
+  });
+  document.getElementById("wxtemp").addEventListener("change", () => window.__towns());
   // Flechas de direccion del viento (AROME 1,3 km, malla ~1,6 km) cuando el mapa del tiempo muestra viento o rachas
   const arrowsWanted = () => document.getElementById("wxtemp").checked && /^wind_/.test(wxVarEl.value);
   const drawArrows = () => {
