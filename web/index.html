@@ -699,6 +699,7 @@
     body .topbar > .stcard .st-vals { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
   .pt-sum { background: #1e3a5f; color: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; line-height: 1.4; }
+  .pt-upd { font-size: 11px; color: var(--muted); margin: -2px 0 6px; line-height: 1.35; } .pt-upd b { color: var(--fg); font-weight: 600; } .pt-upd .pt-old { color: #c0392b; }
   .pt-sum > div + div { margin-top: 3px; } .pt-sum b { color: #ffd58a; }
   .pt-mb { width: 100%; height: 560px; border: 0; border-radius: 8px; }
   @media (min-width: 1200px) { .topbar > .parte-btn { order: -1; } }
@@ -724,9 +725,11 @@
     body .wx-card .now { font-size: 22px !important; }
     body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 74px) !important; }
     /* barra del tiempo, bloque de la esquina y columna: hasta el borde de abajo */
-    body .wxbar.windy:not(.wide) { bottom: max(8px, env(safe-area-inset-bottom)) !important; }
-    body .maplibregl-ctrl-bottom-right, body.wx-on .maplibregl-ctrl-bottom-right { bottom: max(8px, env(safe-area-inset-bottom)) !important; margin-bottom: 0 !important; }
-    body .maplibregl-ctrl-top-right { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 150px) !important; }
+    /* fijos al borde inferior real de la pantalla (Jorge 2026-11-30): la barra iba respecto a la página y el bloque respecto al mapa,
+       y en la app del iPhone esas alturas no coinciden (la barra quedaba más arriba, con un hueco debajo) */
+    body .wxbar.windy:not(.wide) { position: fixed !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; }
+    body .maplibregl-ctrl-bottom-right, body.wx-on .maplibregl-ctrl-bottom-right { position: fixed !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; margin-bottom: 0 !important; }
+    body .maplibregl-ctrl-top-right { position: fixed !important; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 150px) !important; }
     /* Acumular: una sola fila, sin la palabra */
     body .wxbar.windy:not(.wide) .acc:not([hidden]) { font-size: 0; display: flex; }
     body .wxbar.windy:not(.wide) .acc:not([hidden]) #acc-btns { display: flex; gap: 3px; flex-wrap: nowrap; width: 100%; }
@@ -1288,7 +1291,7 @@
         // Mapa base vectorial (OSM via Protomaps), sin sus puntos de interes: ya tenemos los nuestros
         ...basemaps.layers("base", basemaps.namedFlavor("light"), { lang: "es" }).filter(l => !l.id.startsWith("pois"))
           .map(l => l.id === "background" ? l : { ...l, minzoom: Math.max(l.minzoom || 0, 9) }),
-        { id: "satwinter", type: "raster", source: "satwinter", layout: { visibility: "none" } },
+        { id: "satwinter", type: "raster", source: "satwinter", minzoom: 9, layout: { visibility: "none" } },   // de lejos salía oscuro
         { id: "pnoa", type: "raster", source: "pnoa", layout: { visibility: "none" } },
         { id: "hillshade", type: "hillshade", source: "terrain",
           paint: { "hillshade-exaggeration": 0.5, "hillshade-shadow-color": "#2b2b2b" } },
@@ -1462,7 +1465,7 @@
     "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.3, "fog-ground-blend": 0.92, "atmosphere-blend": 0.6 }));
   document.querySelectorAll("input[name=base]").forEach(r => r.addEventListener("change", () => {
     setVis("pnoa", r.value === "pnoa");
-    setVis("satwinter", r.value === "winter" || r.value === "synth");   // de lejos, el satélite; de cerca, el sintético
+    setVis("satwinter", r.value === "winter");   // con «Invierno» ya no: su capa cubre desde z10 y el satélite de lejos salía como un cuadrado negro (Jorge 2026-11-30)
     setVis("synwinter", r.value === "synth");
     setVis("synwinter17", r.value === "synth");
     // con el invierno (que lleva su propio relieve de 2 m) el sombreado general se desvanece al acercarse: si no, lo emborrona
@@ -3086,12 +3089,15 @@ ${pts}
         const extra = wxActive() && F?.id !== "temperature_2m" ? (await wxValueAt(c))?.match(/<b>[^<]*<\/b>/)?.[0] : null;
         const html = [await pointInfo(c), extra].filter(Boolean).join("<br>");
         if (html) { wxTip.innerHTML = html; wxTip.hidden = false; wxTip.classList.add("tip-m");
-          wxTip.style.left = `${r.left - m.left + r.width / 2 + 10}px`; wxTip.style.top = `${r.top - m.top - 8}px`; }
+          wxTip.style.top = `${r.top - m.top - 8}px`;
+          // que no se salga por la derecha (antes quedaba cortada) y que siempre se vaya sola a los 4 s, aunque el dato llegue tarde
+          wxTip.style.left = `${Math.max(6, Math.min(r.left - m.left + r.width / 2 + 10, m.width - wxTip.offsetWidth - 6))}px`;
+          clearTimeout(hideT); hideT = setTimeout(() => { wxTip.hidden = true; }, 4000); }
       }
       busy = false; if (again) { again = false; upd(); }
     };
     map.on("move", () => { if (!matchMedia("(hover: none)").matches) return; clearTimeout(hideT); upd(); });
-    map.on("moveend", () => { if (!matchMedia("(hover: none)").matches) return; upd(); clearTimeout(hideT); hideT = setTimeout(() => { wxTip.hidden = true; }, 5000); });
+    map.on("moveend", () => { if (!matchMedia("(hover: none)").matches) return; upd(); });
   }
   let tapPopup = null;
   map.on("click", async e => {
@@ -4237,6 +4243,14 @@ ${pts}
         const gu = ks.map(k => v.wind_gusts_10m && bilinear(TG, P[0], P[1], q => v.wind_gusts_10m[q][k])).filter(x => x != null);
         if (t25.length) S.push(`🌡️ <b>Hoy a 2500 m:</b> ${Math.round(Math.min(...t25))} / ${Math.round(Math.max(...t25))} °C${iso.length ? ` · iso 0° ${Math.round(Math.min(...iso) / 100) * 100}–${Math.round(Math.max(...iso) / 100) * 100} m` : ""}${gu.length ? ` · rachas hasta ${Math.round(Math.max(...gu))} km/h` : ""} (estimación).`); }
       H.unshift(`<div class="pt-sum">${S.slice(0, 4).map(x => `<div>${x}</div>`).join("")}</div>`); }
+    // Fechas de actualización arriba, bajo el título (Jorge 2026-11-30)
+    { const todayES = new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const maOld = maData?.date && maData.date !== todayES && new Date().getHours() >= 10;
+      const st = stData["9988B"];
+      const U = [["Aludes", hm(bulletins?.[0]?.publicationTime)],
+        ["Meteoaran", maData ? `${(maData.date || "").slice(0, 5)}${maOld ? " <b class=\"pt-old\">(aún sin el de hoy)</b>" : ""}` : "–"],
+        ["Estación", st ? hm(st.time.replace(/\+0000$/, "Z")) : "–"], ["Modelo", hm(tGrid?.at)]];
+      H.unshift(`<div class="pt-upd">Actualizado · ${U.map(([k, v]) => `${k} <b>${v}</b>`).join(" · ")}</div>`); }
     el.innerHTML = H.join("");
     document.getElementById("pt-detail")?.addEventListener("click", e => { e.preventDefault(); setSec(null); window.__openFc?.(); });
     document.getElementById("pt-chips")?.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return;
