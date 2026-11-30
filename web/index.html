@@ -450,7 +450,8 @@
   @media (max-width: 600px) { body .ctl-label { opacity: 0; pointer-events: none; transition: opacity .4s; } body.lbl-show .ctl-label { opacity: 1; pointer-events: auto; } }
   .ctl-label { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap;
     font: 600 13px system-ui, -apple-system, sans-serif; color: #fff; pointer-events: none;
-    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6); }
+    /* pastilla azul del logo: se lee sobre nieve, ortofoto o mapa (Jorge 2026-11-30; antes texto blanco con sombra) */
+    background: rgba(30,58,95,.9); padding: 2px 7px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
   @media (max-width: 600px) { .maplibregl-ctrl-top-right { padding-left: 110px; } .ctl-label { font-size: 11px; } }
   .maplibregl-ctrl-top-right .maplibregl-ctrl { margin: 6px 10px 0 0; }
   .maplibregl-ctrl-top-right .maplibregl-ctrl:first-child { margin-top: 10px; }
