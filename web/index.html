@@ -1248,6 +1248,7 @@
     "🧊": '<path d="M2 20.5l7-12 4.2 6.2 3-4 5.8 9.8z"/><path d="M2 12.5h20" stroke-dasharray="2.4 2.4"/>',
     "☀": '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',
     "🎿": '<path d="M5.2 2.8c-1.2.9-.9 2 .1 3.2L18.6 21"/><path d="M18.8 2.8c1.2.9.9 2-.1 3.2L5.4 21"/><path d="M8.5 9.5l7 0" stroke-width="1.4" opacity=".6"/>',
+    "📍": '<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',
     "🏠": '<path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M5.8 9.4V20h4.4v-5.6h3.6V20h4.4V9.4"/>',
     "📑": '<rect x="3.5" y="4" width="5" height="4.2" rx="1"/><path d="M12 6.1h8.5"/><rect x="3.5" y="10" width="5" height="4.2" rx="1"/><path d="M12 12.1h8.5"/><rect x="3.5" y="16" width="5" height="4.2" rx="1"/><path d="M12 18.1h8.5"/>',
     "zones": '<path d="M3 19c3-5 5.5-9 9-15 3.5 6 6 10 9 15z"/><path d="M8.5 19l3.5-6 3.5 6"/>',
@@ -2047,7 +2048,7 @@ ${pts}
   // Panel de capas: un icono por apartado en la columna de la derecha (pedido por Jorge 2026-11-27).
   // Se abre un apartado cada vez; el mismo icono o la ✕ lo cierran.
   const panel = document.getElementById("panel"), panelTitle = document.getElementById("panel-title");
-  const SECS = [["parte", "📋", "Parte del día"], ["inicio", "🏠", "Volver al inicio"], ["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
+  const SECS = [["parte", "📋", "Parte del día"], ["inicio", "🏠", "Volver al inicio"], ["baqueira", "📍", "Ir a Baqueira"], ["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
     ["tiempo", "🌦️", "Mapa del tiempo"], ["recom", "🧭", "Caras y horas"], ["aludes", "⚠️", "Aludes · Lauegi"], ["offline", "📥", "Sin conexión"]];
   const secBtns = {};
   let openSec = null;
@@ -2139,6 +2140,10 @@ ${pts}
       const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
       b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
       b.innerHTML = `<span aria-hidden="true">${ico}</span>`;
+      if (id === "baqueira") {   // vuela a Baqueira-Beret sin tocar las capas, por si te pierdes (Jorge 2026-11-30)
+        b.onclick = () => map.flyTo({ center: [0.945, 42.712], zoom: 12.6, pitch: map.getPitch() > 5 ? 55 : 0, bearing: 0, duration: 2200, essential: true });
+        secBtns[id] = b; d.appendChild(b); continue;
+      }
       if (id === "inicio") {   // vuelve a la vista de entrada: Salardú en 2D, sombreado + temperatura (Jorge 2026-11-29)
         b.onclick = () => { location.href = location.pathname; }; secBtns[id] = b; d.appendChild(b); continue;
       }
