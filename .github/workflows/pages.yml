@@ -55,8 +55,6 @@ jobs:
           mkdir -p site; cp -r web/. site/; rm -f site/tiles-tag.txt
           mkdir -p dl
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*.pmtiles" --dir dl
-          # Satelite de invierno (opcional, release aparte que se regenera con otra fecha)
-          gh release download sat-winter --repo "$GITHUB_REPOSITORY" --dir dl || echo "Sin satelite de invierno"
           # Invierno sintetico en grises (opcional, release aparte: build-synth-winter.yml en skimo)
           gh release download synth-winter --repo "$GITHUB_REPOSITORY" --dir dl || echo "Sin invierno sintetico"
           # Iconos de la app a partir del logo (web/icon.svg, cumbre alpina); esquinas rellenas: el iPhone las redondea solo
