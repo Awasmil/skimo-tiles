@@ -262,6 +262,11 @@
   .rc-wet { background: #fde3c8; color: #8a4a05; }
   .rc-warn { }
   td.rc-warn { background: #f8d4d0; color: #8e1b10; font-weight: 600; }
+  /* mini leyenda de colores (Jorge 2026-11-30) */
+  .rc-leg { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--fg); margin: 6px 0 2px; }
+  .rc-leg span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .rc-leg i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+  .rc-leg i.rc-warn { background: #f8d4d0; }
   /* Cursor del mapa: esquís cruzados (Jorge 2026-11-28); punto activo en el centro */
   .maplibregl-canvas-container.maplibregl-interactive { cursor: url("cursor-skis.svg") 16 16, grab; }
   .maplibregl-canvas-container.maplibregl-interactive:active { cursor: url("cursor-skis.svg") 16 16, grabbing; }
@@ -4033,7 +4038,7 @@ ${pts}
       + (!bulletins ? `<div class="rc-warn">⚠ Sin boletín cargado: sin máscara de aludes. Consulta el parte del Lauegi.</div>` : "")
       + `<table class="rc"><tr><th></th>${RC_BANDS.map(([a, b]) => `<th>${a}–${b} m</th>`).join("")}</tr>`
       + RC_ASP.map(([sec, az]) => `<tr><th>${SECTOR_ES[sec]}</th>${RC_BANDS.map(([lo, hi]) => { const c = cell(sec, az, lo, hi); return `<td class="rc-${c.cls}">${c.txt}</td>`; }).join("")}</tr>`).join("")
-      + `</table><div class="note">Ventana = horas en que la nieve se transforma (ni dura ni húmeda). Ladera tipo de 30° sin sombras de montañas; temperatura y nubes de la zona de Baqueira. <b>⚠ = el boletín marca un problema en esa cara y cota: no se recomienda.</b> No es una evaluación del peligro de aludes.</div>`;
+      + `</table><div class="rc-leg"><span><i class="rc-ok"></i>se transforma (buena)</span><span><i class="rc-cold"></i>dura / helada</span><span><i class="rc-wet"></i>húmeda / sin rehielo</span><span><i class="rc-warn"></i>⚠ problema del boletín</span></div><div class="note">Ventana = horas en que la nieve se transforma (ni dura ni húmeda). Ladera tipo de 30° sin sombras de montañas; temperatura y nubes de la zona de Baqueira. <b>⚠ = el boletín marca un problema en esa cara y cota: no se recomienda.</b> No es una evaluación del peligro de aludes.</div>`;
   };
   window.__recomRender = recomRender;
   // ---------- Parte del día (Jorge 2026-11-29): breve, para skimo. Fuentes: Lauegi, Meteoaran, estación Cap de Vaquèira,
