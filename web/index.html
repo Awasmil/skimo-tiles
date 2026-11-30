@@ -3493,10 +3493,12 @@ ${pts}
     if (ma?.days?.length && tGrid?.v?.temperature_2m) {
       const k = nowIndex(tGrid.time), P = FC_DEF, A = tGrid.v.temperature_2m;
       const now = bilinear(TG, P.lon, P.lat, q => A[q][k] == null ? null : A[q][k] + LAPSE * (tGrid.elev[q] - 1800));
-      const days = ma.days.slice(0, 4).map(x => { const tt = x.temps?.["Salardú"] || Object.values(x.temps || {})[0] || "";
+      // pueblo de las temperaturas: Salardú si Meteoaran lo da; si no Bagergue (el más cercano); si no, el primero que dé
+      const town = ["Salardú", "Bagergue", "Tredòs", "Arties"].find(t => ma.days.some(x => x.temps?.[t])) || Object.keys(ma.days[0].temps || {})[0] || "";
+      const days = ma.days.slice(0, 4).map(x => { const tt = x.temps?.[town] || Object.values(x.temps || {})[0] || "";
         const m = tt.match(/(-?\d+)\s*°C\s*\/\s*(-?\d+)/); const wd = x.title.split(" ")[0].slice(0, 3).toUpperCase();
         return `<div class="d"><div>${wd}</div><div class="ic">${maIcon(x.text)}</div><b>${m ? `${m[1]}° / ${m[2]}°` : "–"}</b></div>`; }).join("");
-      cardEl.innerHTML = `<div><div class="now">${now == null ? "–" : Math.round(now)}<sup>°</sup></div><div class="pl">Meteoaran · Salardú</div></div>${days}`;
+      cardEl.innerHTML = `<div><div class="now">${now == null ? "–" : Math.round(now)}<sup>°</sup></div><div class="pl">Meteoaran${town ? " · " + town : ""}</div></div>${days}`;
       return;
     }
     if (!fcData?.hourly) { cardEl.innerHTML = `<div class="pl">Cargando previsión…</div>`; return; }
