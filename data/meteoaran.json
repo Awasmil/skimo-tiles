@@ -1,6 +1,6 @@
 {
 "img": "meteoaran.png",
-"at": "2026-11-30T08:53:21Z",
+"at": "2026-11-30T09:05:27Z",
 "date": "30/11/2026",
 "url": "https://meteoaran.com/es/forecast",
 "headline": "Comienzo de semana estable y bastante soleado, con algunos intervalos nubosos.",
@@ -8,12 +8,18 @@
 {
 "title": "Lunes 30 de noviembre",
 "text": "El lunes comenzará con mar de nubes en los fondos de valle y sol en las zonas altas. A lo largo de la mañana el mar de nubes se irá disipando y por la tarde el cielo estará despejado. Las temperaturas mínimas no han sido tan frías debido al mar de nubes, mientras que las máximas se situarán algo por debajo de las que serían normales.",
-"temps": {}
+"temps": {
+"Arties": "4 °C / 8 °C",
+"Bagergue": "2 °C / 7 °C"
+}
 },
 {
 "title": "Martes 1 de diciembre",
 "text": "La mañana comenzará con sol alternando con bandas de nubes altas y medias. Durante la tarde la nubosidad se hará más compacta, tamizando el sol con capas de nubes altas y medias. La madrugada será algo más fría mientras que la jornada subirá ligeramente la temperatura.",
-"temps": {}
+"temps": {
+"Arties": "1 °C / 9 °C",
+"Bagergue": "0 °C / 8 °C"
+}
 }
 ]
 }
