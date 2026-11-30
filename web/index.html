@@ -4217,7 +4217,7 @@ ${pts}
     const nowH = new Date().getHours(), d0 = stData["9988B"];
     const sched = [
       ["Aludes · Lauegi", hm(bulletins?.[0]?.publicationTime), nowH < 17 ? "hoy 17:00" : "mañana 17:00"],
-      ["Meteoaran", maData ? `${maData.date || ""} (leído ${new Date(maData.at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })})` : "–", "cada mañana ~8:00"],
+      ["Meteoaran", maData ? `${maData.date || ""}${maData.published ? " · publicado " + new Date(maData.published).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : ""} (leído ${new Date(maData.at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })})` : "–", "cada mañana ~8:00"],
       ["Estación Cap de Vaquèira", d0 ? hm(d0.time.replace(/\+0000$/, "Z")) : "–", "cada hora"],
       ["Previsión por cotas (modelo)", hm(tGrid?.at), "cada ~3 h"],
       ["Meteoblue", "en directo", "–"]];
@@ -4250,7 +4250,7 @@ ${pts}
       const maOld = maData?.date && maData.date !== todayES && new Date().getHours() >= 10;
       const st = stData["9988B"];
       const U = [["Aludes", hm(bulletins?.[0]?.publicationTime)],
-        ["Meteoaran", maData ? `${(maData.date || "").slice(0, 5)}${maOld ? " <b class=\"pt-old\">(aún sin el de hoy)</b>" : ""}` : "–"],
+        ["Meteoaran", maData ? `${(maData.date || "").slice(0, 5)}${maData.published ? " " + new Date(maData.published).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : ""}${maOld ? " <b class=\"pt-old\">(aún sin el de hoy)</b>" : ""}` : "–"],
         ["Estación", st ? hm(st.time.replace(/\+0000$/, "Z")) : "–"], ["Modelo", hm(tGrid?.at)]];
       H.unshift(`<div class="pt-upd">Actualizado · ${U.map(([k, v]) => `${k} <b>${v}</b>`).join(" · ")}</div>`); }
     el.innerHTML = H.join("");
