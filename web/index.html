@@ -148,6 +148,14 @@
     cursor: grab; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
   #sp-pano.drag { cursor: grabbing; }
   #sp-pano img { height: 100%; width: auto; max-width: none; display: block; user-select: none; -webkit-user-select: none; }
+  #sp-pano.zoomed { overflow-y: auto; touch-action: pan-x pan-y; }
+  #sp-pano { touch-action: pan-x pan-y; overscroll-behavior: contain; }
+  /* Móvil: las cámaras y botones debajo de la foto, a mano del pulgar (Jorge 2026-11-30) */
+  @media (max-width: 600px) {
+    body .sidepanel.bare:not([hidden]) { display: flex; flex-direction: column; }
+    body .sidepanel.bare .sp-head { order: 2; margin: 8px 0 0 !important; flex-wrap: wrap; }
+    body .sidepanel.bare .sp-body { order: 1; }
+  }
   @media (max-width: 600px) { body .sidepanel.bare #sp-pano { height: min(46vh, 380px); border-radius: 0; } }
   /* Leyenda de todo lo que se muestra (Jorge 2026-11-28) */
   #legend-all h3 { font: 700 11px system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 8px 0 4px; }
@@ -643,6 +651,7 @@
   .parte-btn svg { width: 21px; height: 21px; }
   .parte-btn.on { background: #1e3a5f; color: #fff; box-shadow: inset 0 0 0 2px #e8a33d, 0 2px 10px rgba(0,0,0,.25); }
   .panel:has(.sec[data-sec="parte"].on) { width: min(470px, calc(100% - 76px)); }
+  @media (min-width: 1000px) { .panel:has(.sec[data-sec="parte"].on) { width: min(640px, calc(100% - 76px)); } }   /* más ancho en el ordenador (Jorge 2026-11-30) */
   #parte { font-size: 13px; line-height: 1.4; }
   .pt-blk { border-top: 1px solid rgba(127,127,127,.25); padding: 8px 0; }
   .pt-blk:first-child { border-top: 0; padding-top: 0; }
@@ -3657,7 +3666,7 @@ ${pts}
     const isImg = kind === "img", isPano = kind === "pano", spImg = document.getElementById("sp-img"), pano = document.getElementById("sp-pano");
     spFrame.hidden = isImg || isPano; spImg.hidden = !isImg; pano.hidden = !isPano;
     if (isImg) { spFrame.src = "about:blank"; spImg.src = url + "?t=" + Date.now(); }   // foto fija: sin caché
-    else if (isPano) { window.__pano = null; spFrame.src = "about:blank"; spImg.removeAttribute("src"); const pi = pano.querySelector("img"); pi.onerror = null;
+    else if (isPano) { window.__pano = null; window.__panoZoomReset?.(); spFrame.src = "about:blank"; spImg.removeAttribute("src"); const pi = pano.querySelector("img"); pi.onerror = null;
       pi.onload = () => { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) / 2; };   // empieza por el centro
       pi.src = url + "?t=" + Math.floor(Date.now() / 300000); const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = src;
       // hora de la imagen: va en la dirección final de la foto (…/AAAA-MM-DD/HH-MM-SS/…)
@@ -3695,9 +3704,29 @@ ${pts}
     document.querySelectorAll("#sp-strip [data-ph]").forEach(b => b.classList.toggle("on", +b.dataset.ph === i));
     document.querySelector(`#sp-strip [data-ph="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
-  { const pano = document.getElementById("sp-pano"); let px = null, sl = 0;
-    pano.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; px = e.clientX; sl = pano.scrollLeft; pano.setPointerCapture(e.pointerId); pano.classList.add("drag"); });
-    pano.addEventListener("pointermove", e => { if (px != null) pano.scrollLeft = sl - (e.clientX - px); });
+  { const pano = document.getElementById("sp-pano"); let px = null, py = 0, sl = 0, st = 0;
+    pano.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; px = e.clientX; py = e.clientY; sl = pano.scrollLeft; st = pano.scrollTop; pano.setPointerCapture(e.pointerId); pano.classList.add("drag"); });
+    pano.addEventListener("pointermove", e => { if (px != null) { pano.scrollLeft = sl - (e.clientX - px); pano.scrollTop = st - (e.clientY - py); } });
+    // Zoom (Jorge 2026-11-30): rueda del ratón, pellizco con dos dedos o doble toque; el punto señalado se queda quieto
+    let Z = 1;
+    const zoomTo = (z, cx, cy) => {   // cx, cy: punto dentro del recuadro (px)
+      const img = pano.querySelector("img"); z = Math.max(1, Math.min(5, z)); if (Math.abs(z - Z) < 1e-3) return;
+      const r = pano.getBoundingClientRect(), x = cx ?? r.width / 2, y = cy ?? r.height / 2;
+      const fx = (pano.scrollLeft + x) / Z, fy = (pano.scrollTop + y) / Z;
+      Z = z; img.style.height = (100 * Z) + "%"; pano.classList.toggle("zoomed", Z > 1.01);
+      pano.scrollLeft = fx * Z - x; pano.scrollTop = fy * Z - y;
+    };
+    window.__panoZoomReset = () => { Z = 1; const img = pano.querySelector("img"); img.style.height = ""; pano.classList.remove("zoomed"); pano.scrollTop = 0; };
+    pano.addEventListener("wheel", e => { e.preventDefault(); const r = pano.getBoundingClientRect(); zoomTo(Z * Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    pano.addEventListener("dblclick", e => { const r = pano.getBoundingClientRect(); zoomTo(Z > 1.5 ? 1 : 2.5, e.clientX - r.left, e.clientY - r.top); });
+    let pinch = null, lastTap = 0;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    pano.addEventListener("touchstart", e => {
+      if (e.touches.length === 2) { const r = pano.getBoundingClientRect(); pinch = { d: dist(e.touches), z: Z, x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top }; }
+      else if (e.touches.length === 1) { const now = Date.now(); if (now - lastTap < 300) { const r = pano.getBoundingClientRect(); zoomTo(Z > 1.5 ? 1 : 2.5, e.touches[0].clientX - r.left, e.touches[0].clientY - r.top); e.preventDefault(); } lastTap = now; }
+    }, { passive: false });
+    pano.addEventListener("touchmove", e => { if (pinch && e.touches.length === 2) { e.preventDefault(); zoomTo(pinch.z * dist(e.touches) / pinch.d, pinch.x, pinch.y); } }, { passive: false });
+    pano.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
     const up = () => { px = null; pano.classList.remove("drag"); }; pano.addEventListener("pointerup", up); pano.addEventListener("pointercancel", up);
   }
   document.getElementById("sp-strip").onclick = e => { const b = e.target.closest("[data-ph]"); if (b) showPhoto(+b.dataset.ph); };
