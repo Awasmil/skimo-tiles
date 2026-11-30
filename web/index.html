@@ -1535,9 +1535,11 @@
     const c = map.getCenter(), inAran = c.lng > ARAN_BOX[0] && c.lng < ARAN_BOX[2] && c.lat > ARAN_BOX[1] && c.lat < ARAN_BOX[3];
     const on = document.getElementById("hillshade").checked && (map.getZoom() < 9 || !inAran);
     map.setLayoutProperty("hillshade-world", "visibility", on ? "visible" : "none");
+    // y al revés: con el mundial encendido, el nuestro se apaga (si no, dentro de su recuadro la sombra salía doble, Jorge 2026-11-30)
+    if (map.getLayer("hillshade")) map.setLayoutProperty("hillshade", "visibility", document.getElementById("hillshade").checked && !on ? "visible" : "none");
   };
   map.on("moveend", updWorldHs);
-  document.getElementById("hillshade").addEventListener("change", updWorldHs);
+  document.getElementById("hillshade").addEventListener("change", () => setTimeout(updWorldHs, 0));   // después del manejador general de la casilla
   for (const [id, layers] of Object.entries(groups)) {
     document.getElementById(id).addEventListener("change", e => {
       layers.forEach(l => setVis(l, e.target.checked));
