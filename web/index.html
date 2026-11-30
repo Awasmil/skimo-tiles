@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Skimo Pirineo</title>
+<title>Skimo - Aran</title>
 <meta name="theme-color" content="#eef1ec">   <!-- claro: Safari tiñe sus barras con este color (en azul oscuro quedaba una franja abajo) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Skimo">
+<meta name="apple-mobile-web-app-title" content="Skimo - Aran">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -1099,11 +1099,13 @@
     <label style="padding:1px 0"><input type="checkbox" class="act-sport" value="skimo" checked><span style="background:#1565c0;height:4px;vertical-align:3px"></span>Skimo <b id="act-n-skimo" style="color:var(--muted);font-weight:400"></b></label>
     <label style="padding:1px 0"><input type="checkbox" class="act-sport" value="trail" checked><span style="background:#e65100;height:4px;vertical-align:3px"></span>Trail <b id="act-n-trail" style="color:var(--muted);font-weight:400"></b></label>
     <label style="padding:1px 0"><input type="checkbox" class="act-sport" value="btt" checked><span style="background:#2e7d32;height:4px;vertical-align:3px"></span>BTT <b id="act-n-btt" style="color:var(--muted);font-weight:400"></b></label>
-    <label style="padding:3px 0 1px"><input type="checkbox" id="actsheat"> <b>Mapa de calor</b> (veces que he pasado)</label>
-    <div id="legend-heat" hidden><div class="ramp" style="background:linear-gradient(90deg,#9e1b2a 0%,#e0262b 20%,#fb6b1d 45%,#ffc12b 70%,#fff7c2 100%)"></div>
-      <div class="ramp-ticks"><span>1</span><span>3</span><span>6</span><span>10</span><span>15+</span></div></div>
     <div style="color:var(--muted)" id="act-note">Trail y BTT: las que empiezan en Aran. Skimo: todos. Toca una para ver sus datos.</div>
   </div>
+  <!-- Mapa de calor: opción propia, con o sin las trazas puestas (Jorge 2026-11-30) -->
+  <label><input type="checkbox" id="actsheat"> Mapa de calor de mis actividades <span style="color:var(--muted);font-size:12px">(veces que he pasado)</span></label>
+  <div class="legend" id="legend-heat" hidden><div class="ramp" style="background:linear-gradient(90deg,#9e1b2a 0%,#e0262b 20%,#fb6b1d 45%,#ffc12b 70%,#fff7c2 100%)"></div>
+    <div class="ramp-ticks"><span>1</span><span>3</span><span>6</span><span>10</span><span>15+</span></div>
+    <div style="color:var(--muted)">Usa el filtro skimo / trail / BTT de «Mis actividades».</div></div>
   </section><section class="sec" data-sec="tiempo"><h2>Tiempo (previsión)</h2>
   <label><input type="checkbox" id="wxtemp"> Mapa del tiempo</label>
   <div class="legend" id="legend-wxtemp">
@@ -1583,7 +1585,7 @@
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": ["match", ["get", "sport"], "skimo", ACT_COL.skimo, "trail", ACT_COL.trail, ACT_COL.btt],
           "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.6, 15, 3.8], "line-opacity": 0.9 } }, before);
-      const on = document.getElementById("acts").checked && !document.getElementById("actsheat").checked;
+      const on = document.getElementById("acts").checked;
       setVis("acts-casing", on); setVis("acts-line", on);
     });
   });
@@ -1630,7 +1632,7 @@
     }
     return { type: "FeatureCollection", features: out };
   };
-  const heatOn = () => document.getElementById("actsheat").checked && document.getElementById("acts").checked;
+  const heatOn = () => document.getElementById("actsheat").checked;   // independiente de «Mis actividades»
   const applyHeat = () => {
     const h = heatOn();
     document.getElementById("legend-heat").hidden = !document.getElementById("actsheat").checked;
@@ -1651,11 +1653,9 @@
       });
     }
     setVis("acts-heat", h); setVis("acts-heat-glow", h);
-    const lines = document.getElementById("acts").checked && !h;
-    setVis("acts-casing", lines); setVis("acts-line", lines);
+    document.getElementById("legend-heat").classList.toggle("on", h);
   };
   document.getElementById("actsheat").addEventListener("change", applyHeat);
-  document.getElementById("acts").addEventListener("change", () => setTimeout(applyHeat, 0));
   document.querySelectorAll(".act-sport").forEach(x => x.addEventListener("change", () => { if (heatOn()) applyHeat(); }));
   map.on("click", "acts-heat", e => {
     if (measuring || wxMode || wxActive()) return;
