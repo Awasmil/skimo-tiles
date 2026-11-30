@@ -1114,7 +1114,7 @@
   <!-- Mapa de calor: opción propia, con o sin las trazas puestas (Jorge 2026-11-30) -->
   <label><input type="checkbox" id="actsheat"> Mapa de calor de mis actividades <span style="color:var(--muted);font-size:12px">(veces que he pasado)</span></label>
   <div class="legend" id="legend-heat" hidden><div class="ramp" style="background:linear-gradient(90deg,#9e1b2a 0%,#e0262b 20%,#fb6b1d 45%,#ffc12b 70%,#fff7c2 100%)"></div>
-    <div class="ramp-ticks"><span>1</span><span>3</span><span>6</span><span>10</span><span>15+</span></div>
+    <div class="ramp-ticks"><span>2</span><span>3</span><span>6</span><span>10</span><span>15+</span></div>
     <div style="color:var(--muted)">Usa el filtro skimo / trail / BTT de «Mis actividades».</div></div>
   </section><section class="sec" data-sec="tiempo"><h2>Tiempo (previsión)</h2>
   <label><input type="checkbox" id="wxtemp"> Mapa del tiempo</label>
@@ -1655,10 +1655,11 @@
         map.addSource("acts-heat", { type: "geojson", data });
         const before = map.getLayer("osm-river") ? "osm-river" : undefined;
         const COL = ["interpolate", ["linear"], ["get", "n"], 1, "#9e1b2a", 3, "#e0262b", 6, "#fb6b1d", 10, "#ffc12b", 15, "#fff7c2"];   // escala «caliente» tipo Strava
-        map.addLayer({ id: "acts-heat-glow", type: "line", source: "acts-heat", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "n"] },
+        map.addLayer({ id: "acts-heat-glow", type: "line", source: "acts-heat", filter: [">=", ["get", "n"], 2], layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "n"] },
           paint: { "line-color": "#fb6b1d", "line-blur": 4, "line-opacity": ["interpolate", ["linear"], ["get", "n"], 1, 0.15, 10, 0.5],
             "line-width": ["interpolate", ["linear"], ["zoom"], 10, ["+", 3, ["*", 0.35, ["min", ["get", "n"], 15]]], 15, ["+", 8, ["*", 0.6, ["min", ["get", "n"], 15]]]] } }, before);
-        map.addLayer({ id: "acts-heat", type: "line", source: "acts-heat", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "n"] },
+        map.addLayer({ id: "acts-heat", type: "line", source: "acts-heat", filter: [">=", ["get", "n"], 2], layout:   // solo lo repetido: una sola pasada parecía una traza (Jorge 2026-11-30)
+          { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "n"] },
           paint: { "line-color": COL, "line-opacity": 0.95,
             "line-width": ["interpolate", ["linear"], ["zoom"], 10, ["+", 1.2, ["*", 0.12, ["min", ["get", "n"], 15]]], 15, ["+", 2.5, ["*", 0.25, ["min", ["get", "n"], 15]]]] } }, before);
       });
