@@ -1,0 +1,41 @@
+name: Meteoaran
+
+# Prevision de Meteoaran para el Parte del dia (texto + imagen) -> data/meteoaran.json y data/meteoaran.png.
+# Aqui (repo publico) los minutos de Actions son gratis: se puede mirar a menudo (pedido por Jorge 2026-11-30).
+# Meteoaran publica por la manana (el 30-nov-2026 a las 7:58). Horas en UTC (Madrid = UTC+1 en invierno):
+# cada 10 min de 7:00 a 10:00, cada 30 min de 10:00 a 18:00 y cada hora el resto. GitHub salta algunos cron.
+# Copia de skimo/scripts/meteoaran.py (si se cambia alli, copiarlo aqui).
+
+on:
+  schedule:
+    - cron: "*/10 6-8 * * *"
+    - cron: "5,35 9-16 * * *"
+    - cron: "20 0-5,17-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: meteoaran
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer Meteoaran y guardar si hay parte nuevo
+        run: |
+          mkdir -p ma && python3 scripts/meteoaran.py ma/meteoaran.json
+          key () { python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(j.get('date',''),j.get('published',''),len(j.get('days',[])))" "$1" 2>/dev/null || true; }
+          old=$(key data/meteoaran.json); new=$(key ma/meteoaran.json)
+          echo "Antes: $old · ahora: $new"
+          if [ "$old" = "$new" ]; then echo "Sin parte nuevo"; exit 0; fi
+          mkdir -p data && cp ma/* data/
+          git config user.name "skimo-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/meteoaran.*
+          git commit -q -m "datos: Meteoaran $new"
+          for i in 1 2 3 4 5; do git push -q && exit 0; git pull -q --rebase || exit 1; sleep 5; done
+          exit 1
