@@ -3750,10 +3750,13 @@ ${pts}
   document.getElementById("sp-strip").onclick = e => { const b = e.target.closest("[data-ph]"); if (b) showPhoto(+b.dataset.ph); };
   // Panorámica: ‹ › de 10 en 10 min por el archivo de Roundshot (horas locales, como las guarda Roundshot)
   const p2 = v => String(v).padStart(2, "0");
-  function panoLabel(t, latest, src) {
-    const d = new Date(t), today = new Date().toISOString().slice(0, 10) === d.toISOString().slice(0, 10);
+  function panoLabel(t, latest, src) {   // t: hora local de la foto guardada como UTC (así la nombra Roundshot)
+    const d = new Date(t), n = new Date(), ymd = x => x.getFullYear() * 10000 + (x.getMonth() + 1) * 100 + x.getDate();
+    const dd = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), y = new Date(n); y.setDate(n.getDate() - 1);
+    const rel = dd === ymd(n) ? "hoy " : dd === ymd(y) ? "ayer " : "";
+    const wd = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][d.getUTCDay()];
     const ago = latest - t, agoTxt = ago <= 0 ? "última" : ago < 864e5 ? `hace ${ago >= 36e5 ? Math.floor(ago / 36e5) + " h " : ""}${Math.round(ago % 36e5 / 6e4)} min` : `hace ${Math.round(ago / 864e5)} d`;
-    return `${src} · ${today ? "" : `${d.getUTCDate()}/${d.getUTCMonth() + 1} `}${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} · ${agoTxt}`;
+    return `${src} · ${rel}${wd} ${d.getUTCDate()}/${d.getUTCMonth() + 1} · ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} · ${agoTxt}`;   // siempre con fecha (Jorge 2026-11-30)
   }
   const panoGo = (dir, tries = 0) => {
     const P = window.__pano, pano = document.getElementById("sp-pano"); if (!P || pano.hidden) return;
