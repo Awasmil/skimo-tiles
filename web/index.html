@@ -1049,7 +1049,6 @@
   <section class="sec" data-sec="base"><h2>Base</h2>
   <label><input type="radio" name="base" value="map"> Mapa</label>
   <label><input type="radio" name="base" value="pnoa"> Ortofoto (PNOA)</label>
-  <label><input type="radio" name="base" value="winter"> Satélite invierno <span id="sat-date" style="color:var(--muted);font-size:12px"></span></label>
   <label><input type="radio" name="base" value="synth"> Invierno <span style="color:var(--muted);font-size:12px">(estimación en grises, como Strava: relieve de 2 m + ortofoto; también sin conexión)</span></label>
   </section><section class="sec" data-sec="capas"><h2>Capas</h2>
   <label><input type="checkbox" id="hillshade" checked> Sombreado</label>
@@ -1191,7 +1190,7 @@
   // sin pasar por la red. Si hay una copia guardada, se usa siempre (aunque haya version nueva).
   const OFFLINE_CACHE = "skimo-offline";
   const PM_FILES = ["aran-base", "aran-terrain", "aran-slope", "aran-slope-aval", "aran-aspect", "aran-contours",
-    "aran-osm", "aran-routes", "aran-aludes", "aran-sat-winter", "aran-synwinter", "aran-synwinter-z17"].map(n => n + ".pmtiles");
+    "aran-osm", "aran-routes", "aran-aludes", "aran-synwinter", "aran-synwinter-z17"].map(n => n + ".pmtiles");
   const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
   const offlineCache = "caches" in window ? await caches.open(OFFLINE_CACHE).catch(() => null) : null;
@@ -1297,8 +1296,6 @@
           attribution: "Zones d'allaus © <a href='https://www.icgc.cat'>ICGC</a>" },
         slope: { type: "raster", url: pm("aran-slope.pmtiles"), tileSize: 256 },
         slopeaval: { type: "raster", url: pm("aran-slope-aval.pmtiles"), tileSize: 256 },
-        satwinter: { type: "raster", url: pm("aran-sat-winter.pmtiles"), tileSize: 256,
-          attribution: "Contiene datos modificados de Copernicus Sentinel-2" },
         aspect: { type: "raster", url: pm("aran-aspect.pmtiles"), tileSize: 256 },
         danger: { type: "raster", tiles: ["danger://{z}/{x}/{y}?v=0"], tileSize: 256, minzoom: 9, maxzoom: 16,
           bounds: [0.40, 42.50, 1.40, 42.92],
@@ -1308,7 +1305,6 @@
         // Mapa base vectorial (OSM via Protomaps), sin sus puntos de interes: ya tenemos los nuestros
         ...basemaps.layers("base", basemaps.namedFlavor("light"), { lang: "es" }).filter(l => !l.id.startsWith("pois"))
           .map(l => l.id === "background" ? l : { ...l, minzoom: Math.max(l.minzoom || 0, 9) }),
-        { id: "satwinter", type: "raster", source: "satwinter", minzoom: 9, layout: { visibility: "none" } },   // de lejos salía oscuro
         { id: "pnoa", type: "raster", source: "pnoa", layout: { visibility: "none" } },
         { id: "hillshade", type: "hillshade", source: "terrain",
           paint: { "hillshade-exaggeration": 0.5, "hillshade-shadow-color": "#2b2b2b" } },
@@ -1482,7 +1478,6 @@
     "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.3, "fog-ground-blend": 0.92, "atmosphere-blend": 0.6 }));
   document.querySelectorAll("input[name=base]").forEach(r => r.addEventListener("change", () => {
     setVis("pnoa", r.value === "pnoa");
-    setVis("satwinter", r.value === "winter");   // con «Invierno» ya no: su capa cubre desde z10 y el satélite de lejos salía como un cuadrado negro (Jorge 2026-11-30)
     setVis("synwinter", r.value === "synth");
     setVis("synwinter17", r.value === "synth");
     // con el invierno (que lleva su propio relieve de 2 m) el sombreado general se desvanece al acercarse: si no, lo emborrona
@@ -1495,7 +1490,7 @@
         ? "pmtiles://" + new URL(deployedDir, location.href).href + "aran-synwinter.pmtiles" : pm("aran-synwinter.pmtiles"), tileSize: 256,
       attribution: "Invierno sintético (estimación): relieve MDT02 © IGN, ortofoto © ICGC / PNOA-IGN (CC BY 4.0)" });
     map.addLayer({ id: "synwinter", type: "raster", source: "synwinter", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } });
-    try { const L = map.getStyle().layers, i = L.findIndex(l => l.id === "satwinter"); if (i >= 0 && L[i + 1]) map.moveLayer("synwinter", L[i + 1].id); } catch {}
+    try { const L = map.getStyle().layers, i = L.findIndex(l => l.id === "pnoa"); if (i >= 0) map.moveLayer("synwinter", "pnoa"); } catch {}   // justo debajo de la ortofoto
     setVis("synwinter", document.querySelector("input[name=base]:checked")?.value === "synth");
     // Nivel 17 (el doble de nítido) solo en las zonas A (Beret–Montgarri–Bonaigua) y B (Restanca–Colomèrs–Saboredo), Jorge 2026-11-29
     const z17 = "aran-synwinter-z17.pmtiles";
@@ -1508,10 +1503,7 @@
   // Mapa base al entrar según la estación (Jorge 2026-11-29): invierno sintético de noviembre a mayo, ortofoto de verano de junio a octubre
   { const m = new Date().getMonth() + 1, v = m >= 6 && m <= 10 ? "pnoa" : "synth";
     const r = document.querySelector(`input[name=base][value=${v}]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change")); } }
-  getData("sat-winter.json").then(j => {
-    if (j?.date) document.getElementById("sat-date").textContent = "(" + new Date(j.date).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })
-      + (j.cloud_pct != null ? `, ${String(j.cloud_pct).replace(".", ",")} % nubes` : "") + ")";
-  }).catch(() => {});
+  // «Satélite invierno» (Sentinel-2) quitado: no servía (Jorge 2026-11-30)
   const groups = {
     hillshade: ["hillshade"], slope: ["slope"], slopeaval: ["slopeaval"], aspect: ["aspect"],
     avalanche: ["avalanche", "avalanche-line", "avalanche-line-dash"],
