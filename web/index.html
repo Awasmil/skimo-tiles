@@ -636,6 +636,9 @@
   }
   /* Móvil (Jorge 2026-11-29): barra del tiempo y bloque abajo del todo; escala e «i» arriba a la izquierda;
      viñeta del cursor; la ✕ de las webcams encima de su fila; sitio para los desplegables de 3 botones */
+  .wxtip .tip-lead { font-size: 17px; font-weight: 700; color: #1e3a5f; line-height: 1.2; }
+  @media (prefers-color-scheme: dark) { .wxtip .tip-lead { color: #9cc3ff; } }
+  .wxtip .tip-rest { font-size: 11px; color: var(--muted); line-height: 1.3; white-space: normal; }
   .wxtip.tip-m { transform: translateY(-100%); font-size: 12.5px; line-height: 1.35; padding: 4px 9px; white-space: nowrap; max-width: calc(100vw - 40px); overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 600px) {
     body .wxbar.windy:not(.wide) { bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--tb)); }
@@ -3059,7 +3062,7 @@ ${pts}
     for (const r of nearIdx) { const dx = (r[3] - lon) * kx, dy = (r[4] - lat) * 110.57, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = r; } }
     return best && bd < 9 ? { r: best, km: Math.sqrt(bd) } : null;   // hasta 3 km
   };
-  const pointInfo = async c => {
+  const pointInfo = async (c, lead) => {   // lead: valor principal (p. ej. «60 cm» en modo nieve), Jorge 2026-11-30
     const [h, nr] = await Promise.all([elevation(c).then(v => v ?? elevWorld(c)), nearest(c[0], c[1])]);
     const L = [];
     if (nr) L.push(`${nr.km < 0.15 ? "" : "cerca de "}<b>${esc(nr.r[0])}</b>${nr.r[2] ? ` ${nr.r[2]} m` : ""}${nr.km < 0.15 ? "" : ` <span style="color:var(--muted)">(${nr.km < 1 ? Math.round(nr.km * 1000 / 50) * 50 + " m" : (Math.round(nr.km * 10) / 10).toLocaleString("es-ES") + " km"})</span>`}`);
@@ -3075,9 +3078,15 @@ ${pts}
         if (u != null && vv != null) dir = " " + DIR16[Math.round(((Math.atan2(-u, -vv) * 180 / Math.PI + 360) % 360) / 22.5) % 16]; }
       if (ws != null) p.push(`viento <b>${Math.round(ws)}${dir}</b>${wg != null ? ` (rachas ${Math.round(wg)})` : ""} km/h`);
     }
+    if (lead) {   // modo nieve: lo importante es la nieve y la altura; lo demás, pequeño debajo
+      const hTxt = h != null ? ` · ${Math.round(h).toLocaleString("es-ES")} m` : "";
+      const rest = [L[0], ...p.slice(1).map(x => x.replace(/<\/?b>/g, ""))].filter(Boolean).join(" · ");
+      return `<div class="tip-lead">${lead.replace(/<\/?b>/g, "")}${hTxt}</div>${rest ? `<div class="tip-rest">${rest}</div>` : ""}`;
+    }
     if (p.length) L.push(p.join(" · "));
     return L.length ? L.join("<br>") : null;
   };
+  const SNOW_LEAD = new Set(["snow_acc", "snowfall"]);
   let tipBusy = false, tipNext = null;
   map.on("mousemove", e => {
     if (measuring || wxMode || matchMedia("(hover: none)").matches) { wxTip.hidden = true; return; }
@@ -3088,7 +3097,8 @@ ${pts}
       const ev = tipNext; tipBusy = false;
       const c = [ev.lngLat.lng, ev.lngLat.lat], F = WXF.find(f => f.id === wxVarEl.value);
       const extra = wxActive() && (F?.id !== "temperature_2m" || document.getElementById("wxwind").checked) ? await wxValueAt(c) : null;
-      const base = await pointInfo(c), html = [base, extra && extra.split("<br>")[0]].filter(Boolean).join("<br>");
+      const lead = extra && SNOW_LEAD.has(F?.id) ? extra.match(/<b>[^<]*<\/b>/)?.[0] : null;
+      const base = await pointInfo(c, lead), html = lead ? base : [base, extra && extra.split("<br>")[0]].filter(Boolean).join("<br>");
       if (!html) { wxTip.hidden = true; return; }
       wxTip.innerHTML = html; wxTip.hidden = false;
       wxTip.style.left = `${ev.point.x + 14}px`; wxTip.style.top = `${ev.point.y + 14}px`;
@@ -3105,7 +3115,8 @@ ${pts}
         const ll = map.unproject([r.left + r.width / 2 - m.left, r.top + r.height / 2 - m.top]);
         const c = [ll.lng, ll.lat], F = WXF.find(f => f.id === wxVarEl.value);
         const extra = wxActive() && F?.id !== "temperature_2m" ? (await wxValueAt(c))?.match(/<b>[^<]*<\/b>/)?.[0] : null;
-        const html = [await pointInfo(c), extra].filter(Boolean).join("<br>");
+        const lead = extra && SNOW_LEAD.has(F?.id) ? extra : null;
+        const html = lead ? await pointInfo(c, lead) : [await pointInfo(c), extra].filter(Boolean).join("<br>");
         if (html) { wxTip.innerHTML = html; wxTip.hidden = false; wxTip.classList.add("tip-m");
           wxTip.style.top = `${r.top - m.top - 8}px`;
           // que no se salga por la derecha (antes quedaba cortada) y que siempre se vaya sola a los 4 s, aunque el dato llegue tarde
