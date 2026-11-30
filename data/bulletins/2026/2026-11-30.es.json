@@ -20,8 +20,7 @@
      },
      "dangerRatingValue": "low",
      "elevation": {
-      "lowerBound": "2000",
-      "upperBound": "2300"
+      "lowerBound": "2000"
      },
      "frequency": "none",
      "problemType": "wet_snow",
@@ -32,7 +31,31 @@
    "bulletinID": "46f2e9a0-cf4f-4d25-9648-278ebb4d7eb6",
    "customData": {
     "ALBINA": {
-     "mainDate": "2026-11-30"
+     "mainDate": "2026-11-30",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "low",
+        "low",
+        "low"
+       ],
+       "ES-CT-L-02": [
+        "low",
+        "low",
+        "low"
+       ],
+       "ES-CT-L-03": [
+        "low",
+        "low",
+        "low"
+       ]
+      },
+      "dates": [
+       "2026-11-27",
+       "2026-11-28",
+       "2026-11-29"
+      ]
+     }
     },
     "LWD_Tyrol": {
      "dangerPatterns": []
@@ -45,7 +68,7 @@
     }
    ],
    "lang": "es",
-   "publicationTime": "2026-11-29T16:00:00+00:00",
+   "publicationTime": "2026-11-30T09:16:23+00:00",
    "regions": [
     {
      "name": "Límite sur de Aran",
@@ -82,7 +105,7 @@
    "travelAdvisory": {
     "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
    },
-   "unscheduled": false,
+   "unscheduled": true,
    "validTime": {
     "endTime": "2026-11-30T16:00:00+00:00",
     "startTime": "2026-11-29T16:00:00+00:00"
