@@ -1,25 +1,23 @@
 {
 "img": "meteoaran.png",
-"at": "2026-11-30T23:38:17Z",
-"published": "2026-11-30T06:58:14Z",
-"date": "30/11/2026",
+"at": "2026-12-01T07:46:25Z",
+"published": "2026-12-01T06:06:07Z",
+"date": "01/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Comienzo de semana estable y bastante soleado, con algunos intervalos nubosos.",
+"headline": "Tiempo anticiclónico con claros, nubes altas y algo de inversión térmica.",
 "days": [
 {
-"title": "Lunes 30 de noviembre",
-"text": "El lunes comenzará con mar de nubes en los fondos de valle y sol en las zonas altas. A lo largo de la mañana el mar de nubes se irá disipando y por la tarde el cielo estará despejado. Las temperaturas mínimas no han sido tan frías debido al mar de nubes, mientras que las máximas se situarán algo por debajo de las que serían normales.",
+"title": "Martes 1 de diciembre",
+"text": "Jornada estable y fría en todo el Valle con algo de inversión térmica a primeras y últimas horas. Durante la jornada el sol alternará con bandas de nubes altas y medias, p or la tarde la nubosidad se hará algo más compacta . Tras una madrugada con heladas, las máximas se situarán ligeramente por encima de las habituales para la época. Arties : -2 °C / 7 °C",
 "temps": {
-"Arties": "4 °C / 8 °C",
-"Bagergue": "2 °C / 7 °C"
+"Bagergue": "-2 °C / 8 °C"
 }
 },
 {
-"title": "Martes 1 de diciembre",
-"text": "La mañana comenzará con sol alternando con bandas de nubes altas y medias. Durante la tarde la nubosidad se hará más compacta, tamizando el sol con capas de nubes altas y medias. La madrugada será algo más fría mientras que la jornada subirá ligeramente la temperatura.",
+"title": "Miércoles 2 de diciembre",
+"text": "Continuidad del tiempo estable y apacible en todo el territorio con una ligera recuperación térmica. Tanto por la mañana como por la tarde el sol alternará con bandas de nubes altas y medias más tenues que la jornada anterior. Las temperaturas experimentarán un ligero ascenso tanto en máximas como en mínimas. Arties : 1 °C / 9 °C",
 "temps": {
-"Arties": "1 °C / 9 °C",
-"Bagergue": "0 °C / 8 °C"
+"Bagergue": "1 °C / 9 °C"
 }
 }
 ]
