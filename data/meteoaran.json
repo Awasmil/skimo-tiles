@@ -1,23 +1,24 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-01T19:07:44Z",
-"published": "2026-12-01T06:06:07Z",
-"date": "01/12/2026",
+"at": "2026-12-02T14:05:42Z",
+"published": "2026-12-02T06:58:06Z",
+"date": "02/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Tiempo anticiclónico con claros, nubes altas y algo de inversión térmica.",
+"headline": "Miércoles bastante soleado con algo de inversión térmica a primeras horas.",
 "days": [
 {
-"title": "Martes 1 de diciembre",
-"text": "Jornada estable y fría en todo el Valle con algo de inversión térmica a primeras y últimas horas. Durante la jornada el sol alternará con bandas de nubes altas y medias, p or la tarde la nubosidad se hará algo más compacta . Tras una madrugada con heladas, las máximas se situarán ligeramente por encima de las habituales para la época. Arties : -2 °C / 7 °C",
+"title": "Miércoles 2 de diciembre",
+"text": "Jornada tranquila y con predominio del sol durante buena parte del día, aunque con presencia de algunas nubes altas muy delgadas. Temperaturas algo por encima de las habituales con ligera inversión térmica a primeras y últimas horas Arties: 1 °C / 10 °C",
 "temps": {
-"Bagergue": "-2 °C / 8 °C"
+"Bagergue": "1 °C / 9 °C"
 }
 },
 {
-"title": "Miércoles 2 de diciembre",
-"text": "Continuidad del tiempo estable y apacible en todo el territorio con una ligera recuperación térmica. Tanto por la mañana como por la tarde el sol alternará con bandas de nubes altas y medias más tenues que la jornada anterior. Las temperaturas experimentarán un ligero ascenso tanto en máximas como en mínimas. Arties : 1 °C / 9 °C",
+"title": "Jueves 3 de diciembre",
+"text": "Aumentará la presencia y densidad de nubes altas que por momentos dejarán entrever el sol. Por la tarde no se descarta alguna anecdótica precipitación débil y dispersa, sobre todo en el sector más oriental de Aran. Seguiremos con la misma dinámica de temperaturas con un ligero ascenso de las mínimas.",
 "temps": {
-"Bagergue": "1 °C / 9 °C"
+"Arties": "3 °C / 9 °C",
+"Bagergue": "2 °C / 8 °C"
 }
 }
 ]
