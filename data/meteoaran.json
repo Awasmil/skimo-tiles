@@ -1,24 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-02T16:03:47Z",
-"published": "2026-12-02T06:58:06Z",
-"date": "02/12/2026",
+"at": "2026-12-03T11:03:40Z",
+"published": "2026-12-03T06:59:05Z",
+"date": "03/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Miércoles bastante soleado con algo de inversión térmica a primeras horas.",
+"headline": "Jueves bastante nublado con posibilidad de alguna anecdótica, muy débil y dispersa precipitación.",
 "days": [
 {
-"title": "Miércoles 2 de diciembre",
-"text": "Jornada tranquila y con predominio del sol durante buena parte del día, aunque con presencia de algunas nubes altas muy delgadas. Temperaturas algo por encima de las habituales con ligera inversión térmica a primeras y últimas horas Arties: 1 °C / 10 °C",
+"title": "Jueves 3 de diciembre",
+"text": "Durante la jornada predominarán las nubes altas y medias con probabilidad de anecdóticas precipitaciones débiles principalmente en el sector más oriental de la Val d'Aran. Por la tarde se podría dejar entrever el sol. Las temperaturas algo por encima de las habituales para la época .",
 "temps": {
-"Bagergue": "1 °C / 9 °C"
+"Arties": "1 °C / 9 °C",
+"Bagergue": "1 °C / 8 °C"
 }
 },
 {
-"title": "Jueves 3 de diciembre",
-"text": "Aumentará la presencia y densidad de nubes altas que por momentos dejarán entrever el sol. Por la tarde no se descarta alguna anecdótica precipitación débil y dispersa, sobre todo en el sector más oriental de Aran. Seguiremos con la misma dinámica de temperaturas con un ligero ascenso de las mínimas.",
+"title": "Viernes 4 de diciembre",
+"text": "La mañana comenzará con cielos despejados, por la tarde aparecerán algunas finas bandas de nubes altas. Las temperaturas continuarán ligeramente por encima de las que tocarían para principios de diciembre.",
 "temps": {
-"Arties": "3 °C / 9 °C",
-"Bagergue": "2 °C / 8 °C"
+"Arties": "2 °C / 10 °C",
+"Bagergue": "2 °C / 9 °C"
 }
 }
 ]
