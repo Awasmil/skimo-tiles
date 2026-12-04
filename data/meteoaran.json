@@ -1,25 +1,33 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-03T18:05:27Z",
-"published": "2026-12-03T06:59:05Z",
-"date": "03/12/2026",
+"at": "2026-12-04T07:19:36Z",
+"published": "2026-12-04T06:45:05Z",
+"date": "04/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Jueves bastante nublado con posibilidad de alguna anecdótica, muy débil y dispersa precipitación.",
+"headline": "Fin de semana algo más frío y bastante estable, tan sólo con anecdóticas precipitaciones el sábado por la tarde.",
 "days": [
 {
-"title": "Jueves 3 de diciembre",
-"text": "Durante la jornada predominarán las nubes altas y medias con probabilidad de anecdóticas precipitaciones débiles principalmente en el sector más oriental de la Val d'Aran. Por la tarde se podría dejar entrever el sol. Las temperaturas algo por encima de las habituales para la época .",
+"title": "Viernes 4 de diciembre",
+"text": "Durante la jornada lucirá el sol apenas tamizado por finas bandas de nubes altas por la tarde. Vientos débiles de componente sur. Las temperaturas continuarán por encima de los valores habituales para la época .",
 "temps": {
-"Arties": "1 °C / 9 °C",
-"Bagergue": "1 °C / 8 °C"
+"Arties": "3 °C / 10 °C",
+"Bagergue": "3 °C / 9 °C"
 }
 },
 {
-"title": "Viernes 4 de diciembre",
-"text": "La mañana comenzará con cielos despejados, por la tarde aparecerán algunas finas bandas de nubes altas. Las temperaturas continuarán ligeramente por encima de las que tocarían para principios de diciembre.",
+"title": "Sábado 5 de diciembre",
+"text": "La mañana comenzará con sol y algunas bandas de nubes altas y delgadas. Por la tarde aumentará la nubosidad y se podrían producir precipitaciones muy débiles con una cota de nieve situada en los 1.500 metros. De cara a primeras horas de la noche continuarán las precipitaciones endebles con un ligero descenso de la cota hasta los 1.400 metros. Vientos flojos de componente norte. Las temperaturas experimentarán un ligero descenso.",
 "temps": {
-"Arties": "2 °C / 10 °C",
-"Bagergue": "2 °C / 9 °C"
+"Arties": "2 °C / 8 °C",
+"Bagergue": "1 °C / 7 °C"
+}
+},
+{
+"title": "Domingo 6 de diciembre",
+"text": "Tanto por la mañana como por la tarde el sol se combinará con intervalos de nubes bajas en laderas. Brisas débiles del noreste. Las temperaturas estarán dentro de los rangos habituales para principios de diciembre.",
+"temps": {
+"Arties": "1 °C / 8 °C",
+"Bagergue": "0 °C / 7 °C"
 }
 }
 ]
