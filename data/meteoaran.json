@@ -1,22 +1,14 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-04T18:59:27Z",
-"published": "2026-12-04T06:45:05Z",
-"date": "04/12/2026",
+"at": "2026-12-05T07:57:26Z",
+"published": "2026-12-05T07:15:02Z",
+"date": "05/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Fin de semana algo más frío y bastante estable, tan sólo con anecdóticas precipitaciones el sábado por la tarde.",
+"headline": "Mañana soleada, aumento de la nubosidad durante la tarde y muy débiles precipitaciones a últimas horas.",
 "days": [
 {
-"title": "Viernes 4 de diciembre",
-"text": "Durante la jornada lucirá el sol apenas tamizado por finas bandas de nubes altas por la tarde. Vientos débiles de componente sur. Las temperaturas continuarán por encima de los valores habituales para la época .",
-"temps": {
-"Arties": "3 °C / 10 °C",
-"Bagergue": "3 °C / 9 °C"
-}
-},
-{
 "title": "Sábado 5 de diciembre",
-"text": "La mañana comenzará con sol y algunas bandas de nubes altas y delgadas. Por la tarde aumentará la nubosidad y se podrían producir precipitaciones muy débiles con una cota de nieve situada en los 1.500 metros. De cara a primeras horas de la noche continuarán las precipitaciones endebles con un ligero descenso de la cota hasta los 1.400 metros. Vientos flojos de componente norte. Las temperaturas experimentarán un ligero descenso.",
+"text": "Durante la mañana tendremos sol con algunas dispersas brumas en laderas. Por la tarde la nubosidad se compactará con precipitaciones muy débiles a últimas horas. De cara a la noche persistirán las precipitaciones endebles con un ligero descenso de la cota hasta los 1.300 metros, estimándose acumulaciones insignificantes en cotas altas. Vientos flojos de componente norte. Las temperaturas serán las normales para la época.",
 "temps": {
 "Arties": "2 °C / 8 °C",
 "Bagergue": "1 °C / 7 °C"
@@ -24,7 +16,7 @@
 },
 {
 "title": "Domingo 6 de diciembre",
-"text": "Tanto por la mañana como por la tarde el sol se combinará con intervalos de nubes bajas en laderas. Brisas débiles del noreste. Las temperaturas estarán dentro de los rangos habituales para principios de diciembre.",
+"text": "Transición hacia una rápida recuperación de la estabilidad atmosférica con un tiempo luminoso y fresco. La mañana comenzará con mar de nubes en las zonas más hondas del Valle, que se irán disipando para abrir paso a un cielo soleado. Por la tarde el sol lucirá con amplitud combinándose con algunas nubes bajas residuales. De cara a la noche se impondrá la calma bajo cielos despejados. Brisas locales. Las temperaturas sin cambios.",
 "temps": {
 "Arties": "1 °C / 8 °C",
 "Bagergue": "0 °C / 7 °C"
