@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-05T19:12:55Z",
-"published": "2026-12-05T07:15:02Z",
-"date": "05/12/2026",
+"at": "2026-12-06T09:25:22Z",
+"published": "2026-12-06T07:21:55Z",
+"date": "06/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Mañana soleada, aumento de la nubosidad durante la tarde y muy débiles precipitaciones a últimas horas.",
+"headline": "Consolidación de la estabilidad, los cielos despejados y el ambiente frío típico de la época.",
 "days": [
 {
-"title": "Sábado 5 de diciembre",
-"text": "Durante la mañana tendremos sol con algunas dispersas brumas en laderas. Por la tarde la nubosidad se compactará con precipitaciones muy débiles a últimas horas. De cara a la noche persistirán las precipitaciones endebles con un ligero descenso de la cota hasta los 1.300 metros, estimándose acumulaciones insignificantes en cotas altas. Vientos flojos de componente norte. Las temperaturas serán las normales para la época.",
+"title": "Domingo 6 de diciembre",
+"text": "Jornada de estabilización atmosférica con un tiempo luminoso y fresco en todo el Valle. La mañana comenzará con bancos de brumas en el fondo del valle que se irán disipando a lo largo de la mañana para abrir paso a un cielo más soleado. Por la tarde el sol lucirá con amplitud combinándose con algunas dispersas nubes bajas residuales a últimas horas. Brisas locales débiles. Las temperaturas serán las normales para principios del invierno meteorológico.",
 "temps": {
 "Arties": "2 °C / 8 °C",
 "Bagergue": "1 °C / 7 °C"
 }
 },
 {
-"title": "Domingo 6 de diciembre",
-"text": "Transición hacia una rápida recuperación de la estabilidad atmosférica con un tiempo luminoso y fresco. La mañana comenzará con mar de nubes en las zonas más hondas del Valle, que se irán disipando para abrir paso a un cielo soleado. Por la tarde el sol lucirá con amplitud combinándose con algunas nubes bajas residuales. De cara a la noche se impondrá la calma bajo cielos despejados. Brisas locales. Las temperaturas sin cambios.",
+"title": "Lunes 7 de diciembre",
+"text": "Estabilidad anticiclónica consolidada con una jornada radiantemente luminosa. Brisas débiles de componente variable,que dejarán una mayor sensación de frío. Las temperaturas nocturnas serán algo más frías, mientras que las diurnas se mantendrán en valores similares a la jornada anterior.",
 "temps": {
-"Arties": "1 °C / 8 °C",
-"Bagergue": "0 °C / 7 °C"
+"Arties": "-1 °C / 9 °C",
+"Bagergue": "0 °C / 8 °C"
 }
 }
 ]
