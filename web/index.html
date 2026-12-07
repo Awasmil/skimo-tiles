@@ -187,6 +187,9 @@
   #sp-cap { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.55); color: #fff; border-radius: 8px; padding: 4px 9px;
     font: 600 12px system-ui, sans-serif; pointer-events: none; }
   #sp-cap[hidden] { display: none; }
+  #sp-cap.down { background: rgba(170,40,20,.9); max-width: calc(100% - 40px); white-space: normal; }
+  .sp-strip button.off img { visibility: hidden; }
+  .sp-strip button.off { background: #e9e4e0; }
   .sp-strip { width: 150px; flex: none; height: min(64vh, 620px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
   .sp-strip[hidden] { display: none; }
   .sp-strip button { position: relative; flex: none; border: 0; padding: 0; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000;
@@ -3725,7 +3728,7 @@ ${pts}
     const strip = document.getElementById("sp-strip"); strip.hidden = !S.photos;
     if (S.photos && strip.dataset.k !== key) {
       strip.dataset.k = key;
-      strip.innerHTML = S.photos.map(([n, u], i) => `<button type="button" data-ph="${i}" title="${n}"><img loading="lazy" src="${u}" alt=""><span>${n}</span></button>`).join("");
+      strip.innerHTML = S.photos.map(([n, u], i) => `<button type="button" data-ph="${i}" title="${n}"><img loading="lazy" src="${u}" alt="" onerror="this.parentNode.classList.add('off');this.nextElementSibling.textContent+=' · sin imagen (Baqueira)'"><span>${n}</span></button>`).join("");
     }
     strip.querySelectorAll("[data-ph]").forEach(b => b.classList.remove("on"));
     document.getElementById("sp-src").textContent = `${src}. Necesita conexión. Si no se ve aquí, usa «Abrir».`;
@@ -3738,8 +3741,13 @@ ${pts}
     const P = SIDE[sideOpen]?.photos; if (!P) return;
     i = (i + P.length) % P.length; spPhoto = i;
     const im = document.getElementById("sp-img"); spFrame.hidden = true; spFrame.src = "about:blank"; im.hidden = false; document.getElementById("sp-pano").hidden = true;
+    const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.classList.remove("down"); cap.textContent = `${P[i][0]} · ${i + 1}/${P.length}`;
+    // Si la foto no llega, casi siempre es que Baqueira no la está publicando (p. ej. Baqueira 1500 desde dic. 2026:
+    // su servidor devuelve «Forbidden», fichero inexistente, mientras las otras 13 se actualizan). Se dice de quién es el fallo.
+    im.onload = () => cap.classList.remove("down");
+    im.onerror = () => { if (spPhoto !== i) return; cap.classList.add("down");
+      cap.textContent = `${P[i][0]} · sin imagen: Baqueira no la está publicando ahora (fallo de su web, no de Skimo)` + (navigator.onLine ? "" : " · o no hay conexión"); };
     im.src = P[i][1] + "?t=" + Math.floor(Date.now() / 300000);   // cambia cada 5 min: la caché sirve mientras tanto
-    const cap = document.getElementById("sp-cap"); cap.hidden = false; cap.textContent = `${P[i][0]} · ${i + 1}/${P.length}`;
     ["sp-prev", "sp-next"].forEach(id => document.getElementById(id).hidden = false);
     document.querySelectorAll("#sp-tabs button").forEach(b => b.classList.remove("on"));
     document.querySelectorAll("#sp-strip [data-ph]").forEach(b => b.classList.toggle("on", +b.dataset.ph === i));
