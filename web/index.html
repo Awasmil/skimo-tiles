@@ -3274,6 +3274,22 @@ ${pts}
   let fcLoc = FC_DEF /* al entrar siempre Baqueira 1800, no se recuerda el último punto */, fcData = JSON.parse(lsGet("skimo-fc") || "null"), fcBusy = false;
   const wmoIcon = (c, day = 1) => c == null ? "" : c === 0 ? (day ? "☀️" : "🌙") : c <= 2 ? (day ? "🌤️" : "☁️") : c === 3 ? "☁️" : c <= 48 ? "🌫️"
     : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "🌨️" : c <= 82 ? "🌦️" : c <= 86 ? "🌨️" : "⛈️";
+  // Icono del DÍA coherente con la tabla hora a hora (Jorge 2026-12-07: no cuadraban). El weather_code diario de Open-Meteo es
+  // el PEOR momento del día (0,1 mm a las 6 h = «chubascos» todo el día). Aquí: si el día suma ≥ 1 mm (o ≥ 0,5 cm de nieve),
+  // la precipitación más fuerte de sus horas; si no, el cielo más repetido entre las 8 y las 18 h (sin contar gotas sueltas).
+  const dayWmo = (fc, i) => {
+    const D = fc?.daily, H = fc?.hourly, fb = D?.weather_code?.[i];
+    if (!H?.weather_code || !D?.time?.[i]) return fb;
+    const day = D.time[i], ks = H.time.map((t, k) => t.slice(0, 10) === day ? k : -1).filter(k => k >= 0);
+    if (!ks.length) return fb;
+    const wet = (D.precipitation_sum?.[i] ?? 0) >= 1 || (D.snowfall_sum?.[i] ?? 0) >= 0.5;
+    if (wet) { const pc = ks.map(k => H.weather_code[k]).filter(c => c >= 51); if (pc.length) return Math.max(...pc); }
+    const sky = ks.filter(k => { const h = +H.time[k].slice(11, 13); return h >= 8 && h <= 18; }).map(k => H.weather_code[k])
+      .filter(c => c != null).map(c => c >= 51 ? 3 : c);
+    if (!sky.length) return fb;
+    const n = {}; sky.forEach(c => n[c] = (n[c] || 0) + 1);
+    return +Object.entries(n).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
+  };
   // Viento en la tabla con los MISMOS colores que el mapa (Jorge 2026-12-07: antes no cuadraban)
   const WIND_STOPS = [[0, [247, 251, 255]], [10, [198, 219, 239]], [20, [107, 174, 214]], [35, [255, 255, 178]], [50, [253, 141, 60]], [70, [227, 26, 28]], [100, [128, 0, 38]]];
   const windBg = k => { if (k == null || k < 10) return ""; let i = 1; while (i < WIND_STOPS.length - 1 && k > WIND_STOPS[i][0]) i++;
@@ -3327,7 +3343,7 @@ ${pts}
     document.getElementById("fc-days").innerHTML = D.time.map((d, i) => {
       const wd = new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" });
       const sn = D.snowfall_sum[i] >= 0.5 ? `❄ ${fmtN(D.snowfall_sum[i])} cm` : D.precipitation_sum[i] >= 0.5 ? `💧 ${fmtN(D.precipitation_sum[i], 1)} mm` : "&nbsp;";
-      return `<div class="fc-day" data-day="${d}"><div>${wd}</div><div class="ic">${wmoIcon(D.weather_code[i])}</div>
+      return `<div class="fc-day" data-day="${d}"><div>${wd}</div><div class="ic">${wmoIcon(dayWmo(fcData, i))}</div>
         <div><b>${fmtN(D.temperature_2m_max[i])}°</b> / ${fmtN(D.temperature_2m_min[i])}°</div><div class="sn">${sn}</div></div>`;
     }).join("");
     // Columnas cada 3 h desde la hora actual
@@ -3377,7 +3393,7 @@ ${pts}
       const seps = D.time.slice(1).map((_, i) => `<line x1="${X(i + 1)}" x2="${X(i + 1)}" y1="0" y2="30" stroke="currentColor" stroke-opacity=".12" vector-effect="non-scaling-stroke"/>`).join("");
       const cells = f => `<div class="mrow" style="--nd:${n}">${D.time.map((d, i) => `<div class="md" data-day="${d}">${f(d, i)}</div>`).join("")}</div>`;
       mini.innerHTML = `<div class="mwrap" style="min-width:${n * 46}px">` + cells(d => `<div class="dn">${new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</div>`)
-        + cells((d, i) => `<div class="ic">${wmoIcon(D.weather_code[i])}</div>`)
+        + cells((d, i) => `<div class="ic">${wmoIcon(dayWmo(fcData, i))}</div>`)
         + `<svg viewBox="0 0 1000 30" preserveAspectRatio="none" aria-hidden="true">${seps}${zero}<defs><linearGradient id="tcol" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="30"><stop offset="${z0}" stop-color="#d7301f"/><stop offset="${z0}" stop-color="#2b6cb0"/></linearGradient><linearGradient id="tfill" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="30"><stop offset="${z0}" stop-color="rgba(215,48,31,.18)"/><stop offset="${z0}" stop-color="rgba(43,108,176,.18)"/></linearGradient></defs><polygon points="0,30 ${line} ${X(pts.at(-1)[0])},30" fill="url(#tfill)"/><polyline points="${line}" fill="none" stroke="url(#tcol)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`
         + cells((d, i) => `<div class="tt"><b>${fmtN(D.temperature_2m_max[i])}°</b> <span>${fmtN(D.temperature_2m_min[i])}°</span></div><div class="sn">${D.snowfall_sum[i] >= 0.5 ? `❄ ${fmtN(D.snowfall_sum[i])} cm` : D.precipitation_sum[i] >= 0.5 ? `<span style="color:#5b7fa6">💧${fmtN(D.precipitation_sum[i])}</span>` : ""}</div>`);
       mini.innerHTML += "</div>";
@@ -3559,7 +3575,7 @@ ${pts}
     if (!fcData?.hourly) { cardEl.innerHTML = `<div class="pl">Cargando previsión…</div>`; return; }
     const H = fcData.hourly, D = fcData.daily, k = nowIndex(H.time);
     const days = D.time.slice(0, 4).map((d, i) => `<div class="d"><div>${new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short" }).toUpperCase()}</div>
-      <div class="ic">${wmoIcon(D.weather_code[i])}</div><b>${fmtN(D.temperature_2m_min[i])}° / ${fmtN(D.temperature_2m_max[i])}°</b></div>`).join("");
+      <div class="ic">${wmoIcon(dayWmo(fcData, i))}</div><b>${fmtN(D.temperature_2m_min[i])}° / ${fmtN(D.temperature_2m_max[i])}°</b></div>`).join("");
     cardEl.innerHTML = `<div><div class="now">${fmtN(H.temperature_2m[k])}<sup>°</sup></div><div class="pl">${esc(fcData.loc.name)} · ${fcData.elev} m</div></div>${days}`;
   };
   window.__wxCard = renderCard;
@@ -4270,7 +4286,7 @@ ${pts}
           <td>${iso.length ? `${isoC(Math.round(Math.min(...iso) / 100) * 100)}–${isoC(Math.round(Math.max(...iso) / 100) * 100)}` : "–"}</td><td>${snow >= 0.5 ? Math.round(snow) + " cm" : "–"}</td><td>${gust.length ? Math.round(Math.max(...gust)) : "–"}</td></tr>`;
       }).join("");
       const D = fcData?.daily, cards = D ? days.map(day => { const i = D.time.indexOf(day); if (i < 0) return "";
-        return `<div class="d"><div>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short" }).toUpperCase()}</div><div class="ic">${wmoIcon(D.weather_code[i])}</div><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b></div>`; }).join("") : "";
+        return `<div class="d"><div>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short" }).toUpperCase()}</div><div class="ic">${wmoIcon(dayWmo(fcData, i))}</div><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b></div>`; }).join("") : "";
       H.push(`<div class="pt-blk"><h3>Previsión 3 días · Baqueira</h3>${cards ? `<div class="pt-days">${cards}</div><div class="pt-sub" style="margin:-2px 0 6px">${esc(fcData.loc.name)} · ${fcData.elev} m</div>` : ""}<table class="pt-tab"><tr><th></th><th>1800 m<br><span>mín/máx</span></th><th>2500 m<br><span>mín/máx</span></th><th>Iso 0°<br><span>m</span></th><th>Nieve<br><span>nueva</span></th><th>Rachas<br><span>km/h</span></th></tr>${rows}</table>
         <div class="pt-sub">Estimación: modelo (mejor combinación de Open-Meteo) corregido por cota · consultado ${fmtAt(tGrid.at)}</div>${await nevadas(days)}</div>`);
     }
