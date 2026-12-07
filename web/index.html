@@ -765,6 +765,7 @@
     background: radial-gradient(ellipse at 50% 40%, #2c5282 0%, #1e3a5f 55%, #132640 100%); color: #fff; overflow: hidden;
     transition: opacity .6s ease; }
   #splash.hide { opacity: 0; pointer-events: none; }
+  #splash i { display: none !important; }   /* sin copos: solo el logo */
   /* solo el logo (Jorge 2026-12-07: el vídeo no gustaba) */
   #splash .sp-logo { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 6px 24px rgba(30,58,95,.25); animation: sp-breathe 1.8s ease-in-out infinite; }
   @keyframes sp-breathe { 50% { transform: scale(1.06); } }
@@ -2227,13 +2228,15 @@ ${pts}
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       lsSet(key, JSON.stringify({ at: new Date().toISOString(), j }));
-      return { at: new Date().toISOString(), j, cached: false };
+      return normBulletins({ at: new Date().toISOString(), j, cached: false });
     } catch {
       const c = lsGet(key);   // sin red: la ultima copia consultada, con su hora
-      return c ? { ...JSON.parse(c), cached: true } : undefined;
+      return c ? normBulletins({ ...JSON.parse(c), cached: true }) : undefined;
     }
   };
 
+  // Un boletín puede venir sin problemas de aludes, sin niveles o sin regiones (7-dic-2026: rompía el parte): campos vacíos
+  const normBulletins = res => { for (const b of res?.j?.bulletins || []) { b.avalancheProblems ||= []; b.dangerRatings ||= []; b.regions ||= []; } return res; };
   const dangerAt = (b, h, p) => Math.max(0, ...b.dangerRatings.filter(r => inPeriod(r, p) && inBand(h, r.elevation)).map(r => DANGER_LVL[r.mainValue] || 0));
 
   const renderBulletin = (day, res, isToday) => {
