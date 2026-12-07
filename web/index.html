@@ -765,7 +765,19 @@
     background: radial-gradient(ellipse at 50% 40%, #2c5282 0%, #1e3a5f 55%, #132640 100%); color: #fff; overflow: hidden;
     transition: opacity .6s ease; }
   #splash.hide { opacity: 0; pointer-events: none; }
-  #splash i { display: none !important; }   /* sin copos: solo el logo */
+  #splash i { display: none !important; }
+  /* Mirador (tipo PeakVisor) */
+  .mir-bar, .mir-toast { position: fixed; z-index: 30; left: 10px; right: 60px; top: calc(max(10px, env(safe-area-inset-top)) + 8px); margin: 0 auto; max-width: 620px;
+    background: rgba(30,58,95,.94); color: #fff; border-radius: 12px; padding: 8px 12px; font: 13px/1.3 system-ui, -apple-system, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+  .mir-bar:not([hidden]) { display: flex; align-items: center; gap: 10px; } .mir-bar .mir-t { flex: 1; } .mir-bar .mir-t span { opacity: .75; }
+  .mir-bar button { border: 0; border-radius: 8px; background: #e8a33d; color: #1e3a5f; font-weight: 700; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+  .mir-toast[hidden], .mir-bar[hidden] { display: none; }
+  body.mirador :is(.topbar, .search, .parte-btn, #wx-when, .wx-card, .stcard, .stchip, .wxbar, .wxtip, .fc-cross) { display: none !important; }
+  .mir-pk { pointer-events: none; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .mir-pk b { font: 700 12px system-ui, -apple-system, sans-serif; color: #1e3a5f; background: rgba(255,255,255,.93); border-radius: 6px 6px 0 0; padding: 1px 6px 0; white-space: nowrap; }
+  .mir-pk span { font: 10.5px system-ui, -apple-system, sans-serif; color: #333; background: rgba(255,255,255,.93); border-radius: 0 0 6px 6px; padding: 0 6px 1px; white-space: nowrap; }
+  .mir-pk::after { content: ""; width: 1.5px; height: 14px; background: rgba(30,58,95,.85); }
+  .mir-pk.lv1::after { height: 40px; } .mir-pk.lv2::after { height: 66px; }   /* sin copos: solo el logo */
   /* solo el logo (Jorge 2026-12-07: el vídeo no gustaba) */
   #splash .sp-logo { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 6px 24px rgba(30,58,95,.25); animation: sp-breathe 1.8s ease-in-out infinite; }
   @keyframes sp-breathe { 50% { transform: scale(1.06); } }
@@ -1226,6 +1238,7 @@
     "🧊": '<path d="M2 20.5l7-12 4.2 6.2 3-4 5.8 9.8z"/><path d="M2 12.5h20" stroke-dasharray="2.4 2.4"/>',
     "☀": '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',
     "🎿": '<path d="M5.2 2.8c-1.2.9-.9 2 .1 3.2L18.6 21"/><path d="M18.8 2.8c1.2.9.9 2-.1 3.2L5.4 21"/><path d="M8.5 9.5l7 0" stroke-width="1.4" opacity=".6"/>',
+    "🔭": '<path d="M2 19.5 8.5 10l3.6 5 2.4-3.2L22 19.5z"/><path d="M15.5 6.5h5M18 4v5"/>',
     "📍": '<path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>',
     "🏠": '<path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M5.8 9.4V20h4.4v-5.6h3.6V20h4.4V9.4"/>',
     "📑": '<rect x="3.5" y="4" width="5" height="4.2" rx="1"/><path d="M12 6.1h8.5"/><rect x="3.5" y="10" width="5" height="4.2" rx="1"/><path d="M12 12.1h8.5"/><rect x="3.5" y="16" width="5" height="4.2" rx="1"/><path d="M12 18.1h8.5"/>',
@@ -2020,7 +2033,7 @@ ${pts}
   // Panel de capas: un icono por apartado en la columna de la derecha (pedido por Jorge 2026-11-27).
   // Se abre un apartado cada vez; el mismo icono o la ✕ lo cierran.
   const panel = document.getElementById("panel"), panelTitle = document.getElementById("panel-title");
-  const SECS = [["parte", "📋", "Parte del día"], ["inicio", "🏠", "Volver al inicio"], ["baqueira", "📍", "Ir a Baqueira"], ["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
+  const SECS = [["parte", "📋", "Parte del día"], ["inicio", "🏠", "Volver al inicio"], ["baqueira", "📍", "Ir a Baqueira"], ["mirador", "🔭", "Mirador: qué pico es cada uno"], ["leyenda", "📑", "Leyenda"], ["base", "🗺️", "Mapa base"], ["capas", "⛰️", "Capas del terreno"], ["tracks", "🥾", "Tracks"],
     ["tiempo", "🌦️", "Mapa del tiempo"], ["recom", "🧭", "Caras y horas"], ["aludes", "⚠️", "Aludes · Lauegi"], ["offline", "📥", "Sin conexión"]];
   const secBtns = {};
   let openSec = null;
@@ -2112,6 +2125,7 @@ ${pts}
       const b = document.createElement("button"); b.type = "button"; b.className = "btn-emoji btn-sec"; b.title = name;
       b.setAttribute("aria-label", name); b.setAttribute("aria-expanded", "false");
       b.innerHTML = `<span aria-hidden="true">${ico}</span>`;
+      if (id === "mirador") { b.onclick = () => window.__mirador?.(); secBtns[id] = b; d.appendChild(b); continue; }
       if (id === "baqueira") {   // vuela a Baqueira-Beret sin tocar las capas, por si te pierdes (Jorge 2026-11-30)
         b.onclick = () => map.flyTo({ center: [0.945, 42.712], zoom: 12.6, pitch: map.getPitch() > 5 ? 55 : 0, bearing: 0, duration: 2200, essential: true });
         secBtns[id] = b; d.appendChild(b); continue;
@@ -3942,7 +3956,7 @@ ${pts}
   const MB = b => `${Math.round(b / 2 ** 20)} MB`;
   const fmtDate = s => new Date(s).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const EXTRA = [  // lo minimo para que la pagina arranque sin red
-    "./", "manifest.webmanifest", "icon.svg", "cursor-skis.svg", "icon-180.png", "icon-192.png", "icon-512.png", "data/aran-regions.geojson",
+    "./", "manifest.webmanifest", "peaks.json", "icon.svg", "cursor-skis.svg", "icon-180.png", "icon-192.png", "icon-512.png", "data/aran-regions.geojson",
     "sprites/light.json", "sprites/light.png", "sprites/light@2x.json", "sprites/light@2x.png",
     ...["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"].flatMap(f => ["0-255", "256-511", "8192-8447"].map(r => `fonts/${f}/${r}.pbf`)),
     "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css", "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js",
@@ -4324,6 +4338,108 @@ ${pts}
   wxVarEl.value = "temperature_2m"; lsSet("skimo-wxvar", "temperature_2m"); wxLegend();
   const wxEl = document.getElementById("wxtemp"); wxEl.checked = true;
   window.__wxStartup = true; wxEl.dispatchEvent(new Event("change")); window.__wxStartup = false;
+  // ---------- Mirador (Jorge 2026-12-07, idea tipo PeakVisor) ----------
+  // Mirar desde un punto a la altura de una persona, en 3D, con el nombre, la altura y la distancia de cada cima VISIBLE
+  // (las tapadas por el relieve no salen: se calcula con el relieve a ~110 m y la curvatura de la Tierra).
+  // Sin conexión: relieve, picos (peaks.json, OSM del Pirineo central) y mapa base van guardados. Estimación: relieve 3D ~14 m.
+  {
+    const MIR = { on: false, from: null, eye: 0, bearing: 0, look: 6, markers: [], hidden: [], prev: null, peaks: null, tiles: new Map() };
+    const bar = document.createElement("div"); bar.className = "mir-bar"; bar.hidden = true;
+    bar.innerHTML = `<div class="mir-t" id="mir-t">Mirador</div><button type="button" id="mir-x">Salir ✕</button>`;
+    const toast = document.createElement("div"); toast.className = "mir-toast"; toast.hidden = true;
+    toast.textContent = "Toca en el mapa el punto desde el que quieres mirar";
+    document.body.append(bar, toast);
+    const RT = 6371000, KY = 110540, KX = lat => 111320 * Math.cos(lat * Math.PI / 180), CURV = d => d * d / (2 * RT) * 0.87;
+    const loadPeaks = async () => MIR.peaks ??= (await (await fetch("peaks.json")).json()).p;
+    // relieve a z10 (~110 m por punto) en memoria para comprobar sin esperas qué se ve
+    const Z = 10, N = 2 ** Z;
+    const tileXY = (lon, lat) => { const s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * N, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * N]; };
+    const preload = async ([lon, lat]) => {
+      const [fx, fy] = tileXY(lon, lat), X = Math.floor(fx), Y = Math.floor(fy), jobs = [];
+      for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { const k = (X + dx) + "/" + (Y + dy);
+        if (!MIR.tiles.has(k)) jobs.push(terrainGrad(Z, X + dx, Y + dy).then(t => MIR.tiles.set(k, t), () => MIR.tiles.set(k, null))); }
+      await Promise.all(jobs);
+    };
+    const elevSync = (lon, lat) => { const [fx, fy] = tileXY(lon, lat), X = Math.floor(fx), Y = Math.floor(fy), t = MIR.tiles.get(X + "/" + Y);
+      return t ? sample(t.H, t.W, (fx - X) * t.W, (fy - Y) * t.W) : null; };
+    const visiblePeaks = async () => {
+      const [lon0, lat0] = MIR.from, kx = KX(lat0), out = [];
+      for (const [name, lon, lat, ele] of await loadPeaks()) {
+        const dx = (lon - lon0) * kx, dy = (lat - lat0) * KY, d = Math.hypot(dx, dy);
+        if (d < 250 || d > 90000 || (d > 12000 && ele < MIR.eye - 300)) continue;
+        const ang = Math.atan2(ele - CURV(d) - MIR.eye, d), steps = Math.min(180, Math.ceil(d / 200));
+        let ok = true;
+        for (let i = 2; i < steps - 1; i++) {   // los últimos ~200 m son la propia cima
+          const f = i / steps, dd = d * f, h = elevSync(lon0 + (lon - lon0) * f, lat0 + (lat - lat0) * f);
+          if (h != null && h - CURV(dd) > MIR.eye + Math.tan(ang) * dd + 12) { ok = false; break; }
+        }
+        if (ok) out.push({ name, lon, lat, ele, d, ang, brg: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 });
+      }
+      // sin amontonar: las que más asoman primero, separadas al menos 1,4° de rumbo; como mucho 70
+      out.sort((a, b) => b.ang - a.ang);
+      const kept = [];
+      for (const p of out) { if (kept.length >= 70) break;
+        if (kept.some(q => Math.abs(((p.brg - q.brg + 540) % 360) - 180) < 1.4)) continue; kept.push(p); }
+      // tallos a 3 alturas para que no se pisen los nombres vecinos
+      kept.sort((a, b) => a.brg - b.brg).forEach((p, i, A) => { const near = A.slice(Math.max(0, i - 3), i).filter(q => Math.abs(p.brg - q.brg) < 5).length; p.lvl = near % 3; });
+      return kept;
+    };
+    const apply = () => {
+      const [lon0, lat0] = MIR.from, L = Math.min(200000, MIR.eye / Math.tan(MIR.look * Math.PI / 180)), b = MIR.bearing * Math.PI / 180;
+      const to = new maplibregl.LngLat(lon0 + Math.sin(b) * L / KX(lat0), lat0 + Math.cos(b) * L / KY);
+      map.jumpTo(map.calculateCameraOptionsFromTo(new maplibregl.LngLat(lon0, lat0), MIR.eye, to, 0));
+    };
+    const HANDLERS = ["dragPan", "dragRotate", "scrollZoom", "touchZoomRotate", "doubleClickZoom", "keyboard", "touchPitch"];
+    const start = async c => {
+      toast.hidden = true; MIR.on = true; MIR.from = c; document.body.classList.add("mirador");
+      MIR.prev = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), terrain: map.getTerrain(), maxPitch: map.getMaxPitch() };
+      HANDLERS.forEach(h => map[h]?.disable());
+      map.setMaxPitch(85);
+      if (!map.getTerrain()) map.setTerrain({ source: "terrain", exaggeration: 1 }); else map.setTerrain({ ...map.getTerrain(), exaggeration: 1 });
+      // fuera nombres, tiempo, actividades, pistas… (se vuelven a poner al salir)
+      MIR.hidden = map.getStyle().layers.filter(l => (l.type === "symbol" || /^(wx|acts|ski|danger|towns|stations)/.test(l.id)) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id);
+      MIR.hidden.forEach(id => map.setLayoutProperty(id, "visibility", "none"));
+      const h = (await elevation(c)) ?? (await elevWorld(c)) ?? 0;
+      MIR.eye = h + 6;   // ojos ~2 m + margen para no quedar dentro del relieve 3D
+      bar.hidden = false;
+      document.getElementById("mir-t").innerHTML = `Mirador · ${Math.round(h).toLocaleString("es-ES")} m · <span>calculando qué se ve…</span>`;
+      await preload(c);
+      const vis = await visiblePeaks();
+      MIR.bearing = vis.length ? vis.slice().sort((a, b) => b.ang - a.ang)[0].brg : 0; MIR.look = 6;
+      apply();
+      MIR.markers.forEach(m => m.remove());
+      MIR.markers = vis.map(p => { const el = document.createElement("div"); el.className = "mir-pk lv" + p.lvl;
+        el.innerHTML = `<b>${esc(p.name)}</b><span>${p.ele.toLocaleString("es-ES")} m · ${p.d < 10000 ? (Math.round(p.d / 100) / 10).toLocaleString("es-ES") : Math.round(p.d / 1000)} km</span>`;
+        return new maplibregl.Marker({ element: el, anchor: "bottom", opacityWhenCovered: "1" }).setLngLat([p.lon, p.lat]).addTo(map); });
+      const nr = await nearest(c[0], c[1]);
+      document.getElementById("mir-t").innerHTML = `Mirador · ${nr ? `${nr.km < 0.15 ? "" : "cerca de "}<b>${esc(nr.r[0])}</b> · ` : ""}${Math.round(h).toLocaleString("es-ES")} m · ${vis.length} cimas · <span>arrastra para girar</span>`;
+    };
+    const stop = () => {
+      if (!MIR.on) { toast.hidden = true; MIR.pick = false; return; }
+      MIR.on = false; document.body.classList.remove("mirador"); bar.hidden = true;
+      MIR.markers.forEach(m => m.remove()); MIR.markers = [];
+      MIR.hidden.forEach(id => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "visible"); }); MIR.hidden = [];
+      const P = MIR.prev; map.setTerrain(P.terrain || null); map.setMaxPitch(P.maxPitch);
+      map.jumpTo({ center: P.center, zoom: P.zoom, pitch: Math.min(P.pitch, P.maxPitch), bearing: P.bearing });
+      HANDLERS.forEach(h => map[h]?.enable());
+      secBtns.mirador?.classList.remove("on");
+    };
+    document.getElementById("mir-x").onclick = stop;
+    window.__mirador = () => {
+      if (MIR.on || MIR.pick) { MIR.pick = false; stop(); return; }
+      MIR.pick = true; toast.hidden = false; secBtns.mirador?.classList.add("on");
+      map.once("click", e => { if (!MIR.pick) return; MIR.pick = false; start([e.lngLat.lng, e.lngLat.lat]); });
+    };
+    // girar arrastrando: izquierda/derecha = rumbo, arriba/abajo = mirar más alto o más bajo
+    const cont = map.getCanvasContainer(); let drag = null, raf = 0;
+    cont.addEventListener("pointerdown", e => { if (!MIR.on) return; drag = { x: e.clientX, y: e.clientY, b: MIR.bearing, l: MIR.look }; cont.setPointerCapture?.(e.pointerId); });
+    cont.addEventListener("pointermove", e => { if (!MIR.on || !drag) return;
+      const k = 36.87 / cont.clientHeight;   // grados por píxel (campo de visión vertical de MapLibre)
+      MIR.bearing = (drag.b - (e.clientX - drag.x) * k + 360) % 360; MIR.look = Math.max(5, Math.min(35, drag.l - (e.clientY - drag.y) * k));
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; apply(); }); });
+    const up = () => { drag = null; }; cont.addEventListener("pointerup", up); cont.addEventListener("pointercancel", up);
+    addEventListener("keydown", e => { if (MIR.on && e.key === "Escape") stop(); });
+  }
   // Siempre al entrar: Salardú en el centro de la pantalla, en 2D
   map.jumpTo({ center: [0.9005, 42.7077], zoom: 12.5, pitch: 0, bearing: 0 });
   // El detalle del boletín ya no se abre al entrar (Jorge 2026-11-28); el rayado sigue en el mapa
