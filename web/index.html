@@ -4482,10 +4482,18 @@ ${pts}
       const W = ar.clientWidth, H = ar.clientHeight, hfov = 2 * Math.atan(Math.tan(AR.vfov * Math.PI / 360) * W / H) * 180 / Math.PI;
       const head = (AR.head + AR.off + 360) % 360;
       document.getElementById("ar-t").innerHTML = `${AR.src} · <b>${Math.round(head)}° ${DIR8[Math.round(head / 45) % 8]}</b>`;
-      AR.peaks.forEach((p, i) => { const el = AR.els[i], dx = angDiff(p.brg, head);
-        if (Math.abs(dx) > hfov / 2 + 3) { el.style.display = "none"; return; }
-        el.style.display = ""; const x = W / 2 + dx / hfov * W, y = H / 2 - (p.ang * 180 / Math.PI - AR.elev) / AR.vfov * H;
-        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; });   // la punta del tallo, sobre la cima
+      // sin pisarse: primero las que más asoman; cada una prueba 3 alturas de tallo; si no cabe, se oculta
+      const placed = [], STEM = [16, 46, 76];
+      AR.order ??= AR.peaks.map((p, i) => i).sort((a, b) => AR.peaks[b].ang - AR.peaks[a].ang);
+      for (const i of AR.order) { const p = AR.peaks[i], el = AR.els[i], dx = angDiff(p.brg, head);
+        if (Math.abs(dx) > hfov / 2 + 3) { el.style.display = "none"; continue; }
+        const x = W / 2 + dx / hfov * W, y = H / 2 - (p.ang * 180 / Math.PI - AR.elev) / AR.vfov * H, w = (el.__w ??= Math.max(p.name.length * 7.2, 70) + 12);
+        let lv = -1;
+        for (let k = 0; k < 3 && lv < 0; k++) { const box = [x - w / 2, y - STEM[k] - 32, x + w / 2, y - STEM[k]];
+          if (!placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) { lv = k; placed.push(box); } }
+        if (lv < 0) { el.style.display = "none"; continue; }
+        el.style.display = ""; el.className = "ar-pk lv" + lv;
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; }   // la punta del tallo, sobre la cima
     };
     const arStop = () => {
       AR.on = false; ar.hidden = true; cancelAnimationFrame(AR.raf);
@@ -4514,7 +4522,7 @@ ${pts}
       arLayer.innerHTML = ""; AR.els = AR.peaks.map(p => { const el = document.createElement("div"); el.className = "ar-pk lv" + p.lvl;
         el.innerHTML = `<b>${esc(p.name)}</b><span>${p.ele.toLocaleString("es-ES")} m · ${p.d < 10000 ? (Math.round(p.d / 100) / 10).toLocaleString("es-ES") : Math.round(p.d / 1000)} km</span>`;
         arLayer.appendChild(el); return el; });
-      AR.head = null;
+      AR.head = null; AR.order = null;
       document.getElementById("ar-t").textContent = `${AR.peaks.length} cimas a la vista · apunta con el móvil a las montañas`;
       setTimeout(() => { if (AR.on && AR.head == null) document.getElementById("ar-t").textContent = "Este aparato no da brújula: el mirador con cámara necesita un móvil"; }, 4000);
       addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", onOri);
