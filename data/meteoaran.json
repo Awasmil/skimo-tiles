@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-06T19:14:37Z",
-"published": "2026-12-06T07:21:55Z",
-"date": "06/12/2026",
+"at": "2026-12-07T09:42:32Z",
+"published": "2026-12-07T07:28:29Z",
+"date": "07/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Consolidación de la estabilidad, los cielos despejados y el ambiente frío típico de la época.",
+"headline": "Tiempo estable y soleado, con frío a primeras y últimas horas en la Val d’Aran.",
 "days": [
 {
-"title": "Domingo 6 de diciembre",
-"text": "Jornada de estabilización atmosférica con un tiempo luminoso y fresco en todo el Valle. La mañana comenzará con bancos de brumas en el fondo del valle que se irán disipando a lo largo de la mañana para abrir paso a un cielo más soleado. Por la tarde el sol lucirá con amplitud combinándose con algunas dispersas nubes bajas residuales a últimas horas. Brisas locales débiles. Las temperaturas serán las normales para principios del invierno meteorológico.",
+"title": "Lunes 7 diciembre",
+"text": "Jornada plenamente soleada, aunque por la noche podrían aparecer algunas delgadas franjas de nubes altas. El ambiente será frío a primera hora con inversión térmica, pero el sol permitirá una recuperación de las temperaturas que se situarán ligeramente por encima de las habituales durante las horas centrales.",
 "temps": {
-"Arties": "2 °C / 8 °C",
-"Bagergue": "1 °C / 7 °C"
+"Bossòst": "0 °C / 11 °C",
+"Betlan": "1 °C / 10 °C"
 }
 },
 {
-"title": "Lunes 7 de diciembre",
-"text": "Estabilidad anticiclónica consolidada con una jornada radiantemente luminosa. Brisas débiles de componente variable,que dejarán una mayor sensación de frío. Las temperaturas nocturnas serán algo más frías, mientras que las diurnas se mantendrán en valores similares a la jornada anterior.",
+"title": "Martes 8 diciembre",
+"text": "Se mantendrá el tiempo estable y soleado con algunas nubes altas y delgadas por la tarde. Vientos débiles del norte. Las temperaturas seguirán siendo bajas a primera hora, con heladas en casi todo el Valle, mientras que las máximas quedarán ligeramente por debajo de las del lunes. De cara al viernes 11, nos podría afectar de refilón una entrada del noroeste que de momento indica nevadas débiles de entre 5 a 10 cm por encima de los 1800 m, lo seguiremos en próximos boletines.",
 "temps": {
-"Arties": "-1 °C / 9 °C",
-"Bagergue": "0 °C / 8 °C"
+"Bossòst": "0 °C / 10 °C",
+"Betlan": "0 °C / 9 °C"
 }
 }
 ]
