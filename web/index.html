@@ -4258,6 +4258,8 @@ ${pts}
       const at = (arr, k) => arr ? bilinear(TG, P[0], P[1], q => arr[q][k]) : null;
       const tAt = (k, h) => bilinear(TG, P[0], P[1], q => v.temperature_2m[q][k] == null ? null : v.temperature_2m[q][k] + LAPSE * (tGrid.elev[q] - h));
       const days = [...new Set(T.map(t => t.slice(0, 10)))].filter(x => x >= isoDay(new Date())).slice(0, 3);
+      // isoterma 0 °C: hasta 1700 m azul (hiela abajo), por encima rojo (Jorge 2026-12-07)
+      const isoC = m => `<span style="color:${m <= 1700 ? "#1d5fb8" : "#c62828"};font-weight:600">${m}</span>`;
       const rows = days.map(day => {
         const ks = T.map((t, k) => t.slice(0, 10) === day ? k : -1).filter(k => k >= 0);
         const mm = h => { const xs = ks.map(k => tAt(k, h)).filter(x => x != null); return xs.length ? `${Math.round(Math.min(...xs))} / ${Math.round(Math.max(...xs))}°` : "–"; };
@@ -4265,7 +4267,7 @@ ${pts}
         let snow = 0; ks.forEach((k, n) => { const s1 = at(v.snowfall, k); const w = n + 1 < ks.length ? (new Date(T[ks[n + 1]]) - new Date(T[k])) / 36e5 : (k + 1 < T.length ? (new Date(T[k + 1]) - new Date(T[k])) / 36e5 : 1); if (s1) snow += s1 * w; });
         const gust = ks.map(k => at(v.wind_gusts_10m, k)).filter(x => x != null);
         return `<tr><th>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</th><td>${mm(1800)}</td><td>${mm(2500)}</td>
-          <td>${iso.length ? `${Math.round(Math.min(...iso) / 100) * 100}–${Math.round(Math.max(...iso) / 100) * 100}` : "–"}</td><td>${snow >= 0.5 ? Math.round(snow) + " cm" : "–"}</td><td>${gust.length ? Math.round(Math.max(...gust)) : "–"}</td></tr>`;
+          <td>${iso.length ? `${isoC(Math.round(Math.min(...iso) / 100) * 100)}–${isoC(Math.round(Math.max(...iso) / 100) * 100)}` : "–"}</td><td>${snow >= 0.5 ? Math.round(snow) + " cm" : "–"}</td><td>${gust.length ? Math.round(Math.max(...gust)) : "–"}</td></tr>`;
       }).join("");
       const D = fcData?.daily, cards = D ? days.map(day => { const i = D.time.indexOf(day); if (i < 0) return "";
         return `<div class="d"><div>${new Date(day + "T12:00").toLocaleDateString("es-ES", { weekday: "short" }).toUpperCase()}</div><div class="ic">${wmoIcon(D.weather_code[i])}</div><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b></div>`; }).join("") : "";
