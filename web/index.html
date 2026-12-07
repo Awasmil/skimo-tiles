@@ -1462,8 +1462,17 @@
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
   // Créditos plegados al abrir (se ven tocando la «i»)
-  const foldAttrib = () => { const a = document.querySelector(".maplibregl-ctrl-attrib"); a?.classList.remove("maplibregl-compact-show"); a?.removeAttribute("open"); };
-  map.once("idle", foldAttrib); setTimeout(foldAttrib, 4000);
+  // MapLibre los vuelve a abrir solo cada vez que cambia el tamaño o llega una fuente con créditos nuevos
+  // (pistas, mapa de fuera…): se pliegan siempre salvo que el usuario haya tocado la «i» (Jorge 2026-12-07)
+  {
+    const a = document.querySelector(".maplibregl-ctrl-attrib");
+    let userOpen = false;
+    const fold = () => { if (!userOpen && a.classList.contains("maplibregl-compact-show")) { a.classList.remove("maplibregl-compact-show"); a.removeAttribute("open"); } };
+    // en captura: se decide antes de que MapLibre abra o cierre
+    a.querySelector(".maplibregl-ctrl-attrib-button")?.addEventListener("click", () => { userOpen = !a.classList.contains("maplibregl-compact-show"); }, true);
+    new MutationObserver(fold).observe(a, { attributes: true, attributeFilter: ["class", "open"] });
+    fold();
+  }
 
   // Si la capa aun no existe (el mapa sigue cargando), se aplica cuando cargue
   const pendingVis = {};
@@ -1478,7 +1487,7 @@
   // pantalla de carga fuera en cuanto el mapa está pintado (o a los 8 s si tarda)
   map.once("idle", () => window.__hideSplash?.());
   // créditos siempre plegados (MapLibre los abre al cargar y tapaban la fila de arriba en el móvil)
-  map.once("load", () => setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 300)); map.once("load", () => setTimeout(() => window.__hideSplash?.(), 1500)); map.once("style.load", () => setTimeout(() => window.__hideSplash?.(), 2500));
+  map.once("load", () => setTimeout(() => window.__hideSplash?.(), 1500)); map.once("style.load", () => setTimeout(() => window.__hideSplash?.(), 2500));
   const onStyle = fn => {
     const run = () => { try { fn(); } catch (e) { console.error(e); } applyPending(); };
     if (map.style?._loaded) run(); else map.once("style.load", run);
