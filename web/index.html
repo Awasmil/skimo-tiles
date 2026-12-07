@@ -770,6 +770,7 @@
   .mir-bar, .mir-toast { position: fixed; z-index: 30; left: 10px; right: 60px; top: calc(max(10px, env(safe-area-inset-top)) + 8px); margin: 0 auto; max-width: 620px;
     background: rgba(30,58,95,.94); color: #fff; border-radius: 12px; padding: 8px 12px; font: 13px/1.3 system-ui, -apple-system, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
   .mir-bar:not([hidden]) { display: flex; align-items: center; gap: 10px; } .mir-bar .mir-t { flex: 1; } .mir-bar .mir-t span { opacity: .75; }
+  .mir-bar .mir-r { background: rgba(255,255,255,.18); color: #fff; padding: 6px 9px; }
   .mir-bar button { border: 0; border-radius: 8px; background: #e8a33d; color: #1e3a5f; font-weight: 700; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
   .mir-toast[hidden], .mir-bar[hidden] { display: none; }
   body.mirador :is(.topbar, .search, .parte-btn, #wx-when, .wx-card, .stcard, .stchip, .wxbar, .wxtip, .fc-cross) { display: none !important; }
@@ -4345,7 +4346,7 @@ ${pts}
   {
     const MIR = { on: false, from: null, eye: 0, bearing: 0, look: 6, markers: [], hidden: [], prev: null, peaks: null, tiles: new Map() };
     const bar = document.createElement("div"); bar.className = "mir-bar"; bar.hidden = true;
-    bar.innerHTML = `<div class="mir-t" id="mir-t">Mirador</div><button type="button" id="mir-x">Salir ✕</button>`;
+    bar.innerHTML = `<div class="mir-t" id="mir-t">Mirador</div><button type="button" class="mir-r" id="mir-l" aria-label="Girar a la izquierda">◀</button><button type="button" class="mir-r" id="mir-r" aria-label="Girar a la derecha">▶</button><button type="button" id="mir-x">Salir ✕</button>`;
     const toast = document.createElement("div"); toast.className = "mir-toast"; toast.hidden = true;
     toast.textContent = "Toca en el mapa el punto desde el que quieres mirar";
     document.body.append(bar, toast);
@@ -4400,12 +4401,13 @@ ${pts}
       MIR.hidden = map.getStyle().layers.filter(l => (l.type === "symbol" || /^(wx|acts|ski|danger|towns|stations)/.test(l.id)) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id);
       MIR.hidden.forEach(id => map.setLayoutProperty(id, "visibility", "none"));
       const h = (await elevation(c)) ?? (await elevWorld(c)) ?? 0;
-      MIR.eye = h + 6;   // ojos ~2 m + margen para no quedar dentro del relieve 3D
+      MIR.eye = h + 15;   // ojos + margen: el relieve 3D de cerca es grueso y, más bajo, se veía por debajo
       bar.hidden = false;
       document.getElementById("mir-t").innerHTML = `Mirador · ${Math.round(h).toLocaleString("es-ES")} m · <span>calculando qué se ve…</span>`;
       await preload(c);
       const vis = await visiblePeaks();
-      MIR.bearing = vis.length ? vis.slice().sort((a, b) => b.ang - a.ang)[0].brg : 0; MIR.look = 6;
+      { const far = vis.filter(p => p.d > 5000).sort((a, b) => b.ele - a.ele)[0] || vis[0]; MIR.bearing = far ? far.brg : 0; }   // al entrar: hacia la cima más alta que se ve, no la más cercana
+      MIR.look = 5;
       apply();
       MIR.markers.forEach(m => m.remove());
       MIR.markers = vis.map(p => { const el = document.createElement("div"); el.className = "mir-pk lv" + p.lvl;
@@ -4425,6 +4427,9 @@ ${pts}
       secBtns.mirador?.classList.remove("on");
     };
     document.getElementById("mir-x").onclick = stop;
+    const turn = d => { if (!MIR.on) return; MIR.bearing = (MIR.bearing + d + 360) % 360; map.easeTo ? apply() : 0; };
+    document.getElementById("mir-l").onclick = () => turn(-30); document.getElementById("mir-r").onclick = () => turn(30);
+    window.__mirLook = (b, l) => { if (!MIR.on) return; MIR.bearing = b; if (l != null) MIR.look = l; apply(); };
     window.__mirador = () => {
       if (MIR.on || MIR.pick) { MIR.pick = false; stop(); return; }
       MIR.pick = true; toast.hidden = false; secBtns.mirador?.classList.add("on");
@@ -4432,7 +4437,7 @@ ${pts}
     };
     // girar arrastrando: izquierda/derecha = rumbo, arriba/abajo = mirar más alto o más bajo
     const cont = map.getCanvasContainer(); let drag = null, raf = 0;
-    cont.addEventListener("pointerdown", e => { if (!MIR.on) return; drag = { x: e.clientX, y: e.clientY, b: MIR.bearing, l: MIR.look }; cont.setPointerCapture?.(e.pointerId); });
+    cont.addEventListener("pointerdown", e => { if (!MIR.on) return; drag = { x: e.clientX, y: e.clientY, b: MIR.bearing, l: MIR.look }; try { cont.setPointerCapture(e.pointerId); } catch {} });
     cont.addEventListener("pointermove", e => { if (!MIR.on || !drag) return;
       const k = 36.87 / cont.clientHeight;   // grados por píxel (campo de visión vertical de MapLibre)
       MIR.bearing = (drag.b - (e.clientX - drag.x) * k + 360) % 360; MIR.look = Math.max(5, Math.min(35, drag.l - (e.clientY - drag.y) * k));
