@@ -773,6 +773,7 @@
   .mir-bar .mir-r { background: rgba(255,255,255,.18); color: #fff; padding: 6px 9px; }
   .mir-bar button { border: 0; border-radius: 8px; background: #e8a33d; color: #1e3a5f; font-weight: 700; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
   .mir-toast[hidden], .mir-bar[hidden] { display: none; }
+  body.mirador .ctl-label { display: none !important; }
   body.mirador :is(.topbar, .search, .parte-btn, #wx-when, .wx-card, .stcard, .stchip, .wxbar, .wxtip, .fc-cross) { display: none !important; }
   .mir-pk { pointer-events: none; text-align: center; display: flex; flex-direction: column; align-items: center; }
   .mir-pk b { font: 700 12px system-ui, -apple-system, sans-serif; color: #1e3a5f; background: rgba(255,255,255,.93); border-radius: 6px 6px 0 0; padding: 1px 6px 0; white-space: nowrap; }
@@ -4376,11 +4377,11 @@ ${pts}
         }
         if (ok) out.push({ name, lon, lat, ele, d, ang, brg: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360 });
       }
-      // sin amontonar: las que más asoman primero, separadas al menos 1,4° de rumbo; como mucho 70
+      // sin amontonar: las que más asoman primero, separadas al menos 2,3° de rumbo; como mucho 50
       out.sort((a, b) => b.ang - a.ang);
       const kept = [];
-      for (const p of out) { if (kept.length >= 70) break;
-        if (kept.some(q => Math.abs(((p.brg - q.brg + 540) % 360) - 180) < 1.4)) continue; kept.push(p); }
+      for (const p of out) { if (kept.length >= 50) break;
+        if (kept.some(q => Math.abs(((p.brg - q.brg + 540) % 360) - 180) < 2.3)) continue; kept.push(p); }
       // tallos a 3 alturas para que no se pisen los nombres vecinos
       kept.sort((a, b) => a.brg - b.brg).forEach((p, i, A) => { const near = A.slice(Math.max(0, i - 3), i).filter(q => Math.abs(p.brg - q.brg) < 5).length; p.lvl = near % 3; });
       return kept;
@@ -4398,7 +4399,7 @@ ${pts}
       map.setMaxPitch(85);
       if (!map.getTerrain()) map.setTerrain({ source: "terrain", exaggeration: 1 }); else map.setTerrain({ ...map.getTerrain(), exaggeration: 1 });
       // fuera nombres, tiempo, actividades, pistas… (se vuelven a poner al salir)
-      MIR.hidden = map.getStyle().layers.filter(l => (l.type === "symbol" || /^(wx|acts|ski|danger|towns|stations)/.test(l.id)) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id);
+      MIR.hidden = map.getStyle().layers.filter(l => (l.type === "symbol" || l.type === "circle" || /^(wx|acts|ski|danger|towns|stations|osm-)/.test(l.id)) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id);
       MIR.hidden.forEach(id => map.setLayoutProperty(id, "visibility", "none"));
       const h = (await elevation(c)) ?? (await elevWorld(c)) ?? 0;
       MIR.eye = h + 15;   // ojos + margen: el relieve 3D de cerca es grueso y, más bajo, se veía por debajo
