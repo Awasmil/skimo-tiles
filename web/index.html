@@ -773,6 +773,26 @@
   .mir-bar .mir-r { background: rgba(255,255,255,.18); color: #fff; padding: 6px 9px; }
   .mir-bar button { border: 0; border-radius: 8px; background: #e8a33d; color: #1e3a5f; font-weight: 700; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
   .mir-toast[hidden], .mir-bar[hidden] { display: none; }
+  .mir-toast:not([hidden]) { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .mir-toast span { flex: 1; }
+  .mir-toast button { border: 0; border-radius: 8px; background: #e8a33d; color: #1e3a5f; font-weight: 700; padding: 6px 10px; cursor: pointer; }
+  /* Mirador con cámara */
+  .ar { position: fixed; inset: 0; z-index: 60; background: #000; overflow: hidden; touch-action: none; }
+  .ar[hidden] { display: none; }
+  .ar video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ar-l { position: absolute; inset: 0; pointer-events: none; }
+  .ar-pk { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+  .ar-pk b { font: 700 13px system-ui, -apple-system, sans-serif; color: #1e3a5f; background: rgba(255,255,255,.92); border-radius: 6px 6px 0 0; padding: 1px 6px 0; white-space: nowrap; }
+  .ar-pk span { font: 11px system-ui, -apple-system, sans-serif; color: #333; background: rgba(255,255,255,.92); border-radius: 0 0 6px 6px; padding: 0 6px 1px; white-space: nowrap; }
+  .ar-pk::after { content: ""; width: 1.5px; height: 16px; background: rgba(255,255,255,.9); }
+  .ar-pk.lv1::after { height: 46px; } .ar-pk.lv2::after { height: 76px; }
+  .ar-cross { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 2px solid rgba(255,255,255,.8); border-radius: 50%; }
+  .ar-bar { position: absolute; left: 10px; right: 10px; top: calc(max(10px, env(safe-area-inset-top)) + 8px); display: flex; gap: 8px; align-items: center;
+    background: rgba(30,58,95,.88); color: #fff; border-radius: 12px; padding: 8px 12px; font: 13px system-ui, -apple-system, sans-serif; }
+  .ar-bar .ar-t { flex: 1; } .ar-bar button, .ar-cal button { border: 0; border-radius: 8px; background: #e8a33d; color: #1e3a5f; font-weight: 700; padding: 6px 10px; }
+  .ar-cal { position: absolute; left: 10px; right: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px); background: rgba(30,58,95,.88); color: #fff;
+    border-radius: 12px; padding: 8px 12px; font: 12.5px system-ui, -apple-system, sans-serif; }
+  .ar-cal:not([hidden]) { display: flex; flex-direction: column; gap: 6px; } .ar-cal[hidden] { display: none; }
+  .ar-cal div { display: flex; flex-wrap: wrap; gap: 6px; } .ar-cal button { background: rgba(255,255,255,.18); color: #fff; }
   body.mirador .ctl-label { display: none !important; }
   body.mirador :is(.topbar, .search, .parte-btn, #wx-when, .wx-card, .stcard, .stchip, .wxbar, .wxtip, .fc-cross) { display: none !important; }
   .mir-pk { pointer-events: none; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -4347,9 +4367,9 @@ ${pts}
   {
     const MIR = { on: false, from: null, eye: 0, bearing: 0, look: 6, markers: [], hidden: [], prev: null, peaks: null, tiles: new Map() };
     const bar = document.createElement("div"); bar.className = "mir-bar"; bar.hidden = true;
-    bar.innerHTML = `<div class="mir-t" id="mir-t">Mirador</div><button type="button" class="mir-r" id="mir-l" aria-label="Girar a la izquierda">◀</button><button type="button" class="mir-r" id="mir-r" aria-label="Girar a la derecha">▶</button><button type="button" id="mir-x">Salir ✕</button>`;
+    bar.innerHTML = `<div class="mir-t" id="mir-t">Mirador</div><button type="button" id="mir-cam" aria-label="Cámara">📷</button><button type="button" class="mir-r" id="mir-l" aria-label="Girar a la izquierda">◀</button><button type="button" class="mir-r" id="mir-r" aria-label="Girar a la derecha">▶</button><button type="button" id="mir-x">Salir ✕</button>`;
     const toast = document.createElement("div"); toast.className = "mir-toast"; toast.hidden = true;
-    toast.textContent = "Toca en el mapa el punto desde el que quieres mirar";
+    toast.innerHTML = `<span>Toca en el mapa el punto desde el que quieres mirar</span><button type="button" id="mir-cam0">📷 Cámara desde donde estoy</button>`;
     document.body.append(bar, toast);
     const RT = 6371000, KY = 110540, KX = lat => 111320 * Math.cos(lat * Math.PI / 180), CURV = d => d * d / (2 * RT) * 0.87;
     const loadPeaks = async () => MIR.peaks ??= (await (await fetch("peaks.json")).json()).p;
@@ -4364,7 +4384,7 @@ ${pts}
     };
     const elevSync = (lon, lat) => { const [fx, fy] = tileXY(lon, lat), X = Math.floor(fx), Y = Math.floor(fy), t = MIR.tiles.get(X + "/" + Y);
       return t ? sample(t.H, t.W, (fx - X) * t.W, (fy - Y) * t.W) : null; };
-    const visiblePeaks = async () => {
+    const visiblePeaks = async (MAX = 50, SEP = 2.3) => {
       const [lon0, lat0] = MIR.from, kx = KX(lat0), out = [];
       for (const [name, lon, lat, ele] of await loadPeaks()) {
         const dx = (lon - lon0) * kx, dy = (lat - lat0) * KY, d = Math.hypot(dx, dy);
@@ -4380,8 +4400,8 @@ ${pts}
       // sin amontonar: las que más asoman primero, separadas al menos 2,3° de rumbo; como mucho 50
       out.sort((a, b) => b.ang - a.ang);
       const kept = [];
-      for (const p of out) { if (kept.length >= 50) break;
-        if (kept.some(q => Math.abs(((p.brg - q.brg + 540) % 360) - 180) < 2.3)) continue; kept.push(p); }
+      for (const p of out) { if (kept.length >= MAX) break;
+        if (kept.some(q => Math.abs(((p.brg - q.brg + 540) % 360) - 180) < SEP)) continue; kept.push(p); }
       // tallos a 3 alturas para que no se pisen los nombres vecinos
       kept.sort((a, b) => a.brg - b.brg).forEach((p, i, A) => { const near = A.slice(Math.max(0, i - 3), i).filter(q => Math.abs(p.brg - q.brg) < 5).length; p.lvl = near % 3; });
       return kept;
@@ -4431,6 +4451,87 @@ ${pts}
     const turn = d => { if (!MIR.on) return; MIR.bearing = (MIR.bearing + d + 360) % 360; map.easeTo ? apply() : 0; };
     document.getElementById("mir-l").onclick = () => turn(-30); document.getElementById("mir-r").onclick = () => turn(30);
     window.__mirLook = (b, l) => { if (!MIR.on) return; MIR.bearing = b; if (l != null) MIR.look = l; apply(); };
+    // ---------- Mirador con la cámara del móvil (Jorge 2026-12-07, 2ª fase): la imagen real y, encima, las cimas que se ven ----------
+    // Posición: GPS (si no hay, el punto del mirador). Rumbo: brújula (iOS webkitCompassHeading; Android orientación absoluta).
+    // Inclinación: acelerómetro. Las brújulas fallan unos grados: «Ajustar» deja mover las etiquetas a mano (se recuerda).
+    const AR = { on: false, peaks: [], els: [], stream: null, head: null, elev: 0, off: +(lsGet("skimo-ar-off") || 0), vfov: +(lsGet("skimo-ar-fov") || 62), raf: 0, src: "" };
+    const ar = document.createElement("div"); ar.className = "ar"; ar.hidden = true;
+    ar.innerHTML = `<video playsinline muted autoplay></video><div class="ar-l"></div><div class="ar-cross"></div>
+      <div class="ar-bar"><div class="ar-t" id="ar-t">Cámara</div><button type="button" id="ar-adj">Ajustar</button><button type="button" id="ar-x">Salir ✕</button></div>
+      <div class="ar-cal" id="ar-cal" hidden><span>Mueve las etiquetas hasta que coincidan con las cimas</span>
+        <div><button type="button" data-a="-2">◀ 2°</button><button type="button" data-a="2">2° ▶</button><button type="button" data-f="5">⊖ zoom</button><button type="button" data-f="-5">⊕ zoom</button><button type="button" data-r="1">Restablecer</button></div></div>`;
+    document.body.appendChild(ar);
+    const arLayer = ar.querySelector(".ar-l"), video = ar.querySelector("video");
+    const DIR8 = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+    const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
+    // dirección de la cámara trasera a partir de alpha/beta/gamma (matriz ZXY del estándar)
+    const camDir = (a, b, g) => { const r = Math.PI / 180, cA = Math.cos(a * r), sA = Math.sin(a * r), cB = Math.cos(b * r), sB = Math.sin(b * r), cG = Math.cos(g * r), sG = Math.sin(g * r);
+      const dx = -(cG * sA * sB + cA * sG), dy = -(sA * sG - cA * cG * sB), dz = -(cB * cG);
+      return { head: (Math.atan2(dx, dy) / r + 360) % 360, elev: Math.asin(Math.max(-1, Math.min(1, dz))) / r }; };
+    const onOri = e => {
+      if (e.beta == null) return;
+      const d = camDir(e.alpha || 0, e.beta, e.gamma || 0);
+      let h = e.webkitCompassHeading != null ? e.webkitCompassHeading + 1.5   // iOS: brújula (norte magnético; declinación ~+1,5° en el Pirineo)
+        : (e.absolute || e.type === "deviceorientationabsolute") ? d.head : null;
+      if (h == null) return;
+      AR.head = AR.head == null ? h : (AR.head + angDiff(h, AR.head) * 0.15 + 360) % 360;   // suavizado
+      AR.elev = AR.elev + (d.elev - AR.elev) * 0.15;
+    };
+    const draw = () => {
+      AR.raf = requestAnimationFrame(draw); if (AR.head == null) return;
+      const W = ar.clientWidth, H = ar.clientHeight, hfov = 2 * Math.atan(Math.tan(AR.vfov * Math.PI / 360) * W / H) * 180 / Math.PI;
+      const head = (AR.head + AR.off + 360) % 360;
+      document.getElementById("ar-t").innerHTML = `${AR.src} · <b>${Math.round(head)}° ${DIR8[Math.round(head / 45) % 8]}</b>`;
+      AR.peaks.forEach((p, i) => { const el = AR.els[i], dx = angDiff(p.brg, head);
+        if (Math.abs(dx) > hfov / 2 + 3) { el.style.display = "none"; return; }
+        el.style.display = ""; const x = W / 2 + dx / hfov * W, y = H / 2 - (p.ang * 180 / Math.PI - AR.elev) / AR.vfov * H;
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; });   // la punta del tallo, sobre la cima
+    };
+    const arStop = () => {
+      AR.on = false; ar.hidden = true; cancelAnimationFrame(AR.raf);
+      removeEventListener("deviceorientation", onOri); removeEventListener("deviceorientationabsolute", onOri);
+      AR.stream?.getTracks().forEach(t => t.stop()); AR.stream = null; video.srcObject = null;
+      arLayer.innerHTML = ""; AR.els = [];
+    };
+    const arStart = async () => {
+      // permisos: en iOS la brújula hay que pedirla al tocar un botón
+      try { if (typeof DeviceOrientationEvent?.requestPermission === "function" && await DeviceOrientationEvent.requestPermission() !== "granted") throw new Error("brújula"); }
+      catch { alert("Sin permiso para la brújula: el mirador con cámara la necesita (Ajustes → Safari → Movimiento y orientación)."); return; }
+      try { AR.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); }
+      catch { alert("No se pudo abrir la cámara (¿permiso denegado?)."); return; }
+      toast.hidden = true; MIR.pick = false;
+      ar.hidden = false; AR.on = true; video.srcObject = AR.stream; video.play?.().catch(() => {});
+      document.getElementById("ar-t").textContent = "Buscando tu posición…";
+      // posición: GPS; si no hay, el punto del mirador
+      const pos = await new Promise(res => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => res([p.coords.longitude, p.coords.latitude]), () => res(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }) : res(null));
+      const c = pos || MIR.from; if (!c) { document.getElementById("ar-t").textContent = "Sin posición: activa la ubicación o elige un punto en el Mirador"; return; }
+      AR.src = pos ? "Desde tu posición" : "Desde el punto elegido";
+      const h = (await elevation(c)) ?? (await elevWorld(c)) ?? 0;
+      MIR.from = c; MIR.eye = h + 2;
+      document.getElementById("ar-t").textContent = "Calculando qué cimas se ven…";
+      await preload(c);
+      AR.peaks = await visiblePeaks(80, 1.2);
+      arLayer.innerHTML = ""; AR.els = AR.peaks.map(p => { const el = document.createElement("div"); el.className = "ar-pk lv" + p.lvl;
+        el.innerHTML = `<b>${esc(p.name)}</b><span>${p.ele.toLocaleString("es-ES")} m · ${p.d < 10000 ? (Math.round(p.d / 100) / 10).toLocaleString("es-ES") : Math.round(p.d / 1000)} km</span>`;
+        arLayer.appendChild(el); return el; });
+      AR.head = null;
+      document.getElementById("ar-t").textContent = `${AR.peaks.length} cimas a la vista · apunta con el móvil a las montañas`;
+      setTimeout(() => { if (AR.on && AR.head == null) document.getElementById("ar-t").textContent = "Este aparato no da brújula: el mirador con cámara necesita un móvil"; }, 4000);
+      addEventListener("ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation", onOri);
+      cancelAnimationFrame(AR.raf); draw();
+    };
+    document.getElementById("ar-x").onclick = arStop;
+    document.getElementById("ar-adj").onclick = () => { const c = document.getElementById("ar-cal"); c.hidden = !c.hidden; };
+    document.getElementById("ar-cal").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.a) AR.off += +b.dataset.a; if (b.dataset.f) AR.vfov = Math.max(30, Math.min(90, AR.vfov + +b.dataset.f)); if (b.dataset.r) { AR.off = 0; AR.vfov = 62; }
+      lsSet("skimo-ar-off", String(AR.off)); lsSet("skimo-ar-fov", String(AR.vfov)); };
+    // arrastrar en horizontal sobre la imagen también ajusta el rumbo (con «Ajustar» abierto)
+    { let x0 = null, o0 = 0; ar.addEventListener("pointerdown", e => { if (document.getElementById("ar-cal").hidden || e.target.closest("button")) return; x0 = e.clientX; o0 = AR.off; });
+      ar.addEventListener("pointermove", e => { if (x0 == null) return; const hfov = 2 * Math.atan(Math.tan(AR.vfov * Math.PI / 360) * ar.clientWidth / ar.clientHeight) * 180 / Math.PI;
+        AR.off = o0 - (e.clientX - x0) / ar.clientWidth * hfov; });
+      const up = () => { if (x0 != null) lsSet("skimo-ar-off", String(AR.off)); x0 = null; }; ar.addEventListener("pointerup", up); ar.addEventListener("pointercancel", up); }
+    window.__arStart = arStart;
+    document.getElementById("mir-cam").onclick = arStart; document.getElementById("mir-cam0").onclick = arStart;
     window.__mirador = () => {
       if (MIR.on || MIR.pick) { MIR.pick = false; stop(); return; }
       MIR.pick = true; toast.hidden = false; secBtns.mirador?.classList.add("on");
