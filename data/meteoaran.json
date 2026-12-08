@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-07T23:12:18Z",
-"published": "2026-12-07T07:28:29Z",
-"date": "07/12/2026",
+"at": "2026-12-08T08:31:06Z",
+"published": "2026-12-08T07:43:03Z",
+"date": "08/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Tiempo estable y soleado, con frío a primeras y últimas horas en la Val d’Aran.",
+"headline": "Jornadas frías y estables, a la espera del paso de un frente la madrugada del jueves y parte del viernes, que podría dejar algo de nieve.",
 "days": [
 {
-"title": "Lunes 7 diciembre",
-"text": "Jornada plenamente soleada, aunque por la noche podrían aparecer algunas delgadas franjas de nubes altas. El ambiente será frío a primera hora con inversión térmica, pero el sol permitirá una recuperación de las temperaturas que se situarán ligeramente por encima de las habituales durante las horas centrales.",
+"title": "Martes 8 de diciembre",
+"text": "Jornada estable, luminosa y fría a primeras horas. Durante la mañana lucirá el sol sobre cielos despejados. Por la tarde se irán filtrando finas bandas de nubes altas que tamizarán el sol de forma tenue. Brisas débiles de componente norte. Las temperaturas mínimas serán frías y las diurnas dentro de las habituales para principios de diciembre.",
 "temps": {
-"Bossòst": "0 °C / 11 °C",
-"Betlan": "1 °C / 10 °C"
+"Bossòst": "-2 °C / 9 °C",
+"Betlan": "-1 °C / 8 °C"
 }
 },
 {
-"title": "Martes 8 diciembre",
-"text": "Se mantendrá el tiempo estable y soleado con algunas nubes altas y delgadas por la tarde. Vientos débiles del norte. Las temperaturas seguirán siendo bajas a primera hora, con heladas en casi todo el Valle, mientras que las máximas quedarán ligeramente por debajo de las del lunes. De cara al viernes 11, nos podría afectar de refilón una entrada del noroeste que de momento indica nevadas débiles de entre 5 a 10 cm por encima de los 1800 m, lo seguiremos en próximos boletines.",
+"title": "Miércoles 9 de diciembre",
+"text": "Tanto por la mañana como por la tarde el sol alternará con finas capas de nubes altas que velarán el cielo de forma moderada. Vientos débiles del norte. Las temperaturas experimentarán un ligero descenso en las máximas. La madrugada del jueves y durante el viernes nos rozará una una entrada del noroeste que podría dejar algo más de 10 cm en cotas elevadas, lo iremos confirmando en próximos boletines.",
 "temps": {
-"Bossòst": "0 °C / 10 °C",
-"Betlan": "0 °C / 9 °C"
+"Bossòst": "-1 °C / 7 °C",
+"Betlan": "0 °C / 6 °C"
 }
 }
 ]
