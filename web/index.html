@@ -2606,7 +2606,8 @@ ${pts}
     // Etiquetas centradas en su tramo, como en la leyenda de Windy (o en los extremos, como el resto)
     document.getElementById("wxticks").innerHTML = F.ticks.map(x => F.centerTicks
       ? `<span style="flex:1;text-align:center">${x}</span>` : `<span>${x}</span>`).join("");
-    if (map.getLayer("wxtemp")) map.setPaintProperty("wxtemp", "raster-opacity", F.opacity ?? 0.75);
+    // nieve acumulada: opaca de lejos (como Windy) y transparente de cerca, para ver el relieve y dónde estás (Jorge 2026-12-09)
+    if (map.getLayer("wxtemp")) map.setPaintProperty("wxtemp", "raster-opacity", F.smooth ? ["interpolate", ["linear"], ["zoom"], 8, 0.92, 10, 0.62, 12, 0.42, 14, 0.32] : F.opacity ?? 0.75);
     // La misma leyenda en la barra de abajo (tipo Windy)
     document.getElementById("wxbar-ramp").style.background = document.getElementById("wxramp").style.background;
     document.getElementById("wxbar-ticks").innerHTML = document.getElementById("wxticks").innerHTML;
@@ -2985,7 +2986,7 @@ ${pts}
     // Aran (malla fina) y, fuera, Pirineos y Alpes (malla regional gruesa)
     map.addSource("wxtemp", { type: "raster", tiles: ["wxtemp://{z}/{x}/{y}?v=0"], tileSize: 256, minzoom: 5, maxzoom: 13, bounds: [-2.0, 42.0, 16.0, 48.0] });
     // Velo gris oscuro bajo la nieve acumulada: el mapa queda apagado y solo destaca la nieve (estilo Windy, Jorge 2026-12-09)
-    map.addLayer({ id: "wx-dim", type: "background", layout: { visibility: "none" }, paint: { "background-color": "#3a3f46", "background-opacity": 0.62 } }, "contours-minor");
+    map.addLayer({ id: "wx-dim", type: "background", layout: { visibility: "none" }, paint: { "background-color": "#3a3f46", "background-opacity": ["interpolate", ["linear"], ["zoom"], 7, 0.62, 10, 0.3, 12, 0.08] } }, "contours-minor");
     map.addLayer({ id: "wxtemp", type: "raster", source: "wxtemp", layout: { visibility: "none" },
       paint: { "raster-opacity": 0.75, "raster-resampling": "linear", "raster-fade-duration": 0 } }, "contours-minor");
     wxLegend();   // aplica la opacidad propia de la variable elegida (la nieve de Windy va mas opaca)
