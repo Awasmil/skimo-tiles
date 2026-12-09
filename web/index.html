@@ -1564,9 +1564,9 @@
     try {
       const top = map.getLayer("contours-minor") ? "contours-minor" : undefined, hide = { visibility: "none" };
       map.addLayer({ id: "snow-relief-w", type: "hillshade", source: "w-dem", maxzoom: 10.5, layout: hide,
-        paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#1d2228", "hillshade-highlight-color": "rgba(255,255,255,0.35)", "hillshade-accent-color": "#1d2228" } }, top);
+        paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "rgba(15,20,26,0.55)", "hillshade-highlight-color": "rgba(255,255,255,0.18)", "hillshade-accent-color": "rgba(0,0,0,0)" } }, top);
       map.addLayer({ id: "snow-relief-a", type: "hillshade", source: "terrain", minzoom: 10.5, layout: hide,
-        paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#1d2228", "hillshade-highlight-color": "rgba(255,255,255,0.35)", "hillshade-accent-color": "#1d2228" } }, top);
+        paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "rgba(15,20,26,0.55)", "hillshade-highlight-color": "rgba(255,255,255,0.18)", "hillshade-accent-color": "rgba(0,0,0,0)" } }, top);
       if (map.getSource("w-openmaptiles")) {
         map.addLayer({ id: "snow-water", type: "fill", source: "w-openmaptiles", "source-layer": "water", layout: hide,
           paint: { "fill-color": "#262b31", "fill-opacity": 0.92 } }, top);
