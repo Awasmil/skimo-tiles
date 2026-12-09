@@ -3436,6 +3436,9 @@ ${pts}
       row("Sensación", i => `${fmtN(H.apparent_temperature[i])}°`) +
       row("Precip. mm", i => { const p = sum3(H.precipitation, i); return p >= 0.1 ? fmtN(p, 1) : ""; }) +
       row("Nieve cm", i => { const s = sum3(H.snowfall, i); return s >= 0.1 ? [`<b>${fmtN(s, 1)}</b>`, "color:#2b6cb0"] : ""; }) +
+      // cota de nieve (Jorge 2026-12-09): solo cuando precipita; estimación = isoterma 0 °C − 300 m, como en el parte
+      row("Cota nieve", i => { const p = sum3(H.precipitation, i), f = H.freezing_level_height[i]; if (!(p >= 0.1) || f == null) return "";
+        const c = Math.max(0, Math.round((f - 300) / 100) * 100); return [fmtN(c), "color:" + (c <= 1500 ? "#1d5fb8" : "#555") + ";font-size:11px"]; }) +
       row("Viento km/h", i => [fmtN(H.wind_speed_10m[i]), windStyle(H.wind_speed_10m[i])]) +
       row("Rachas", i => [fmtN(H.wind_gusts_10m[i]), windStyle(H.wind_gusts_10m[i])]) +
       row("Dirección", i => H.wind_direction_10m[i] == null ? "" : `<span title="${DIR16[Math.round(H.wind_direction_10m[i] / 22.5) % 16]}" style="display:inline-block;transform:rotate(${(H.wind_direction_10m[i] + 180) % 360}deg)">↑</span>`) +
