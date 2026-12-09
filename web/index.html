@@ -3555,10 +3555,24 @@ ${pts}
   map.on("pitchend", () => padForBar());   // al pasar a 3D o a 2D se recalcula cuánto sube la vista
   const setBarH = () => { const r = wxBar.getBoundingClientRect(); document.body.style.setProperty("--wxbar-h", (r.height ? innerHeight - r.top + 8 : 50) + "px"); padForBar(); };
   new ResizeObserver(setBarH).observe(wxBar); window.addEventListener("resize", setBarH);
+  { const KEEP = {}, few = { "osm-label-peak": ["all", ["==", ["get", "kind"], "peak"], ["!=", ["get", "name"], ""], [">=", ["to-number", ["get", "ele"], 0], 2800]],
+      "osm-peak-dot": ["all", ["==", ["get", "kind"], "peak"], [">=", ["to-number", ["get", "ele"], 0], 2800]],
+      "osm-hut": ["==", ["get", "kind"], "hut"] }, hideIds = ["osm-label-detail", "osm-label-water", "osm-label-lake", "osm-spring", "osm-stream"];
+    let cur = null;
+    window.__snowNames = on => {
+      if (cur === on || !map.getLayer("osm-label-peak")) return; cur = on;
+      for (const [id, f] of Object.entries(few)) { if (!map.getLayer(id)) continue; KEEP[id] ??= map.getFilter(id); map.setFilter(id, on ? f : KEEP[id]); }
+      for (const id of hideIds) if (map.getLayer(id)) { const k = "v:" + id; KEEP[k] ??= map.getLayoutProperty(id, "visibility") ?? "visible";
+        map.setLayoutProperty(id, "visibility", on ? "none" : KEEP[k]); if (!on) delete KEEP[k]; }
+    };
+    map.on("idle", () => { if (cur === null && map.getLayer("osm-label-peak")) window.__wxUi?.(); }); }
   const wxUi = window.__wxUi = () => {
     const on = document.getElementById("wxtemp").checked;
     varsEl.hidden = false; cardEl.hidden = !on; document.body.classList.toggle("wx-on", on);   // variables siempre visibles
-    for (const id of ["wx-dim", "snow-water", "snow-border", "snow-resort", "snow-relief-w", "snow-relief-a"]) setVis(id, on && wxVarEl.value === "snow_acc");   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
+    const snowOn = on && wxVarEl.value === "snow_acc";
+    for (const id of ["wx-dim", "snow-water", "snow-border", "snow-resort", "snow-relief-w", "snow-relief-a"]) setVis(id, snowOn);
+    // Con la nieve, solo los nombres principales (Jorge 2026-12-09: «hay demasiados»): picos ≥ 2800 m y refugios guardados
+    window.__snowNames?.(snowOn);   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
     for (const [g, , vs] of WXG) {
       const gb = document.querySelector(`.wxg .btn-grp[data-g="${g}"]`); if (!gb) continue;
       const cur = vs.includes(wxVarEl.value) ? wxVarEl.value : (grpSel[g] || vs[0]);
