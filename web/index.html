@@ -4319,7 +4319,10 @@ ${pts}
       const vR = box?.v?.snow_acc && inLat(box.lattice, lon, lat) ? bicubic(box.lattice, lon, lat, q => box.v.snow_acc[q][rIdx]) : null;
       // dentro de Aran la malla fina, mezclada con la regional en el borde (sin costura)
       let v = vR;   // la foto es de lejos: como el mapa, solo la malla regional (la de Aran solo si no hay regional)
-      if (vA != null && vR == null) { const L = TG, ed = Math.min(lon - L.lo0, L.lo0 + (L.nc - 1) * L.dlo - lon, lat - L.la0, L.la0 + (L.nr - 1) * L.dla - lat), w = Math.min(1, ed / 0.12); v = vR == null ? vA : vA * w + vR * (1 - w); }
+      if (vA != null) {   // como el mapa (Jorge 2026-12-09): la malla de Aran también aquí, mezclada en óvalo (si no, no salen los rojos de Baqueira)
+        const hw = (TG.nc - 1) * TG.dlo / 2, hh = (TG.nr - 1) * TG.dla / 2, rr = Math.hypot((lon - TG.lo0 - hw) / hw, (lat - TG.la0 - hh) / hh);
+        let w = Math.min(1, Math.max(0, (1 - rr) / 0.5)); w = w * w * (3 - 2 * w);
+        v = vR == null ? Math.max(0, vA) : Math.max(0, vA) * w + vR * (1 - w); }
       // Como Windy: la nieve se ciñe a la montaña (se desvanece por debajo de ~1000 m; la malla de 25 km no ve los valles)
       // y el borde de la caja del Pirineo se difumina en vez de cortarse en recto (Jorge 2026-12-09)
       const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
