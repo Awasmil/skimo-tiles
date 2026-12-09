@@ -2865,7 +2865,12 @@ ${pts}
             const hw = (TG.nc - 1) * TG.dlo / 2, hh = (TG.nr - 1) * TG.dla / 2, r = Math.hypot((lon - TG.lo0 - hw) / hw, (lat - TG.la0 - hh) / hh);
             wf = Math.min(1, Math.max(0, (1 - r) / 0.5)); wf = wf * wf * (3 - 2 * wf);
           } else wf = Math.min(1, edge(TG) / BL); }   // nieve: transición ancha, sin que se vea la caja de Aran
-        if (wf < 1) for (const b of bAt) if (inLat(b.L, lon, lat)) { tc = val(b.L, b.v, b.elev); if (tf == null) fade = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : 0.35)); fade = fade * fade * (3 - 2 * fade); break; }
+        // mallas regionales en orden (Pirineos/Alpes y, alrededor, la de viento general): en el borde de una se mezcla con la siguiente
+        if (wf < 1) { let wPrev = 0; tc = null;
+          for (const b of bAt) { if (!inLat(b.L, lon, lat)) continue; const v = val(b.L, b.v, b.elev); if (v == null || Number.isNaN(v)) continue;
+            let e = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : 0.35)); e = e * e * (3 - 2 * e);
+            if (tc == null) { tc = v; wPrev = e; if (tf == null) fade = e; if (e >= 1) break; }
+            else { tc = tc * wPrev + v * (1 - wPrev); if (tf == null) fade = 1 - (1 - wPrev) * (1 - e); break; } } }
         const t = tf == null ? tc : tc == null ? tf : tf * wf + tc * (1 - wf);
         if (t == null || Number.isNaN(t)) continue;
         VAL[k] = t;
@@ -3107,7 +3112,7 @@ ${pts}
       let L = TG, val = arr && (q => arr[q][i]), ee = tGrid.elev, accF = tGrid.v?.snow_acc && (q => tGrid.v.snow_acc[q][i]);
       if (!inLat(TG, c[0], c[1])) {
         const reg = await loadRegion(), ri = reg ? reg.time.findLastIndex(q => q <= tGrid.time[i]) : -1;
-        const b = ri >= 0 && reg.boxes.find(b => inLat(b.lattice, c[0], c[1]));
+        const b = ri >= 0 && reg.boxes.find(b => b.v[F.id] && inLat(b.lattice, c[0], c[1]));
         if (b && b.v[F.id]) { L = b.lattice; val = q => b.v[F.id][q][ri]; ee = b.elev; accF = b.v.snow_acc && (q => b.v.snow_acc[q][ri]); }
         else val = null;
         if (val && h == null) h = await elevWorld(c);
