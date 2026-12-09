@@ -1573,6 +1573,10 @@
         map.addLayer({ id: "snow-border", type: "line", source: "w-openmaptiles", "source-layer": "boundary", filter: ["==", ["get", "admin_level"], 2], layout: hide,
           paint: { "line-color": "#ffffff", "line-opacity": 0.55, "line-width": 1 } }, top);
       }
+      // Contorno de la estación Baqueira Beret con la misma línea que las fronteras (Jorge 2026-12-09; OSM landuse=winter_sports)
+      map.addSource("baq-area", { type: "geojson", data: "baqueira-area.geojson", attribution: "Estación © OpenStreetMap" });
+      map.addLayer({ id: "snow-resort", type: "line", source: "baq-area", layout: hide,
+        paint: { "line-color": "#ffffff", "line-opacity": 0.55, "line-width": 1 } }, top);
       window.__wxUi?.();
     } catch (e) { console.warn(e); }
   });
@@ -3551,7 +3555,7 @@ ${pts}
   const wxUi = window.__wxUi = () => {
     const on = document.getElementById("wxtemp").checked;
     varsEl.hidden = false; cardEl.hidden = !on; document.body.classList.toggle("wx-on", on);   // variables siempre visibles
-    for (const id of ["wx-dim", "snow-water", "snow-border", "snow-relief-w", "snow-relief-a"]) setVis(id, on && wxVarEl.value === "snow_acc");   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
+    for (const id of ["wx-dim", "snow-water", "snow-border", "snow-resort", "snow-relief-w", "snow-relief-a"]) setVis(id, on && wxVarEl.value === "snow_acc");   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
     for (const [g, , vs] of WXG) {
       const gb = document.querySelector(`.wxg .btn-grp[data-g="${g}"]`); if (!gb) continue;
       const cur = vs.includes(wxVarEl.value) ? wxVarEl.value : (grpSel[g] || vs[0]);
@@ -4063,7 +4067,7 @@ ${pts}
   const MB = b => `${Math.round(b / 2 ** 20)} MB`;
   const fmtDate = s => new Date(s).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const EXTRA = [  // lo minimo para que la pagina arranque sin red
-    "./", "manifest.webmanifest", "peaks.json", "icon.svg", "cursor-skis.svg", "icon-180.png", "icon-192.png", "icon-512.png", "data/aran-regions.geojson",
+    "./", "manifest.webmanifest", "peaks.json", "baqueira-area.geojson", "icon.svg", "cursor-skis.svg", "icon-180.png", "icon-192.png", "icon-512.png", "data/aran-regions.geojson",
     "sprites/light.json", "sprites/light.png", "sprites/light@2x.json", "sprites/light@2x.png",
     ...["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"].flatMap(f => ["0-255", "256-511", "8192-8447"].map(r => `fonts/${f}/${r}.pbf`)),
     "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css", "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js",
