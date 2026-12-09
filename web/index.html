@@ -2843,7 +2843,7 @@ ${pts}
     const aranTouch = !(lonE < TG.lo0 || lonW > tgE || latN < TG.la0 || latS > tgN) && arr && useFine;
     if (!aranTouch && !boxes.length) return { data: await emptyTile };
     // nieve (sin corrección por cota): no hace falta esperar a bajar el relieve de la tesela
-    const el = F.smooth && !F.lapse ? { W: 256, H: NOELEV } : await tileElev(z, x, y);
+    const el = !F.lapse ? { W: 256, H: NOELEV } : await tileElev(z, x, y);
     if (!el) return { data: await emptyTile };
     // De lejos (z<=8) se calcula a media resolucion: la malla regional es de ~25 km y va 4 veces mas rapido
     const S = F.smooth ? (z <= 8 ? 4 : 2) : z <= 8 ? 2 : 1 /* nieve: campo suave, basta menos resolución */, W = el.W / S, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
@@ -3027,7 +3027,7 @@ ${pts}
   wxBarHour.oninput = drawWx;
   onStyle(() => {
     // Aran (malla fina) y, fuera, Pirineos y Alpes (malla regional gruesa)
-    map.addSource("wxtemp", { type: "raster", tiles: ["wxtemp://{z}/{x}/{y}?v=0"], tileSize: 256, minzoom: 5, maxzoom: 13, bounds: [-2.0, 42.0, 16.0, 48.0] });
+    map.addSource("wxtemp", { type: "raster", tiles: ["wxtemp://{z}/{x}/{y}?v=0"], tileSize: 256, minzoom: 3, maxzoom: 13, bounds: [-15.0, 34.0, 20.0, 55.0] });   // incluye la malla de viento general (Jorge 2026-12-09)
     // Velo gris oscuro bajo la nieve acumulada: el mapa queda apagado y solo destaca la nieve (estilo Windy, Jorge 2026-12-09)
     map.addLayer({ id: "wx-dim", type: "background", layout: { visibility: "none" }, paint: { "background-color": "#3a3f46", "background-opacity": ["interpolate", ["linear"], ["zoom"], 7, 0.62, 10, 0.3, 12, 0.08] } }, "contours-minor");
     map.addLayer({ id: "wxtemp", type: "raster", source: "wxtemp", layout: { visibility: "none" },
