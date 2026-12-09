@@ -2808,6 +2808,7 @@ ${pts}
   };
   // Altitud por tesela guardada en memoria: al mover la hora o el mapa no se vuelve a bajar ni a decodificar (iba muy lento)
   const elevCache = new Map();
+  const NOELEV = new Float32Array(256 * 256);
   const tileElev = (z, x, y) => {
     const key = z + "/" + x + "/" + y;
     if (!elevCache.has(key)) {
@@ -2830,8 +2831,8 @@ ${pts}
     const BL = F.smooth ? 0.2 : 0.12;   // franja (grados) donde se mezclan la malla de Aran y la regional: sin costura (nieve: más ancha)
     // Nieve acumulada de lejos (z<9): solo la malla regional, un único campo suave como Windy. La de Aran (4 km) ve los valles
     // y sale como una caja distinta encima (Jorge 2026-12-09); se usa de cerca.
-    const useFine = !F.smooth || z >= 10;   // z de tesela de 256 px = zoom del mapa + 1
-    const insideAran = useFine && lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
+    const useFine = true;   // nieve: la malla fina también de lejos (la regional de 25 km aplana las cimas y no llegaba al rojo, Jorge 2026-12-09)   // z de tesela de 256 px = zoom del mapa + 1
+    const insideAran = !F.smooth && useFine && lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
     let reg = null, rIdx = -1;
     if (!insideAran) {
       reg = await loadRegion();
@@ -2841,10 +2842,11 @@ ${pts}
       || latN < b.lattice.la0 || latS > b.lattice.la0 + (b.lattice.nr - 1) * b.lattice.dla)) : [];
     const aranTouch = !(lonE < TG.lo0 || lonW > tgE || latN < TG.la0 || latS > tgN) && arr && useFine;
     if (!aranTouch && !boxes.length) return { data: await emptyTile };
-    const el = await tileElev(z, x, y);
+    // nieve (sin corrección por cota): no hace falta esperar a bajar el relieve de la tesela
+    const el = F.smooth && !F.lapse ? { W: 256, H: NOELEV } : await tileElev(z, x, y);
     if (!el) return { data: await emptyTile };
     // De lejos (z<=8) se calcula a media resolucion: la malla regional es de ~25 km y va 4 veces mas rapido
-    const S = z <= 8 ? 2 : 1, W = el.W / S, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
+    const S = F.smooth ? (z <= 8 ? 4 : 2) : z <= 8 ? 2 : 1 /* nieve: campo suave, basta menos resolución */, W = el.W / S, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
     const out = g.createImageData(W, W), o = out.data;
     const tAt = arr && useFine ? arr.map(a => a[hIdx]) : null, VAL = new Float32Array(W * W).fill(NaN);
     const bAt = boxes.map(b => ({ L: b.lattice, elev: b.elev, v: b.v[F.id].map(a => a[rIdx]) }));
@@ -2858,7 +2860,11 @@ ${pts}
         const val = (Lx, vx, ex) => F.lapse ? bilinear(Lx, lon, lat, q => vx[q] == null ? null : vx[q] + LAPSE * (ex[q] - hPix))
           : F.smooth ? Math.max(0, bicubic(Lx, lon, lat, q => vx[q]) ?? NaN) : bilinear(Lx, lon, lat, q => vx[q]);
         let tf = null, wf = 0, tc = null, fade = 1;
-        if (tAt && inLat(TG, lon, lat)) { tf = val(TG, tAt, g0.elev); wf = Math.min(1, edge(TG) / BL); if (F.smooth) wf = wf * wf * (3 - 2 * wf); }   // nieve: transición ancha, sin que se vea la caja de Aran
+        if (tAt && inLat(TG, lon, lat)) { tf = val(TG, tAt, g0.elev);
+          if (F.smooth) {   // mezcla en óvalo (no en rectángulo): no se ve la caja de Aran
+            const hw = (TG.nc - 1) * TG.dlo / 2, hh = (TG.nr - 1) * TG.dla / 2, r = Math.hypot((lon - TG.lo0 - hw) / hw, (lat - TG.la0 - hh) / hh);
+            wf = Math.min(1, Math.max(0, (1 - r) / 0.5)); wf = wf * wf * (3 - 2 * wf);
+          } else wf = Math.min(1, edge(TG) / BL); }   // nieve: transición ancha, sin que se vea la caja de Aran
         if (wf < 1) for (const b of bAt) if (inLat(b.L, lon, lat)) { tc = val(b.L, b.v, b.elev); if (tf == null) fade = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : 0.35)); fade = fade * fade * (3 - 2 * fade); break; }
         const t = tf == null ? tc : tc == null ? tf : tf * wf + tc * (1 - wf);
         if (t == null || Number.isNaN(t)) continue;
