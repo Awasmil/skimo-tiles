@@ -1243,6 +1243,7 @@
 
   // ---------- Iconos propios (Jorge 2026-11-28: «en línea con el logo»): dibujos de línea en el azul del logo, en lugar de emojis ----------
   const ICO = {
+    "📋": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.2V3h6v1.2M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/>',
     "🗺": '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
     "⛰": '<path d="M2 20l7-12.5 4.2 6.3 3-4L22 20z"/><path d="M6.6 11.6 9 12.8l2-1.6"/>',
     "🥾": '<path d="M4 20.5c2.5-.6 3.6-3 6-3.8s5-.7 6.2-3.6" stroke-dasharray="2.2 2.6"/><path d="M17 12.5V3.5"/><path d="M17 4h4.5l-1.4 2 1.4 2H17"/>',
@@ -3920,7 +3921,12 @@ ${pts}
     if (secBox && after) {
       after.before(q('.wxg[data-g="agua"]'), q('.wxg[data-g="viento"]'));
       const lg = [...secBox.querySelectorAll(".lgrp")], cam = sideBtns.webcams, camBox = cam?.parentElement;
-      varsEl.append(...lg, ...(cam ? [cam] : []), secBtns.baqueira);
+      // Caja de abajo, de arriba abajo (Jorge 2026-12-09): Ubicación (Ir a Baqueira), Orientación, Parte, Aludes, Pendiente,
+      // Nieve, Temperatura, Webcams. Estado de la nieve sube a la caja de arriba, tras Viento.
+      after.before(q('.wxg[data-g="estado"]'));
+      const parteCol = mkSecBtn("parte", "📋", "Parte del día"); parteCol.classList.add("btn-parte-col");
+      varsEl.append(secBtns.baqueira, secBox.querySelector(".btn-aspect"), parteCol, ...lg,
+        q('.wxg[data-g="nieve"]'), q('.wxg[data-g="temp"]'), ...(cam ? [cam] : []));
       if (camBox && !camBox.children.length) camBox.remove();
     } }
   map.addControl(offlineControl, "bottom-right");
@@ -4283,7 +4289,12 @@ ${pts}
       // dentro de Aran la malla fina, mezclada con la regional en el borde (sin costura)
       let v = vR;   // la foto es de lejos: como el mapa, solo la malla regional (la de Aran solo si no hay regional)
       if (vA != null && vR == null) { const L = TG, ed = Math.min(lon - L.lo0, L.lo0 + (L.nc - 1) * L.dlo - lon, lat - L.la0, L.la0 + (L.nr - 1) * L.dla - lat), w = Math.min(1, ed / 0.12); v = vR == null ? vA : vA * w + vR * (1 - w); }
-      if (v != null && v >= F.min) { const c = rampRGB(F.stops, v), a = .85 * (Math.min(1, (v - F.min) / (F.fadeTo - F.min)) * .7 + .3);
+      // Como Windy: la nieve se ciñe a la montaña (se desvanece por debajo de ~1000 m; la malla de 25 km no ve los valles)
+      // y el borde de la caja del Pirineo se difumina en vez de cortarse en recto (Jorge 2026-12-09)
+      const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const L = box?.lattice, edB = L ? Math.min(lon - L.lo0, L.lo0 + (L.nc - 1) * L.dlo - lon, lat - L.la0, L.la0 + (L.nr - 1) * L.dla - lat) : 1;
+      const mask = ss(350, 1100, e) * ss(0, 0.6, edB);
+      if (v != null && v >= F.min && mask > 0.01) { const c = rampRGB(F.stops, v), a = mask * .88 * (Math.min(1, (v - F.min) / (F.fadeTo - F.min)) * .7 + .3);
         r = r * (1 - a) + c[0] * a; gg = gg * (1 - a) + c[1] * a; b = b * (1 - a) + c[2] * a; }
       o[4 * k] = r; o[4 * k + 1] = gg; o[4 * k + 2] = b; o[4 * k + 3] = 255;
     }
@@ -4424,6 +4435,7 @@ ${pts}
   window.__parteBadge = () => {
     const b = document.getElementById("parte-btn"), k = parteKey();
     b.classList.toggle("new", k !== "||" && k !== lsGet("skimo-parte-seen") && openSec !== "parte");
+    secBtns.parte?.classList.toggle("lit", b.classList.contains("new"));   // el de la columna, con el punto naranja
   };
   window.__maData = () => maData;
   loadMA().then(() => { window.__parteBadge(); window.__wxCard?.(); });
