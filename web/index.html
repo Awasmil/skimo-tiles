@@ -1568,10 +1568,12 @@
         paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "rgba(15,20,26,0.55)", "hillshade-highlight-color": "rgba(255,255,255,0.18)", "hillshade-accent-color": "rgba(0,0,0,0)" } }, top);
       map.addLayer({ id: "snow-relief-a", type: "hillshade", source: "terrain", minzoom: 10.5, layout: hide,
         paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "rgba(15,20,26,0.55)", "hillshade-highlight-color": "rgba(255,255,255,0.18)", "hillshade-accent-color": "rgba(0,0,0,0)" } }, top);
-      if (map.getSource("w-openmaptiles")) {
-        map.addLayer({ id: "snow-water", type: "fill", source: "w-openmaptiles", "source-layer": "water", layout: hide,
+      // fuente propia: compartiendo la del mapa de fuera, de lejos (z<6) las teselas llegaban vacías (algún estilo suyo falla)
+      if (!map.getSource("snow-omt")) map.addSource("snow-omt", { type: "vector", url: "https://tiles.openfreemap.org/planet" });
+      {
+        map.addLayer({ id: "snow-water", type: "fill", source: "snow-omt", "source-layer": "water", layout: hide,
           paint: { "fill-color": "#262b31", "fill-opacity": 0.92 } }, top);
-        map.addLayer({ id: "snow-border", type: "line", source: "w-openmaptiles", "source-layer": "boundary", filter: ["==", ["get", "admin_level"], 2], layout: hide,
+        map.addLayer({ id: "snow-border", type: "line", source: "snow-omt", "source-layer": "boundary", filter: ["==", ["get", "admin_level"], 2], layout: hide,
           paint: { "line-color": "#ffffff", "line-opacity": 0.55, "line-width": 1 } }, top);
       }
       // Contorno de la estación Baqueira Beret con la misma línea que las fronteras (Jorge 2026-12-09; OSM landuse=winter_sports)
@@ -3128,7 +3130,7 @@ ${pts}
     const L = [];
     if (nr) L.push(`${nr.km < 0.15 ? "" : "cerca de "}<b>${esc(nr.r[0])}</b>${nr.r[2] ? ` ${nr.r[2]} m` : ""}${nr.km < 0.15 ? "" : ` <span style="color:var(--muted)">(${nr.km < 1 ? Math.round(nr.km * 1000 / 50) * 50 + " m" : (Math.round(nr.km * 10) / 10).toLocaleString("es-ES") + " km"})</span>`}`);
     const p = [];
-    if (h != null) p.push(`<b>${Math.round(h).toLocaleString("es-ES")} m</b>`);
+    if (h != null && map.getZoom() >= 9) p.push(`<b>${Math.round(h).toLocaleString("es-ES")} m</b>`);   // de lejos la altura no significa nada
     if (tGrid?.v?.temperature_2m && inLat(TG, c[0], c[1])) {
       const i = document.getElementById("wxtemp").checked ? Math.min(+wxBarHour.value, tGrid.time.length - 1) : nowIndex(tGrid.time), v = tGrid.v;
       const t = h == null ? null : bilinear(TG, c[0], c[1], q => v.temperature_2m[q][i] == null ? null : v.temperature_2m[q][i] + LAPSE * (tGrid.elev[q] - h));
