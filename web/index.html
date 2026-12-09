@@ -2797,7 +2797,7 @@ ${pts}
     const BL = F.smooth ? 0.2 : 0.12;   // franja (grados) donde se mezclan la malla de Aran y la regional: sin costura (nieve: más ancha)
     // Nieve acumulada de lejos (z<9): solo la malla regional, un único campo suave como Windy. La de Aran (4 km) ve los valles
     // y sale como una caja distinta encima (Jorge 2026-12-09); se usa de cerca.
-    const useFine = !F.smooth || z >= 9;
+    const useFine = !F.smooth || z >= 10;   // z de tesela de 256 px = zoom del mapa + 1
     const insideAran = useFine && lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
     let reg = null, rIdx = -1;
     if (!insideAran) {
