@@ -2795,7 +2795,10 @@ ${pts}
     const latN = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, latS = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 1) / n))) * 180 / Math.PI;
     const tgE = TG.lo0 + (TG.nc - 1) * TG.dlo, tgN = TG.la0 + (TG.nr - 1) * TG.dla;
     const BL = F.smooth ? 0.2 : 0.12;   // franja (grados) donde se mezclan la malla de Aran y la regional: sin costura (nieve: más ancha)
-    const insideAran = lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
+    // Nieve acumulada de lejos (z<9): solo la malla regional, un único campo suave como Windy. La de Aran (4 km) ve los valles
+    // y sale como una caja distinta encima (Jorge 2026-12-09); se usa de cerca.
+    const useFine = !F.smooth || z >= 9;
+    const insideAran = useFine && lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
     let reg = null, rIdx = -1;
     if (!insideAran) {
       reg = await loadRegion();
@@ -2803,14 +2806,14 @@ ${pts}
     }
     const boxes = reg ? reg.boxes.filter(b => b.v[F.id] && !(lonE < b.lattice.lo0 || lonW > b.lattice.lo0 + (b.lattice.nc - 1) * b.lattice.dlo
       || latN < b.lattice.la0 || latS > b.lattice.la0 + (b.lattice.nr - 1) * b.lattice.dla)) : [];
-    const aranTouch = !(lonE < TG.lo0 || lonW > tgE || latN < TG.la0 || latS > tgN) && arr;
+    const aranTouch = !(lonE < TG.lo0 || lonW > tgE || latN < TG.la0 || latS > tgN) && arr && useFine;
     if (!aranTouch && !boxes.length) return { data: await emptyTile };
     const el = await tileElev(z, x, y);
     if (!el) return { data: await emptyTile };
     // De lejos (z<=8) se calcula a media resolucion: la malla regional es de ~25 km y va 4 veces mas rapido
     const S = z <= 8 ? 2 : 1, W = el.W / S, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
     const out = g.createImageData(W, W), o = out.data;
-    const tAt = arr ? arr.map(a => a[hIdx]) : null, VAL = new Float32Array(W * W).fill(NaN);
+    const tAt = arr && useFine ? arr.map(a => a[hIdx]) : null, VAL = new Float32Array(W * W).fill(NaN);
     const bAt = boxes.map(b => ({ L: b.lattice, elev: b.elev, v: b.v[F.id].map(a => a[rIdx]) }));
     for (let j = 0; j < W; j++) {
       const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + (j + 0.5) / W) / n))) * 180 / Math.PI;
@@ -4257,8 +4260,8 @@ ${pts}
       const vA = inLat(TG, lon, lat) ? bicubic(TG, lon, lat, q => A[q][ki]) : null;
       const vR = box?.v?.snow_acc && inLat(box.lattice, lon, lat) ? bicubic(box.lattice, lon, lat, q => box.v.snow_acc[q][rIdx]) : null;
       // dentro de Aran la malla fina, mezclada con la regional en el borde (sin costura)
-      let v = vR;
-      if (vA != null) { const L = TG, ed = Math.min(lon - L.lo0, L.lo0 + (L.nc - 1) * L.dlo - lon, lat - L.la0, L.la0 + (L.nr - 1) * L.dla - lat), w = Math.min(1, ed / 0.12); v = vR == null ? vA : vA * w + vR * (1 - w); }
+      let v = vR;   // la foto es de lejos: como el mapa, solo la malla regional (la de Aran solo si no hay regional)
+      if (vA != null && vR == null) { const L = TG, ed = Math.min(lon - L.lo0, L.lo0 + (L.nc - 1) * L.dlo - lon, lat - L.la0, L.la0 + (L.nr - 1) * L.dla - lat), w = Math.min(1, ed / 0.12); v = vR == null ? vA : vA * w + vR * (1 - w); }
       if (v != null && v >= F.min) { const c = rampRGB(F.stops, v), a = .85 * (Math.min(1, (v - F.min) / (F.fadeTo - F.min)) * .7 + .3);
         r = r * (1 - a) + c[0] * a; gg = gg * (1 - a) + c[1] * a; b = b * (1 - a) + c[2] * a; }
       o[4 * k] = r; o[4 * k + 1] = gg; o[4 * k + 2] = b; o[4 * k + 3] = 255;
