@@ -861,6 +861,15 @@
   @keyframes splash-pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes splash-pulse { 50% { opacity: .55; } }
   @media (prefers-reduced-motion: reduce) { #splash i { display: none; } #splash .word, #splash .scene * { animation: none !important; } }
+  /* Móvil (Jorge 2026-12-09): la fila de arriba baja más (seguía en la franja borrosa de iOS bajo la hora) y la columna empieza
+     por debajo de la tarjeta del tiempo (se pisaban) */
+  @media (max-width: 600px) {
+    .search, .parte-btn, body.wx-on .wx-when:not(:empty), body .wx-card, body .stcard, body .stchip { top: calc(max(10px, env(safe-area-inset-top)) + 38px) !important; }
+    .panel, .sidepanel:not([hidden]) { margin-top: 38px; }
+    body .maplibregl-ctrl-bottom-left { top: calc(max(10px, env(safe-area-inset-top)) + 88px) !important; }
+    .maplibregl-ctrl-top-right, body.wx-on .maplibregl-ctrl-top-right { top: calc(max(10px, env(safe-area-inset-top)) + 88px) !important;
+      max-height: calc(100% - 180px - max(10px, env(safe-area-inset-top)) - max(0px, env(safe-area-inset-bottom) - 10px)) !important; }
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
