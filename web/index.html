@@ -1559,6 +1559,22 @@
     map.addLayer({ id: "hillshade-world", type: "hillshade", source: "w-dem",
       paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#2b2b2b" } }, "hillshade");
     updWorldHs();
+    // Nieve acumulada (estilo Windy, Jorge 2026-12-09): ENCIMA del color van el relieve (se distinguen valles y crestas),
+    // el mar y los lagos en gris oscuro y las fronteras en blanco, para saber dónde estás
+    try {
+      const top = map.getLayer("contours-minor") ? "contours-minor" : undefined, hide = { visibility: "none" };
+      map.addLayer({ id: "snow-relief-w", type: "hillshade", source: "w-dem", maxzoom: 10.5, layout: hide,
+        paint: { "hillshade-exaggeration": 0.55, "hillshade-shadow-color": "#1d2228", "hillshade-highlight-color": "rgba(255,255,255,0.35)", "hillshade-accent-color": "#1d2228" } }, top);
+      map.addLayer({ id: "snow-relief-a", type: "hillshade", source: "terrain", minzoom: 10.5, layout: hide,
+        paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#1d2228", "hillshade-highlight-color": "rgba(255,255,255,0.35)", "hillshade-accent-color": "#1d2228" } }, top);
+      if (map.getSource("w-openmaptiles")) {
+        map.addLayer({ id: "snow-water", type: "fill", source: "w-openmaptiles", "source-layer": "water", layout: hide,
+          paint: { "fill-color": "#262b31", "fill-opacity": 0.92 } }, top);
+        map.addLayer({ id: "snow-border", type: "line", source: "w-openmaptiles", "source-layer": "boundary", filter: ["==", ["get", "admin_level"], 2], layout: hide,
+          paint: { "line-color": "#ffffff", "line-opacity": 0.55, "line-width": 1 } }, top);
+      }
+      window.__wxUi?.();
+    } catch (e) { console.warn(e); }
   });
   // El relieve mundial se apaga cuando se mira Aran de cerca (si no, se suma al nuestro y oscurece)
   const updWorldHs = () => {
@@ -3532,10 +3548,10 @@ ${pts}
   map.on("pitchend", () => padForBar());   // al pasar a 3D o a 2D se recalcula cuánto sube la vista
   const setBarH = () => { const r = wxBar.getBoundingClientRect(); document.body.style.setProperty("--wxbar-h", (r.height ? innerHeight - r.top + 8 : 50) + "px"); padForBar(); };
   new ResizeObserver(setBarH).observe(wxBar); window.addEventListener("resize", setBarH);
-  const wxUi = () => {
+  const wxUi = window.__wxUi = () => {
     const on = document.getElementById("wxtemp").checked;
     varsEl.hidden = false; cardEl.hidden = !on; document.body.classList.toggle("wx-on", on);   // variables siempre visibles
-    setVis("wx-dim", on && wxVarEl.value === "snow_acc");   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
+    for (const id of ["wx-dim", "snow-water", "snow-border", "snow-relief-w", "snow-relief-a"]) setVis(id, on && wxVarEl.value === "snow_acc");   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
     for (const [g, , vs] of WXG) {
       const gb = document.querySelector(`.wxg .btn-grp[data-g="${g}"]`); if (!gb) continue;
       const cur = vs.includes(wxVarEl.value) ? wxVarEl.value : (grpSel[g] || vs[0]);
