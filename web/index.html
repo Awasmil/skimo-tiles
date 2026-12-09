@@ -2554,7 +2554,7 @@ ${pts}
       stops: [[0, [247, 251, 255]], [10, [198, 219, 239]], [20, [107, 174, 214]], [35, [255, 255, 178]], [50, [253, 141, 60]], [70, [227, 26, 28]], [100, [128, 0, 38]]] },
     { id: "wind_gusts_10m", unit: "km/h", iso: 10, ticks: ["0", "20", "40", "70", "100 km/h"], note: "Rachas del modelo (~4 km): en crestas pueden ser mayores. Flechas: hacia dónde sopla el viento medio (AROME 1,3 km, ~2 días).",
       stops: [[0, [247, 251, 255]], [10, [198, 219, 239]], [20, [107, 174, 214]], [35, [255, 255, 178]], [50, [253, 141, 60]], [70, [227, 26, 28]], [100, [128, 0, 38]]] },
-    { id: "snow_acc", unit: "cm", min: 0.5, iso: 10, even: true, ticks: ["cm", "2", "5", "10", "50", "1 m", "3 m"],
+    { id: "snow_acc", unit: "cm", min: 0.5, fadeTo: 3, iso: 10, even: true, ticks: ["cm", "2", "5", "10", "50", "1 m", "3 m"],
       note: "Nieve nueva acumulada desde ahora (elige 12 h … 16 días abajo, o mueve la barra). Más allá de 3–5 días es poco fiable. Sin color = nada.",
       // Escala de Windy "Nieve nueva" (snowAccu), copiada de su leyenda oficial (pedido por Jorge 2026-11-28).
       // Cada etiqueta (cm, 2, 5, 10, 50, 1 m, 3 m) cae en un color de la leyenda y entre dos etiquetas hay uno intermedio.
@@ -2814,7 +2814,8 @@ ${pts}
         VAL[k] = t;
         if (F.min != null && t < F.min) continue;
         const rgb = rampRGB(F.stops, t);
-        o[4 * k] = rgb[0]; o[4 * k + 1] = rgb[1]; o[4 * k + 2] = rgb[2]; o[4 * k + 3] = Math.round(165 * fade);
+        const soft = F.fadeTo ? Math.min(1, (t - F.min) / (F.fadeTo - F.min)) * .75 + .25 : 1;   // poca nieve = color tenue
+        o[4 * k] = rgb[0]; o[4 * k + 1] = rgb[1]; o[4 * k + 2] = rgb[2]; o[4 * k + 3] = Math.round(165 * fade * soft);
       }
     }
     // Isolineas: pixeles donde el valor cruza un multiplo del paso (0 grados mas grueso y en azul)
@@ -2965,6 +2966,8 @@ ${pts}
   onStyle(() => {
     // Aran (malla fina) y, fuera, Pirineos y Alpes (malla regional gruesa)
     map.addSource("wxtemp", { type: "raster", tiles: ["wxtemp://{z}/{x}/{y}?v=0"], tileSize: 256, minzoom: 5, maxzoom: 13, bounds: [-2.0, 42.0, 16.0, 48.0] });
+    // Velo gris oscuro bajo la nieve acumulada: el mapa queda apagado y solo destaca la nieve (estilo Windy, Jorge 2026-12-09)
+    map.addLayer({ id: "wx-dim", type: "background", layout: { visibility: "none" }, paint: { "background-color": "#3a3f46", "background-opacity": 0.62 } }, "contours-minor");
     map.addLayer({ id: "wxtemp", type: "raster", source: "wxtemp", layout: { visibility: "none" },
       paint: { "raster-opacity": 0.75, "raster-resampling": "linear", "raster-fade-duration": 0 } }, "contours-minor");
     wxLegend();   // aplica la opacidad propia de la variable elegida (la nieve de Windy va mas opaca)
@@ -3454,9 +3457,9 @@ ${pts}
   const grpOf = v => WXG.find(g => g[2].includes(v));
   const grpSel = {};   // última variable elegida de cada grupo
   const vBtn = v => `<button type="button" class="btn-emoji btn-var" data-v="${v}" title="${WXI[v].n}" aria-label="${WXI[v].n}"><span aria-hidden="true">${WXI[v].ic}</span></button>`;
-  varsEl.innerHTML = WXG.map(([g, n, vs]) => `<div class="vgrp" data-g="${g}"><button type="button" class="btn-emoji btn-var btn-grp" data-g="${g}" title="${n}" aria-label="${n}" aria-expanded="false"><span aria-hidden="true">${WXI[vs[0]].ic}</span></button><div class="vfly" data-g="${g}" hidden>${vs.map(vBtn).join("")}</div></div>`).join("")
+  varsEl.innerHTML = WXG.map(([g, n, vs]) => `<div class="vgrp wxg" data-g="${g}"><button type="button" class="btn-emoji btn-var btn-grp" data-g="${g}" title="${n}" aria-label="${n}" aria-expanded="false"><span aria-hidden="true">${WXI[vs[0]].ic}</span></button><div class="vfly" data-g="${g}" hidden>${vs.map(vBtn).join("")}</div></div>`).join("")
     ;
-  const closeFly = () => varsEl.querySelectorAll(".vgrp").forEach(gr => { gr.classList.remove("open"); gr.querySelector(".vfly").hidden = true; gr.querySelector(".btn-grp").setAttribute("aria-expanded", "false"); });
+  const closeFly = () => document.querySelectorAll(".vgrp.wxg").forEach(gr => { gr.classList.remove("open"); gr.querySelector(".vfly").hidden = true; gr.querySelector(".btn-grp").setAttribute("aria-expanded", "false"); });
   const pickVar = v => {
     const wt = document.getElementById("wxtemp");
     wxVarEl.value = v; wxVarEl.dispatchEvent(new Event("change"));
@@ -3468,7 +3471,7 @@ ${pts}
       let n = 0; const go = () => { const b = accBtns.querySelector('[data-h="96"]'); if (tGrid && b) b.click(); else if (n++ < 40) setTimeout(go, 300); }; go();
     }, 80);
   };
-  varsEl.onclick = e => {
+  const varsClick = e => {
     const gb = e.target.closest(".btn-grp");
     if (gb) {   // botón del grupo: lo elige (la última del grupo) y abre los demás; si ya está activo y abierto, apaga el mapa
       const g = WXG.find(x => x[0] === gb.dataset.g), gr = gb.closest(".vgrp"), open = gr.classList.contains("open");
@@ -3488,6 +3491,7 @@ ${pts}
     wxVarEl.value = b.dataset.v; wxVarEl.dispatchEvent(new Event("change"));
     if (!wt.checked) { wt.checked = true; wt.dispatchEvent(new Event("change")); }
   };
+  varsEl.querySelectorAll(".vgrp.wxg").forEach(gr => gr.onclick = varsClick);   // cada grupo lleva su manejador: Agua y Viento van en otra caja (Jorge 2026-12-09)
   modelsEl.innerHTML = [["grid.json", "Mejor"], ["grid-arome.json", "AROME"], ["grid-ecmwf.json", "ECMWF"]]
     .map(([f, n]) => `<button type="button" data-f="${f}">${n}</button>`).join("");
   modelsEl.onclick = e => {
@@ -3512,13 +3516,14 @@ ${pts}
   const wxUi = () => {
     const on = document.getElementById("wxtemp").checked;
     varsEl.hidden = false; cardEl.hidden = !on; document.body.classList.toggle("wx-on", on);   // variables siempre visibles
+    setVis("wx-dim", on && wxVarEl.value === "snow_acc");   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
     for (const [g, , vs] of WXG) {
-      const gb = varsEl.querySelector(`.btn-grp[data-g="${g}"]`); if (!gb) continue;
+      const gb = document.querySelector(`.wxg .btn-grp[data-g="${g}"]`); if (!gb) continue;
       const cur = vs.includes(wxVarEl.value) ? wxVarEl.value : (grpSel[g] || vs[0]);
       gb.querySelector("span").textContent = WXI[cur].ic;
       gb.classList.toggle("on", on && vs.includes(wxVarEl.value));
     }
-    varsEl.querySelectorAll("button[data-v]").forEach(b => {
+    document.querySelectorAll(".wxg button[data-v]").forEach(b => {
       b.classList.toggle("on", on && b.dataset.v === wxVarEl.value);
       b.disabled = on && !!tGrid && !tGrid.v?.[b.dataset.v] && !WXF.find(f => f.id === b.dataset.v)?.custom;   // este modelo no da esa variable
     });
@@ -3644,6 +3649,7 @@ ${pts}
     tb.append(document.querySelector(".search"), document.getElementById("parte-btn"), document.getElementById("wx-card"), document.getElementById("stcard"), document.getElementById("stchip")); }
   const ACC = [["12 h", 12], ["24 h", 24], ["2 días", 48], ["4 días", 96], ["8 días", 192], ["16 días", 384]];
   const accBtns = document.getElementById("acc-btns");
+  window.__tGridReady = () => !!tGrid;
   accBtns.innerHTML = ACC.map(([n, h]) => `<button type="button" data-h="${h}">${n}</button>`).join("");
   accBtns.onclick = e => {
     const b = e.target.closest("[data-h]"); if (!b || !tGrid) return;
@@ -3867,6 +3873,17 @@ ${pts}
   varsEl.querySelector('.vfly[data-g="estado"]')?.appendChild(secBtns.recom || mkSecBtn(...SECS.find(x => x[0] === "recom")));   // Caras y horas, junto al estado de la nieve   // el radar va con la lluvia (grupo Agua)
   map.addControl(secControl, "top-right");
   map.addControl(varsControl, "top-right");
+  // Orden de la columna (Jorge 2026-12-09): lo de uso diario abajo, al alcance del pulgar; Agua y Viento, poco usados, arriba.
+  // Arriba: Inicio, Mirador, Mapa base, Tracks, Pistas, Agua, Viento, Medir, Orientación.
+  // Abajo: Nieve, Temperatura, Estado de la nieve, Aludes, Pendiente, Webcams, Ir a Baqueira.
+  { const secBox = secBtns.inicio?.parentElement, after = secBox?.querySelector(".btn-measure");
+    const q = sel => document.querySelector(sel);
+    if (secBox && after) {
+      after.before(q('.wxg[data-g="agua"]'), q('.wxg[data-g="viento"]'));
+      const lg = [...secBox.querySelectorAll(".lgrp")], cam = sideBtns.webcams, camBox = cam?.parentElement;
+      varsEl.append(...lg, ...(cam ? [cam] : []), secBtns.baqueira);
+      if (camBox && !camBox.children.length) camBox.remove();
+    } }
   map.addControl(offlineControl, "bottom-right");
   map.addControl(legendControl, "bottom-right");
   // Lo único propio del apartado del tiempo (isolíneas y partículas de viento) pasa a la barra del tiempo
@@ -4392,7 +4409,9 @@ ${pts}
     const el = document.getElementById(id); if (!el) continue;
     el.checked = START_ON.has(id); el.dispatchEvent(new Event("change"));
   }
-  wxVarEl.value = "temperature_2m"; lsSet("skimo-wxvar", "temperature_2m"); wxLegend();
+  // Entrada (Jorge 2026-12-09): nieve nueva acumulada de los próximos 4 días sobre todo el Pirineo, centrada en Baqueira
+  // y con el mapa en gris oscuro, como Windy (antes: temperatura sobre Salardú)
+  wxVarEl.value = "snow_acc"; lsSet("skimo-wxvar", "snow_acc"); wxLegend();
   const wxEl = document.getElementById("wxtemp"); wxEl.checked = true;
   window.__wxStartup = true; wxEl.dispatchEvent(new Event("change")); window.__wxStartup = false;
   // ---------- Mirador (Jorge 2026-12-07, idea tipo PeakVisor) ----------
@@ -4590,8 +4609,9 @@ ${pts}
     const up = () => { drag = null; }; cont.addEventListener("pointerup", up); cont.addEventListener("pointercancel", up);
     addEventListener("keydown", e => { if (MIR.on && e.key === "Escape") stop(); });
   }
-  // Siempre al entrar: Salardú en el centro de la pantalla, en 2D
-  map.jumpTo({ center: [0.9005, 42.7077], zoom: 12.5, pitch: 0, bearing: 0 });
+  // Siempre al entrar: Baqueira en el centro, en 2D, con el Pirineo central a la vista (Jorge 2026-12-09)
+  map.jumpTo({ center: [0.945, 42.712], zoom: innerWidth < 600 ? 6.9 : 7.6, pitch: 0, bearing: 0 });
+  { let n = 0; const acc4 = () => { const b = document.querySelector('#acc-btns [data-h="96"]'); if (window.__tGridReady?.() && b) b.click(); else if (n++ < 60) setTimeout(acc4, 300); }; acc4(); }
   // El detalle del boletín ya no se abre al entrar (Jorge 2026-11-28); el rayado sigue en el mapa
   updBadges();
 
