@@ -2794,7 +2794,7 @@ ${pts}
     const lonW = x / n * 360 - 180, lonE = (x + 1) / n * 360 - 180;
     const latN = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, latS = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 1) / n))) * 180 / Math.PI;
     const tgE = TG.lo0 + (TG.nc - 1) * TG.dlo, tgN = TG.la0 + (TG.nr - 1) * TG.dla;
-    const BL = 0.12;   // franja (grados) donde se mezclan la malla de Aran y la regional: sin costura
+    const BL = F.smooth ? 0.2 : 0.12;   // franja (grados) donde se mezclan la malla de Aran y la regional: sin costura (nieve: más ancha)
     const insideAran = lonW >= TG.lo0 + BL && lonE <= tgE - BL && latS >= TG.la0 + BL && latN <= tgN - BL;
     let reg = null, rIdx = -1;
     if (!insideAran) {
@@ -2822,7 +2822,7 @@ ${pts}
         const val = (Lx, vx, ex) => F.lapse ? bilinear(Lx, lon, lat, q => vx[q] == null ? null : vx[q] + LAPSE * (ex[q] - hPix))
           : F.smooth ? Math.max(0, bicubic(Lx, lon, lat, q => vx[q]) ?? NaN) : bilinear(Lx, lon, lat, q => vx[q]);
         let tf = null, wf = 0, tc = null, fade = 1;
-        if (tAt && inLat(TG, lon, lat)) { tf = val(TG, tAt, g0.elev); wf = Math.min(1, edge(TG) / BL); }
+        if (tAt && inLat(TG, lon, lat)) { tf = val(TG, tAt, g0.elev); wf = Math.min(1, edge(TG) / BL); if (F.smooth) wf = wf * wf * (3 - 2 * wf); }   // nieve: transición ancha, sin que se vea la caja de Aran
         if (wf < 1) for (const b of bAt) if (inLat(b.L, lon, lat)) { tc = val(b.L, b.v, b.elev); if (tf == null) fade = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : 0.35)); fade = fade * fade * (3 - 2 * fade); break; }
         const t = tf == null ? tc : tc == null ? tf : tf * wf + tc * (1 - wf);
         if (t == null || Number.isNaN(t)) continue;
@@ -2830,7 +2830,7 @@ ${pts}
         if (F.min != null && t < F.min) continue;
         const rgb = rampRGB(F.stops, t);
         const soft = F.fadeTo ? Math.min(1, (t - F.min) / (F.fadeTo - F.min)) * .75 + .25 : 1;   // poca nieve = color tenue
-        o[4 * k] = rgb[0]; o[4 * k + 1] = rgb[1]; o[4 * k + 2] = rgb[2]; o[4 * k + 3] = Math.round(165 * fade * soft);
+        o[4 * k] = rgb[0]; o[4 * k + 1] = rgb[1]; o[4 * k + 2] = rgb[2]; o[4 * k + 3] = Math.round((F.smooth ? 235 : 165) * fade * soft);
       }
     }
     // Isolineas: pixeles donde el valor cruza un multiplo del paso (0 grados mas grueso y en azul)
