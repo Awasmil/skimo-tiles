@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-09T21:35:52Z",
-"published": "2026-12-09T05:07:56Z",
-"date": "09/12/2026",
+"at": "2026-12-10T09:56:42Z",
+"published": "2026-12-10T06:56:54Z",
+"date": "10/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Dos jornadas tranquilas con cambio de tiempo el viernes de madrugada y durante la jornada que podría dejar algo de más de 10 cm de nieve.",
+"headline": "Jueves tranquilo con frío a primeras horas. Viernes con precipitaciones que podrían dejar alrededor de 10 cm de nieve en cotas altas.",
 "days": [
 {
-"title": "Miércoles 9 de diciembre",
-"text": "Jornada tranquila y soleada, aunque con algunas franjas de nubes altas que velarán muy levemente el cielo. Brisas débiles del norte. El ambiente será frío, especialmente a primera hora, con heladas en todo la Val d'Aran.",
+"title": "Jueves 10 de diciembre",
+"text": "Jornada de transición con heladas matinales y aumento de la inestabilidad por la noche. Durante la jornada lucirá el sol tamizado por finas bandas de nubes altas. A últimas horas comenzarán a aparecer nubes bajas en laderas. De cara a la noche la nubosidad se hará más densa y se activarán precipitaciones con una cota de nieve situada en los 1.600 metros, estimándose acumulaciones de 2–5 cm en cotas altas. Vientos flojos virando a componente norte. Las temperaturas mínimas han sido frías con heladas en toda la Val d'Aran, las máximas alcanzarán valores normales para la época.",
 "temps": {
-"Bossòst": "-3 °C / 6 °C",
-"Betlan": "-1 °C / 6 °C"
+"Bossòst": "-3 °C / 9 °C",
+"Betlan": "-1 °C / 8 °C"
 }
 },
 {
-"title": "Jueves 10 de diciembre",
-"text": "Durante la mañana y primeras horas de la tarde tendremos bastante sol con delgadas franjas de nubes altas, a últimas horas aumento de la nubosidad. Ya avanzada la madrugada se producirán algunas precipitaciones, con una cota de nieve alrededor de los 1.600 m que dejarían alrededor de 5 cm en cotas altas. En los núcleos habitados, las precipitaciones serían inicialmente de lluvia o en momentos puntuales de aguanieve. Las temperaturas ascenderán ligeramente manteniéndose dentro de las habituales para la época El viernes continuarán las precipitaciones con una cota de nieve entre los 1500 y los 1600 m y que podrían dejar en total algo más de 10 cm por encima de 2200 m",
+"title": "Viernes 11 de diciembre",
+"text": "Jornada invernal, nubosa y con precipitaciones débiles. Durante la mañana se registrarán precipitaciones con una cota de nieve situada en los 1.500 metros y acumulaciones de 3–6 cm en cotas elevadas. Por la tarde continuarán las precipitaciones, sumando entre 1 y 3 cm adicionales por encima de 2.200 m. De cara a la noche remitirán las nevadas. Vientos flojos a moderados de componente norte. Las temperaturas mínimas ascenderán y no se producirán heladas en cotas bajas, las diurnas descenderán un par de grados.",
 "temps": {
-"Bossòst": "-1 °C / 9 °C",
-"Betlan": "0 °C / 8 °C"
+"Bossòst": "2 °C / 7 °C",
+"Betlan": "1 °C / 6 °C"
 }
 }
 ]
