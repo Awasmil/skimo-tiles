@@ -1,0 +1,145 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "El poco de nieve reciente y en particular las placas de viento formadas durante la nevada pueden, en algunos casos , ser desencadenadas de manera accidental especialmente en laderas umbrías protegidas del viento y generalmente en cotas altas. Estas son en su mayoría pequeñas pero propensas al desencadenamiento. Los lugares peligrosos son bastante raros pero resultan fáciles de reconocer. En todas las orientaciones en cotas medias y altas: A consecuencia del aumento de la temperatura diurna y la radiación solar, en el transcurso de la jornada son posibles algunas purgas.",
+    "highlights": "Nieve venteada reciente en altitud."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "E",
+      "W",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "wind_slab",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "b77fed9f-1c2c-457a-974f-d50e5d4c8849",
+   "customData": {
+    "ALBINA": {
+     "bulletinPhotos": [
+      {
+       "copyright": "Baqueira-Beret",
+       "date": "2026-12-11",
+       "locationName": "Plan de Beret",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/c700e2a5-e3f0-4cee-b18d-4c1ac2116882.webp"
+      }
+     ],
+     "mainDate": "2026-12-12",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow"
+       ],
+       "ES-CT-L-02": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow"
+       ],
+       "ES-CT-L-03": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow"
+       ]
+      },
+      "dates": [
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09",
+       "2026-12-10",
+       "2026-12-11"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-12-11T16:00:00+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. El manto de nieve es cada vez más blando. Este consiste en cristales facetados, con escarcha de superficie. Caerá un po' di neve fino a sotto i 1800 m. El viento con rachas fuertes transportará la nieve reciente y, en parte, la nieve antigua. Las nuevas acumulaciones de nieve venteada no se unirán bien con la nieve antigua en laderas umbrías protegidas del viento. <br/> <br/> En las laderas solanas: Solo hay un poco de nieve en altitud."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "Con el fin de las precipitaciones, progresivo descenso del peligro de aludes de nieve seca. A consecuencia de la humedad del aire, ligero aumento del peligro de aludes de nieve húmeda.",
+     "tendencyType": "steady",
+     "validTime": {
+      "endTime": "2026-12-13T16:00:00+00:00",
+      "startTime": "2026-12-12T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": false,
+   "validTime": {
+    "endTime": "2026-12-12T16:00:00+00:00",
+    "startTime": "2026-12-11T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "Al di sopra dei 2000 m circa sono caduti in parte 5-10 cm di neve, localmente di più. Nelle prossime ore si aggiungeranno localmente ulteriori 10 cm di neve. El sábado será bastante soleado en una zona amplia."
+   }
+  }
+ ]
+}
