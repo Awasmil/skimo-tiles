@@ -1,0 +1,103 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "bulletinID": "0b107fbc-2e80-4949-8c0d-e75db3f6aa4e",
+   "customData": {
+    "ALBINA": {
+     "mainDate": "2026-12-11",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow"
+       ],
+       "ES-CT-L-02": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow"
+       ],
+       "ES-CT-L-03": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow"
+       ]
+      },
+      "dates": [
+       "2026-12-04",
+       "2026-12-05",
+       "2026-12-06",
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09",
+       "2026-12-10"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "no_snow",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-12-11T07:02:03+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: <br/> En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. El manto de nieve es cada vez más blando. Este consiste en cristales facetados. <br/> <br/> En muchos lugares en general no hay suficiente nieve para la práctica de los deportes de invierno."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "tendencyType": "steady",
+     "validTime": {
+      "endTime": "2026-12-12T16:00:00+00:00",
+      "startTime": "2026-12-11T16:00:00+00:00"
+     }
+    }
+   ],
+   "unscheduled": true,
+   "validTime": {
+    "endTime": "2026-12-11T16:00:00+00:00",
+    "startTime": "2026-12-10T16:00:00+00:00"
+   }
+  }
+ ]
+}
