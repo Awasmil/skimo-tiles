@@ -1,0 +1,188 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "En la parte basal del manto de nieve antigua hay capas débiles de cristales facetados sobre todo en las laderas umbrías protegidas del viento. Estos pueden desencadenarse de manera aislada ya por sobrecargas débiles. Las placas de viento ya no del todo recientes pueden en algunos lugares desencadenarse fácilmente sobre todo en laderas cercanas a los cordales orientadas a nordeste, este y sudeste. Los aludes de nieve seca son de tamaño en general pequeño pero en algunos casos fáciles de desencadenar. En todas las orientaciones en cotas bajas y medias: A consecuencia de la humedad del aire, en el transcurso de la jornada son posibles purgas de nieve sin cohesión.",
+    "highlights": "Capas débiles persistentes en las laderas umbrías protegidas del viento. Nieve venteada sobre todo cerca de collados y cordales."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "E",
+      "W",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "persistent_weak_layers",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "aspects": [
+      "E",
+      "N",
+      "SE",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "wind_slab",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "6f26ebf0-6a7a-48e2-8656-1e1c40be359e",
+   "customData": {
+    "ALBINA": {
+     "bulletinPhotos": [
+      {
+       "copyright": "Lauegi",
+       "date": "2026-12-12",
+       "locationName": "Pincèla",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/2e614725-06c2-4cbc-adbb-e1899ab483ce.webp"
+      },
+      {
+       "copyright": "Lauegi",
+       "date": "2026-12-12",
+       "locationName": "Pincèla",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/78db5e7a-f909-4554-bb28-9e8f7fd1c5c4.webp"
+      },
+      {
+       "copyright": "Lauegi",
+       "date": "2026-12-12",
+       "locationName": "Pincèla",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/6a591edd-eedd-4ab8-87c7-0cc65588453d.webp"
+      },
+      {
+       "copyright": "Lauegi",
+       "date": "2026-12-12",
+       "locationName": "Pincèla",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/15d8f4fc-3e8b-411b-9002-b691320bea8d.webp"
+      }
+     ],
+     "mainDate": "2026-12-13",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "low"
+       ],
+       "ES-CT-L-02": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "low"
+       ],
+       "ES-CT-L-03": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "low"
+       ]
+      },
+      "dates": [
+       "2026-12-06",
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09",
+       "2026-12-10",
+       "2026-12-11",
+       "2026-12-12"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-12-12T16:00:00+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: En cotas medias y altas están presentes de 20 a 40 cm de nieve, localmente aún más. La nieve antigua se ha facetado y es débil. Los sonidos puntuales de \"whumpf\" y los tests de estabilidad confirman esta situación. El viento con rachas fuertes ha transportado la nieve reciente y, en parte, la nieve antigua. Las nuevas acumulaciones de nieve venteada permanecen en parte inestables. <br/> <br/> En las laderas solanas: Solo hay un poco de nieve en altitud."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "En las laderas umbrías, escaso descenso del peligro de aludes de nieve seca. A consecuencia del aumento de la temperatura diurna y la radiación solar, adicional aumento del peligro de aludes de nieve húmeda.",
+     "tendencyType": "steady",
+     "validTime": {
+      "endTime": "2026-12-14T16:00:00+00:00",
+      "startTime": "2026-12-13T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": false,
+   "validTime": {
+    "endTime": "2026-12-13T16:00:00+00:00",
+    "startTime": "2026-12-12T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "El domingo será nublado. El viento soplará débil."
+   }
+  }
+ ]
+}
