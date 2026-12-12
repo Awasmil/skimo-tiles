@@ -5,7 +5,7 @@ se sobrescribe el último fichero bueno. Uso personal (Jorge); citar siempre la 
 import html, json, os, re, sys, time, urllib.parse, urllib.request
 
 URL = "https://meteoaran.com/es/forecast"
-DAYS = r"(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)\s+\d{1,2}\s+(?:de\s+)?\w+"   # «Lunes 7 de diciembre» o «Lunes 7 diciembre» (cambian el formato)
+DAYS = r"(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)\s+\d{1,2}\s+(?:de\s+)?\w+\s*:?"   # «Lunes 7 de diciembre», «Lunes 7 diciembre» o «Sábado 12 de diciembre:» (cambian el formato)
 
 raw = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "skimo-pirineo/0.1 (uso personal)"}), timeout=60).read().decode("utf-8", "replace")
 # Imagen de la previsión (mapa de Aran con sus símbolos): va firmada y caduca en 15 min, así que se descarga ya
@@ -42,7 +42,7 @@ k = 0
 while k < len(body):
     x = body[k]
     if re.fullmatch(DAYS, x):
-        cur = {"title": x, "text": [], "temps": {}}; out["days"].append(cur)
+        cur = {"title": x.rstrip(" :"), "text": [], "temps": {}}; out["days"].append(cur)
     elif cur is None:
         out["headline"] = (out["headline"] + " " + x).strip()
     elif x.startswith("🌡"):
