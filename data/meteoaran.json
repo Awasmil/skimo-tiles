@@ -1,33 +1,25 @@
 {
-"img": null,
-"at": "2026-12-11T21:19:14Z",
-"published": null,
-"date": "11/12/2026",
+"img": "meteoaran.png",
+"at": "2026-12-12T08:04:23Z",
+"published": "2026-12-12T07:15:20Z",
+"date": "12/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Viernes con nevadas débiles en general que dejarán poco más de 10 cm en cotas elevadas. Fin de semana estable.",
+"headline": "Fin de semana estable y con leve ascenso de temperaturas. Sin perspectivas de nevadas a la vista.",
 "days": [
 {
-"title": "Viernes 11 de diciembre",
-"text": "Jornada nubosa con precipitaciones débiles a lo largo del día. Durante la mañana se registrarán chubascos débiles, puntualmente moderados, con una cota de nieve situada sobre los 1.600 m y acumulaciones de algo más de 5 cm en cotas altas. Por la tarde continuarán las precipitaciones, aunque se irán debilitando manteniéndose la cota en los 1.600 m, sumando entre 2 y 5 cm adicionales por encima de los 2.200 m. De cara a la noche los chubascos serán muy débiles y discontinuas con la cota descendiendo de 1.400 a 1.000 m y sin apenas acumulaciones. Vientos del noroeste con algunas rachas moderadas sobre todo en zonas elevadas. Las temperaturas mínimas han subido notablemente mientras que las máximas se situarán en valores normales para principios de diciembre.",
+"title": "Sábado 12 de diciembre",
+"text": "Durante la mañana todavía tendremos algunas brumas, especialmente en zonas de valle, pero se abrirán grandes claros y el sol será protagonista durante buena parte de la tarde. Brisas débiles del norte. La noche ha sido menos fría mientras que las temperaturas máximas estarán ligeramente por debajo de las habituales.",
 "temps": {
 "Bossòst": "4 °C / 8 °C",
 "Betlan": "2 °C / 7 °C"
 }
 },
 {
-"title": "Sábado 12 de diciembre",
-"text": "Jornada bastante luminosa y fresca en todo el territorio con intervalos de nubes bajas dispersas. Vientos débiles del norte que se irán debilitando con el paso de las horas. Las temperaturas máximas se mantendrán sin cambios, mientras que las mínimas descenderán.",
-"temps": {
-"Bossòst": "1 °C / 8 °C",
-"Betlan": "0 °C / 7 °C"
-}
-},
-{
 "title": "Domingo 13 de diciembre",
-"text": "Continuidad del tiempo luminoso y apacible con presencia de nubes bajas a lo largo del día. Vientos débiles de componente nortre. Las temperaturas serán similares a la jornada anterior.",
+"text": "Tanto por la mañana como por la tarde el sol se combinará con intervalos de nubes bajas dispersas en laderas. Las temperaturas diurnas subirán ligeramente. Las precipitaciones de ayer han dejado unos 8 cm en la estación de Comalada (2.072 m) y 6 cm en la estación de Sasseuva (2.226 m). De momento no tenemos previsión de nevadas a medio plazo.",
 "temps": {
-"Bossòst": "1 °C / 9 °C",
-"Betlan": "0 °C / 8 °C"
+"Bossòst": "2 °C / 10 °C",
+"Betlan": "1 °C / 9 °C"
 }
 }
 ]
