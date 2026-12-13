@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-12T19:30:21Z",
-"published": "2026-12-12T07:15:20Z",
-"date": "12/12/2026",
+"at": "2026-12-13T08:31:32Z",
+"published": "2026-12-13T07:13:11Z",
+"date": "13/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Fin de semana estable y con leve ascenso de temperaturas. Sin perspectivas de nevadas a la vista.",
+"headline": "Tiempo estable y soleado con temperaturas dentro de las normales para mediados de diciembre.",
 "days": [
 {
-"title": "Sábado 12 de diciembre",
-"text": "Durante la mañana todavía tendremos algunas brumas, especialmente en zonas de valle, pero se abrirán grandes claros y el sol será protagonista durante buena parte de la tarde. Brisas débiles del norte. La noche ha sido menos fría mientras que las temperaturas máximas estarán ligeramente por debajo de las habituales.",
+"title": "Domingo 13 de diciembre",
+"text": "A lo largo del día se impondrán los claros, aunque todavía podrán aparecer algunas residuales y dispersas nubes bajas. Brisas débiles del norte. Las temperaturas serán frías a primeras horas y dentro de las normales durante la jornada.",
 "temps": {
-"Bossòst": "4 °C / 8 °C",
-"Betlan": "2 °C / 7 °C"
+"Bossòst": "0 °C / 10 °C",
+"Betlan": "0 °C / 9 °C"
 }
 },
 {
-"title": "Domingo 13 de diciembre",
-"text": "Tanto por la mañana como por la tarde el sol se combinará con intervalos de nubes bajas dispersas en laderas. Las temperaturas diurnas subirán ligeramente. Las precipitaciones de ayer han dejado unos 8 cm en la estación de Comalada (2.072 m) y 6 cm en la estación de Sasseuva (2.226 m). De momento no tenemos previsión de nevadas a medio plazo.",
+"title": "Lunes 14 de diciembre",
+"text": "Se mantendrá el tiempo estable. Durante la mañana tendremos sol con algunos intervalos de nubes altas y delgadas mientras que la tarde será soleada con algunos bancos de nieblas dispersas a últimas horas. Vientos flojos del norte. Temperaturas similares a las del domingo. De momento, no se esperan cambios a medio plazo, aunque se intuye un leve cambio de tendencia para el próximo viernes. Lo iremos siguiendo en próximos boletines.",
 "temps": {
-"Bossòst": "2 °C / 10 °C",
-"Betlan": "1 °C / 9 °C"
+"Bossòst": "1 °C / 10 °C",
+"Betlan": "0 °C / 9 °C"
 }
 }
 ]
