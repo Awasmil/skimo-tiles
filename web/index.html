@@ -943,10 +943,15 @@
     .wxbar.windy:not(.wide) .snowconv { grid-column: 3; grid-row: 2; margin-left: 0; gap: 4px; padding-left: 6px; border-left: 1px solid rgba(127,127,127,.35); }
     .wxbar.windy:not(.wide) .snowconv button { font-size: 13.5px; padding: 4px 9px !important; }
     .wxbar.windy:not(.wide) .snowconv button:not(.on) { display: none; }   /* un solo botón: tocarlo alterna 1:10 / Temp. */
-    .wxbar.windy:not(.wide) .snowconv button.on::after { content: " ⇄"; font-size: 11px; opacity: .8; }
     .snowconv .lg { display: none; } .snowconv .sh { display: inline; }
-    .wxbar.windy:not(.wide) .wx-models button { padding: 4px 9px; }
-    .wxbar.windy:not(.wide) #wx-refresh { padding: 2px 8px !important; }
+    /* que quepan ⟳ Máx. AROME ECMWF y el botón de la nieve en una fila */
+    body .wxbar.windy:not(.wide) { right: 80px; }
+    .wxbar.windy.on:not(.wide) { column-gap: 4px; }
+    .wxbar.windy:not(.wide) .wx-models { gap: 4px; }
+    .wxbar.windy:not(.wide) .wx-models button { font-size: 13px; padding: 4px 6px; }
+    .wxbar.windy:not(.wide) #wx-refresh { padding: 2px 6px !important; }
+    .wxbar.windy:not(.wide) .snowconv { padding-left: 4px; }
+    .wxbar.windy:not(.wide) .snowconv button { font-size: 13px; padding: 4px 6px !important; border-style: dashed; }
     .wxbar.windy:not(.wide) .wx-legend { grid-column: 1 / 4; grid-row: 4; min-width: 0; }
     .wxbar.windy:not(.wide) .wx-legend .ramp { height: 8px; }
     .wxbar.windy:not(.wide) .wx-legend .ramp-ticks { font-size: 10.5px; }
