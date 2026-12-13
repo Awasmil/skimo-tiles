@@ -895,6 +895,19 @@
   .gate { background: var(--snow) !important; color: var(--ink); }
   .ar-bar, .ar-cal, .mir-bar, .mir-toast { background: rgba(255,255,255,.95) !important; color: var(--ink) !important; }
   .mir-bar .mir-r { background: rgba(30,58,95,.08) !important; color: var(--ink) !important; }
+  .visits-box { margin-top: 14px; border-top: 1px solid rgba(127,127,127,.25); padding-top: 10px; }
+  #visits-btn { border: 1px solid #1e3a5f; background: #fff; color: #1e3a5f; border-radius: 10px; padding: 6px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  #visits-out { font-size: 12px; margin-top: 8px; }
+  #visits-out .vs-sum { margin-bottom: 6px; color: var(--muted); }
+  #visits-out table { width: 100%; border-collapse: collapse; } #visits-out td { padding: 4px 3px; border-bottom: 1px solid rgba(127,127,127,.18); vertical-align: top; }
+  #visits-out tr[data-ll] { cursor: pointer; } #visits-out tr[data-ll]:hover { background: rgba(30,58,95,.06); }
+  .who { position: fixed; inset: 0; z-index: 9800; display: flex; align-items: center; justify-content: center; background: rgba(20,30,45,.25); }
+  .who[hidden] { display: none; }
+  .who form { background: #fff; color: #1e3a5f; border-radius: 16px; padding: 18px; width: min(86vw, 330px); box-shadow: 0 8px 30px rgba(0,0,0,.25); font: 14px/1.4 system-ui, -apple-system, sans-serif; }
+  .who h3 { margin: 0 0 6px; font-size: 17px; } .who p { margin: 0 0 10px; font-size: 12.5px; color: #4a5a70; }
+  .who input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 9px 10px; border: 1px solid #b8c4d4; border-radius: 10px; color: #1e3a5f; }
+  .who .row { display: flex; gap: 8px; margin-top: 12px; } .who button { flex: 1; border-radius: 10px; padding: 9px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  .who .ok { background: #fff; color: #1e3a5f; border: 2px solid #e8a33d; } .who .no { background: #fff; color: #5b6573; border: 1px solid #c9d1dc; }
   .wind-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
   .wind-cv[hidden] { display: none; }
   #splash { background: var(--snow) !important; color: var(--ink) !important; }
@@ -1212,6 +1225,7 @@
     <div style="color:var(--muted)"><b>Interpretación de Skimo, no del Lauegi:</b> el boletín da caras y cotas para todo Aran; aquí se rayan las laderas ≥30° que coinciden. Límite del bosque estimado en 2200 m.</div>
   </div>
   </section><section class="sec" data-sec="leyenda"><h2>Leyenda</h2><div id="legend-all"></div>
+  <div class="visits-box"><button type="button" id="visits-btn">👁 Visitas (solo Jorge)</button><div id="visits-out"></div></div>
   </section><section class="sec" data-sec="parte"><h2>Parte del día</h2><div id="parte">–</div>
   </section><section class="sec" data-sec="recom"><h2>Caras y horas</h2><div id="recom">–</div>
   </section><section class="sec" data-sec="offline"><h2>Sin conexión</h2>
@@ -4819,6 +4833,65 @@ ${pts}
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 })();
+
+  // ---------- Visitas (Jorge 2026-12-13): quién entra y desde dónde, guardado en Supabase.
+  // La clave pública solo permite AÑADIR visitas (RLS); para verlas hace falta el código de Jorge (función visits_list).
+  // Ubicación: zona aproximada por la conexión (geojs.io, sin guardar la IP) y el GPS solo si ya se dio permiso de ubicación.
+  { const SB_URL = "https://lteawtehfqxrbgjffoga.supabase.co", SB_KEY = "sb_publishable_RDjBzL4J10jx2cmaX3X3PA_Nmq1p_xe";
+    const sb = (path, body) => fetch(SB_URL + path, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY,
+      "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(body) });
+    let dev = lsGet("skimo-device"); if (!dev) { dev = (crypto.randomUUID?.() || String(Math.random()).slice(2)).slice(0, 12); lsSet("skimo-device", dev); }
+    const logVisit = async () => {
+      const last = +(lsGet("skimo-visit-last") || 0); if (Date.now() - last < 30 * 60e3) return;   // una visita cada 30 min como mucho
+      lsSet("skimo-visit-last", String(Date.now()));
+      const v = { device: dev, name: (lsGet("skimo-who") || "").slice(0, 40) || null, ua: navigator.userAgent.slice(0, 300),
+        screen: `${screen.width}x${screen.height}`, lang: (navigator.language || "").slice(0, 20),
+        installed: matchMedia("(display-mode: standalone)").matches || !!navigator.standalone };
+      try { const g = await (await fetch("https://get.geojs.io/v1/ip/geo.json")).json();
+        Object.assign(v, { city: g.city?.slice(0, 80) || null, region: g.region?.slice(0, 80) || null, country: g.country?.slice(0, 80) || null,
+          approx_lat: +g.latitude || null, approx_lon: +g.longitude || null }); } catch {}
+      try { if ((await navigator.permissions?.query({ name: "geolocation" }))?.state === "granted") {
+        const pos = await new Promise((ok, ko) => navigator.geolocation.getCurrentPosition(ok, ko, { timeout: 8000, maximumAge: 600e3 }));
+        Object.assign(v, { lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4), acc_m: Math.round(pos.coords.accuracy) }); } } catch {}
+      try { await sb("/rest/v1/visits", v); } catch {}
+    };
+    // La primera vez se pregunta el nombre (opcional) y se avisa de que se registra la visita
+    const who = document.createElement("div"); who.className = "who"; who.hidden = true;
+    who.innerHTML = `<form><h3>¿Quién eres?</h3><p>Jorge ve quién entra en Skimo y desde qué zona (aproximada, por la conexión). No se guarda nada más.</p>
+      <input name="n" maxlength="40" autocomplete="given-name" placeholder="Tu nombre"><div class="row"><button type="button" class="no">Prefiero no decirlo</button><button class="ok">Entrar</button></div></form>`;
+    document.body.appendChild(who);
+    const done = name => { lsSet("skimo-who", name || ""); lsSet("skimo-who-asked", "1"); who.hidden = true; lsSet("skimo-visit-last", null); logVisit(); };
+    who.querySelector("form").onsubmit = e => { e.preventDefault(); done(who.querySelector("input").value.trim()); };
+    who.querySelector(".no").onclick = () => done("");
+    const start = () => { if (!lsGet("skimo-who-asked")) { who.hidden = false; setTimeout(() => who.querySelector("input").focus(), 50); } else logVisit(); };
+    setTimeout(start, 3500);   // después de la pantalla de carga
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && lsGet("skimo-who-asked")) logVisit(); });
+
+    // Botón «Visitas» (en Leyenda): pide el código una vez y enseña la lista
+    const out = document.getElementById("visits-out"), esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const devName = ua => { const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : "otro";
+      const br = /CriOS|Chrome\//.test(ua) && !/Edg/.test(ua) ? "Chrome" : /Edg/.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Safari/.test(ua) ? "Safari" : ""; return `${os}${br ? " · " + br : ""}`; };
+    document.getElementById("visits-btn").onclick = async () => {
+      let code = lsGet("skimo-visits-code");
+      if (!code) { code = prompt("Código para ver las visitas"); if (!code) return; }
+      out.textContent = "Cargando…";
+      try {
+        const r = await sb("/rest/v1/rpc/visits_list", { code, lim: 500 }); if (!r.ok) throw new Error(r.status);
+        const L = await r.json();
+        if (!L.length) { out.textContent = "Sin visitas (o código incorrecto)."; lsSet("skimo-visits-code", null); return; }
+        lsSet("skimo-visits-code", code);
+        const day = 864e5, now = Date.now(), devs = d => new Set(L.filter(x => now - new Date(x.at) < d).map(x => x.device)).size;
+        const nm = x => x.name || L.find(y => y.device === x.device && y.name)?.name || `anónimo ${x.device.slice(0, 4)}`;
+        out.innerHTML = `<div class="vs-sum">Hoy ${devs(day)} · 7 días ${devs(7 * day)} · 30 días ${devs(30 * day)} dispositivos distintos. Toca una fila para verla en el mapa.</div>
+          <table>${L.slice(0, 200).map(x => { const ll = x.lat != null ? [x.lon, x.lat] : x.approx_lon != null ? [x.approx_lon, x.approx_lat] : null;
+            return `<tr ${ll ? `data-ll="${ll.join(",")}"` : ""}><td>${new Date(x.at).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+              <td><b>${esc(nm(x))}</b><br><span style="color:var(--muted)">${esc(devName(x.ua || ""))}${x.installed ? " · app" : ""}</span></td>
+              <td>${esc([x.city, x.country].filter(Boolean).join(", ") || "—")}${x.lat != null ? `<br><span style="color:var(--muted)">GPS ±${x.acc_m} m</span>` : ""}</td></tr>`; }).join("")}</table>`;
+        out.querySelectorAll("tr[data-ll]").forEach(tr => tr.onclick = () => { const [lo, la] = tr.dataset.ll.split(",").map(Number);
+          map.flyTo({ center: [lo, la], zoom: 10, essential: true }); new maplibregl.Popup().setLngLat([lo, la]).setHTML(tr.cells[1].innerHTML).addTo(map); });
+      } catch (e) { out.textContent = "No se pudo leer (¿Supabase pausado o sin red?)."; }
+    };
+  }
 </script>
 </body>
 </html>
