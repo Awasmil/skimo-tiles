@@ -874,6 +874,29 @@
     .maplibregl-ctrl-top-right, body.wx-on .maplibregl-ctrl-top-right { top: calc(max(10px, env(safe-area-inset-top)) + 88px) !important;
       max-height: calc(100% - 180px - max(10px, env(safe-area-inset-top)) - max(0px, env(safe-area-inset-bottom) - 10px)) !important; }
   }
+  /* ===== Restyle «nieve» (Jorge 2026-12-13): lo que era azul oscuro o gris oscuro pasa a blanco nieve con letras azules;
+     lo activo se distingue por el borde naranja. Pantalla de entrada en blanco. ===== */
+  :root { --snow: #ffffff; --ink: #1e3a5f; --on: #e8a33d; }
+  .maplibregl-ctrl button.btn-sec.on, .maplibregl-ctrl button.btn-3d.on, .maplibregl-ctrl button.btn-measure.on,
+  .maplibregl-ctrl button.btn-emoji.on, .maplibregl-ctrl button.btn-roads.on, .maplibregl-ctrl button.btn-wx.on,
+  .maplibregl-ctrl-group button.btn-aspect.on, body .maplibregl-ctrl-group button.btn-ski.on,
+  .maplibregl-ctrl-group button.btn-slope.on, .maplibregl-ctrl-group button.btn-var.on, .maplibregl-ctrl-group button.btn-ski.on {
+    background: var(--snow) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 2.5px var(--on) !important; }
+  .maplibregl-ctrl button.on .ico, .maplibregl-ctrl button.on svg { color: var(--ink) !important; stroke: currentColor; }
+  .measure .m-mode button[aria-checked="true"], .sidepanel .sp-tabs button.on, .sidepanel.bare .sp-tabs button.on,
+  .snowconv button.on, .parte-btn.on, .pt-chips button.on {
+    background: var(--snow) !important; color: var(--ink) !important; border-color: var(--on) !important; box-shadow: inset 0 0 0 2px var(--on) !important; }
+  .pt-chips button.on b { color: var(--ink) !important; }
+  .sidepanel.bare #sp-live, .offbtn, .gate button, .newver, .pt-tag {
+    background: var(--snow) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1.5px var(--ink), 0 1px 4px rgba(0,0,0,.2) !important; }
+  .ctl-label { background: rgba(255,255,255,.96) !important; color: var(--ink) !important; box-shadow: 0 1px 4px rgba(0,0,0,.25) !important; }
+  .wx-card, .pt-days, .pt-sum { background: rgba(255,255,255,.96) !important; color: var(--ink) !important; box-shadow: 0 2px 10px rgba(0,0,0,.2) !important; }
+  .wx-card *, .pt-days *, .pt-sum * { color: inherit; }
+  .gate { background: var(--snow) !important; color: var(--ink); }
+  .ar-bar, .ar-cal, .mir-bar, .mir-toast { background: rgba(255,255,255,.95) !important; color: var(--ink) !important; }
+  .mir-bar .mir-r { background: rgba(30,58,95,.08) !important; color: var(--ink) !important; }
+  #splash { background: var(--snow) !important; color: var(--ink) !important; }
+  #splash .sp-logo { box-shadow: 0 6px 24px rgba(30,58,95,.18); }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
