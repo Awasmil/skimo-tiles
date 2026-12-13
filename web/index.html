@@ -2972,12 +2972,15 @@ ${pts}
             wf = Math.min(1, Math.max(0, (1 - r) / 0.5)); wf = wf * wf * (3 - 2 * wf);
           } else wf = Math.min(1, edge(TG) / BL); }   // nieve: transición ancha, sin que se vea la caja de Aran
         // mallas regionales en orden (Pirineos/Alpes y, alrededor, la de viento general): en el borde de una se mezcla con la siguiente
+        let fr = 1;   // transparencia de la malla regional (bordes difuminados)
         if (wf < 1) { let wPrev = 0; tc = null;
           for (const b of bAt) { if (!inLat(b.L, lon, lat)) continue; const v = val(b.L, b.v, b.elev); if (v == null || Number.isNaN(v)) continue;
             // franja de mezcla proporcional a la malla (Europa, 1°: ~2,5°): el borde de fuera se difumina, sin rectángulo (Jorge 2026-12-13)
-            let e = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : Math.max(1.2, 2.5 * b.L.dlo))); e = e * e * (3 - 2 * e);
-            if (tc == null) { tc = v; wPrev = e; if (tf == null) fade = e; if (e >= 1) break; }
-            else { tc = tc * wPrev + v * (1 - wPrev); if (tf == null) fade = 1 - (1 - wPrev) * (1 - e); break; } } }
+            let e = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 0.5 : Math.max(1.2, 2.5 * b.L.dlo))); e = e * e * (3 - 2 * e);
+            if (tc == null) { tc = v; wPrev = e; fr = e; if (e >= 1) break; }
+            else { tc = tc * wPrev + v * (1 - wPrev); fr = 1 - (1 - wPrev) * (1 - e); break; } } }
+        // la transparencia también se mezcla (antes saltaba en el borde de la malla de Aran: franjas rectas, Jorge 2026-12-13)
+        fade = tf == null ? fr : tc == null ? 1 : wf + (1 - wf) * fr;
         const t = tf == null ? tc : tc == null ? tf : tf * wf + tc * (1 - wf);
         if (t == null || Number.isNaN(t)) continue;
         VAL[k] = t;
