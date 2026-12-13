@@ -895,6 +895,8 @@
   .gate { background: var(--snow) !important; color: var(--ink); }
   .ar-bar, .ar-cal, .mir-bar, .mir-toast { background: rgba(255,255,255,.95) !important; color: var(--ink) !important; }
   .mir-bar .mir-r { background: rgba(30,58,95,.08) !important; color: var(--ink) !important; }
+  .wind-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .wind-cv[hidden] { display: none; }
   #splash { background: var(--snow) !important; color: var(--ink) !important; }
   #splash .sp-logo { box-shadow: 0 6px 24px rgba(30,58,95,.18); }
 </style>
@@ -2651,10 +2653,10 @@ ${pts}
       note: "Estimación: modelo (~4 km) corregido a la cota de cada punto (−6,5 °C por 1000 m). Sin el efecto del sol según la orientación.",
       // 0 °C = azul; cuanto más frío, azul más oscuro. Por encima de 0, salto a tonos claros → cálidos
       stops: [[-20, [8, 16, 70]], [-10, [20, 50, 150]], [-5, [40, 95, 200]], [0, [80, 150, 230]], [1, [190, 225, 240]], [5, [255, 250, 190]], [10, [254, 215, 130]], [15, [252, 141, 89]], [20, [215, 48, 39]], [25, [165, 0, 38]]] },
-    { id: "wind_speed_10m", unit: "km/h", iso: 10, ticks: ["0", "20", "40", "70", "100 km/h"], note: "Modelo (~4 km): no resuelve aceleraciones en crestas y collados. Flechas: hacia dónde sopla, según AROME 1,3 km (sigue los valles grandes, no canales ni collados; ~2 días).",
-      stops: [[0, [247, 251, 255]], [10, [198, 219, 239]], [20, [107, 174, 214]], [35, [255, 255, 178]], [50, [253, 141, 60]], [70, [227, 26, 28]], [100, [128, 0, 38]]] },
-    { id: "wind_gusts_10m", unit: "km/h", iso: 10, ticks: ["0", "20", "40", "70", "100 km/h"], note: "Rachas del modelo (~4 km): en crestas pueden ser mayores. Flechas: hacia dónde sopla el viento medio (AROME 1,3 km, ~2 días).",
-      stops: [[0, [247, 251, 255]], [10, [198, 219, 239]], [20, [107, 174, 214]], [35, [255, 255, 178]], [50, [253, 141, 60]], [70, [227, 26, 28]], [100, [128, 0, 38]]] },
+    { id: "wind_speed_10m", unit: "km/h", ticks: ["0", "20", "40", "60", "80", "100", "120 km/h"], note: "Viento medio a 10 m (colores como Windy). Partículas: hacia dónde sopla (AROME 1,3 km en Aran ~2 días; fuera, el modelo). Estimación: no resuelve aceleraciones en crestas y collados.",
+      opacity: 0.85, stops: [[0, [98, 113, 183]], [4, [57, 97, 159]], [11, [74, 148, 169]], [18, [77, 141, 123]], [25, [83, 165, 83]], [32, [53, 159, 53]], [40, [167, 157, 81]], [47, [159, 127, 58]], [54, [161, 108, 92]], [61, [129, 58, 78]], [68, [175, 80, 136]], [76, [117, 74, 147]], [86, [109, 97, 163]], [97, [68, 105, 141]], [104, [92, 144, 152]], [120, [125, 68, 165]]] },
+    { id: "wind_gusts_10m", unit: "km/h", ticks: ["0", "20", "40", "60", "80", "100", "120 km/h"], note: "Rachas del modelo (colores como Windy): en crestas pueden ser mayores. Partículas: hacia dónde sopla el viento medio. Estimación.",
+      opacity: 0.85, stops: [[0, [98, 113, 183]], [4, [57, 97, 159]], [11, [74, 148, 169]], [18, [77, 141, 123]], [25, [83, 165, 83]], [32, [53, 159, 53]], [40, [167, 157, 81]], [47, [159, 127, 58]], [54, [161, 108, 92]], [61, [129, 58, 78]], [68, [175, 80, 136]], [76, [117, 74, 147]], [86, [109, 97, 163]], [97, [68, 105, 141]], [104, [92, 144, 152]], [120, [125, 68, 165]]] },
     { id: "snow_acc", unit: "cm", min: 0.5, fadeTo: 3, smooth: true, even: true, ticks: ["cm", "2", "5", "10", "50", "1 m", "3 m"],
       note: "Nieve nueva acumulada desde ahora (elige 12 h … 16 días abajo, o mueve la barra). Más allá de 3–5 días es poco fiable. Sin color = nada.",
       // Escala de Windy "Nieve nueva" (snowAccu), copiada de su leyenda oficial (pedido por Jorge 2026-11-28).
@@ -2702,8 +2704,16 @@ ${pts}
     document.getElementById("wxnote").textContent = F.iso ? `${F.note} Isolíneas cada ${String(F.iso).replace(".", ",")} ${F.unit}${F.isoBold != null ? " (0 °C en blanco grueso)" : ""}.` : F.note;
   };
   wxLegend();
+  let partsAuto = false, partsOffByUser = false;
+  const syncParts = () => {
+    const ck = document.getElementById("wxwind"), want = document.getElementById("wxtemp").checked && /^wind_/.test(wxVarEl.value);
+    if (want && !ck.checked && !partsOffByUser) { ck.checked = true; partsAuto = true; ck.dispatchEvent(new Event("change")); }
+    else if (!want && partsAuto && ck.checked) { ck.checked = false; partsAuto = false; ck.dispatchEvent(new Event("change")); }
+  };
+  document.getElementById("wxwind").addEventListener("input", e => { partsOffByUser = !e.target.checked; partsAuto = false; });
+  document.getElementById("wxtemp").addEventListener("change", () => setTimeout(syncParts, 0));
   wxVarEl.onchange = async () => {
-    lsSet("skimo-wxvar", wxVarEl.value); wxLegend();
+    lsSet("skimo-wxvar", wxVarEl.value); wxLegend(); setTimeout(syncParts, 0);
     if (/^wind_/.test(wxVarEl.value) && document.getElementById("wxtemp").checked) await loadWind();
     drawWx();
   };
@@ -2971,37 +2981,76 @@ ${pts}
     return { data: await (await c.convertToBlob({ type: "image/png" })).arrayBuffer() };
   });
 
-  // Particulas de viento: se mueven con el campo de AROME y se dibujan pegadas al relieve (tambien en 3D)
-  const NP = 1200, TRAIL = 9, STEP_S = 90;   // particulas, puntos de estela, segundos simulados por fotograma
-  let parts = [], windOn = false, windHour = -1, lastFrame = 0;
-  const spawn = () => ({ lon: 0.40 + Math.random() * 1.0, lat: 42.50 + Math.random() * 0.42, age: Math.floor(Math.random() * 80), trail: [] });
+  // Partículas de viento estilo Windy (Jorge 2026-12-13): un canvas encima del mapa con estelas blancas que se desvanecen,
+  // en toda la pantalla (también sobre el mar). Dirección y fuerza: AROME 1,3 km en Aran (~2 días); si no, la malla del modelo
+  // elegido (Aran, ~4 km); fuera, Pirineos/Alpes (~25 km) y Europa (~80 km). Siempre es una estimación del modelo.
+  let windOn = false, windHour = -1;
   const windHourIdx = () => {
     if (!wField) return -1;
     const t = tGrid?.time?.[+wxBarHour.value];
     return t ? wField.time.indexOf(t) : Math.min(+wxBarHour.value, wField.time.length - 1);
   };
-  const stepParticles = () => {
-    const h = windHour; if (h < 0 || !wField) return [];
-    const U = wField.u[h], V = wField.v[h], feats = [];
-    for (const p of parts) {
-      if (p.age-- <= 0) Object.assign(p, spawn(), { age: 60 + Math.floor(Math.random() * 40) });
-      const u = bilinear(WG, p.lon, p.lat, q => U[q]), v = bilinear(WG, p.lon, p.lat, q => V[q]);
-      if (u == null || v == null) { p.age = 0; continue; }
-      p.lon += u * STEP_S / (111320 * Math.cos(p.lat * Math.PI / 180));
-      p.lat += v * STEP_S / 110540;
-      if (p.lon < 0.40 || p.lon > 1.40 || p.lat < 42.50 || p.lat > 42.92) { p.age = 0; p.trail = []; continue; }
-      p.trail.push([p.lon, p.lat]); if (p.trail.length > TRAIL) p.trail.shift();
-      if (p.trail.length > 1) feats.push({ type: "Feature", properties: { sp: Math.hypot(u, v) }, geometry: { type: "LineString", coordinates: p.trail } });
-    }
-    return feats;
+  const wcv = document.createElement("canvas"); wcv.className = "wind-cv"; wcv.hidden = true;
+  map.getCanvasContainer().after(wcv);
+  let wfKey = "", wfSrc = [];
+  const uvFrom = (sp, dr) => { const u = new Float32Array(sp.length).fill(NaN), v = new Float32Array(sp.length).fill(NaN);
+    for (let q = 0; q < sp.length; q++) { const s_ = sp[q], d = dr[q]; if (s_ == null || d == null) continue;
+      const r = d * Math.PI / 180, ms = s_ / 3.6; u[q] = -ms * Math.sin(r); v[q] = -ms * Math.cos(r); }
+    return { u, v }; };
+  const buildField = () => {
+    const i = +wxBarHour.value, key = `${i}|${tGrid?.at}|${tGrid?.model}|${wxModelEl.value}|${rGrid?.at}|${windHour}|${!!wField}`;
+    if (key === wfKey) return; wfKey = key; wfSrc = [];
+    if (wField && windHour >= 0) wfSrc.push({ L: WG, u: wField.u[windHour], v: wField.v[windHour], name: "AROME 1,3 km" });
+    if (tGrid?.v?.wind_direction_10m && tGrid.v.wind_speed_10m)
+      wfSrc.push({ L: tGrid.lattice || TG, ...uvFrom(tGrid.v.wind_speed_10m.map(a => a[i]), tGrid.v.wind_direction_10m.map(a => a[i])), name: WX_MODEL_NAME[wxModelEl.value] || "modelo" });
+    const t = tGrid?.time?.[i], rI = rGrid && t ? rGrid.time.findLastIndex(q => q <= t) : -1;
+    if (rI >= 0) for (const b of rGrid.boxes) if (b.v.wind_direction_10m && b.v.wind_speed_10m)
+      wfSrc.push({ L: b.lattice, ...uvFrom(b.v.wind_speed_10m.map(a => a[rI]), b.v.wind_direction_10m.map(a => a[rI])), name: `malla ${b.name}` });
   };
-  const animateWind = ts => {
-    if (!windOn) return;
-    if (ts - lastFrame > 60) {   // ~16 fotogramas por segundo: suave y asumible para el movil
-      lastFrame = ts;
-      map.getSource("windparts")?.setData({ type: "FeatureCollection", features: stepParticles() });
+  // viento (m/s, hacia dónde va) en un punto: la primera fuente que lo cubre
+  const windAt = (lon, lat) => {
+    for (const S_ of wfSrc) { if (!inLat(S_.L, lon, lat)) continue;
+      const f = A => q => { const x = A[q]; return x == null || Number.isNaN(x) ? null : x; };
+      const u = bilinear(S_.L, lon, lat, f(S_.u)), v = bilinear(S_.L, lon, lat, f(S_.v));
+      if (u != null && v != null) return [u, v, S_.name]; }
+    return null;
+  };
+  let WP = [], wcW = 0, wcH = 0, wdpr = 1, wMoving = false, wLast = 0;
+  const wResize = () => { const r = map.getContainer().getBoundingClientRect(); wdpr = Math.min(2, devicePixelRatio || 1);
+    wcW = r.width; wcH = r.height; wcv.width = Math.round(wcW * wdpr); wcv.height = Math.round(wcH * wdpr);
+    const n = Math.round(Math.min(3500, wcW * wcH / 230)); while (WP.length < n) WP.push({ age: 0 }); WP.length = n; };
+  const wSpawn = p => { const ll = map.unproject([Math.random() * wcW, Math.random() * wcH]); p.lon = ll.lng; p.lat = ll.lat; p.age = 30 + (Math.random() * 70 | 0); };
+  const windFrame = ts => {
+    if (!windOn) return; requestAnimationFrame(windFrame);
+    if (ts - wLast < 33) return; wLast = ts;   // ~30 fotogramas por segundo
+    const g = wcv.getContext("2d");
+    if (wMoving) { g.clearRect(0, 0, wcv.width, wcv.height); return; }
+    buildField();
+    g.globalCompositeOperation = "destination-in"; g.fillStyle = "rgba(0,0,0,.9)"; g.fillRect(0, 0, wcv.width, wcv.height);   // estela que se apaga
+    g.globalCompositeOperation = "source-over";
+    g.lineWidth = 1.25 * wdpr; g.lineCap = "round"; g.strokeStyle = "rgba(255,255,255,.82)"; g.beginPath();
+    const z = map.getZoom();
+    for (const p of WP) {
+      if (p.age-- <= 0 || p.lon == null) { wSpawn(p); continue; }
+      const w = windAt(p.lon, p.lat); if (!w) { p.age = 0; continue; }
+      const sp = Math.hypot(w[0], w[1]); if (sp < 0.05) continue;
+      const cosL = Math.cos(p.lat * Math.PI / 180), mpp = 40075016.7 * cosL / (512 * 2 ** z);
+      const px = 0.38 * Math.pow(sp, 0.75), dm = px * mpp / sp;   // píxeles por fotograma: las brisas también se mueven (como Windy)
+      const a = map.project([p.lon, p.lat]);
+      p.lon += w[0] * dm / (111320 * cosL); p.lat += w[1] * dm / 110540;
+      const b = map.project([p.lon, p.lat]);
+      if (b.x < 0 || b.y < 0 || b.x > wcW || b.y > wcH || Math.abs(b.x - a.x) > 30 || Math.abs(b.y - a.y) > 30) { p.age = 0; continue; }
+      g.moveTo(a.x * wdpr, a.y * wdpr); g.lineTo(b.x * wdpr, b.y * wdpr);
     }
-    requestAnimationFrame(animateWind);
+    g.stroke();
+  };
+  map.on("movestart", () => { wMoving = true; });
+  map.on("moveend", () => { wMoving = false; WP.forEach(p => p.age = 0); });
+  map.on("resize", () => { if (windOn) wResize(); });
+  const windStart = on => {
+    if (on === windOn) return; windOn = on; wcv.hidden = !on;
+    if (on) { wResize(); WP.forEach(p => p.age = 0); requestAnimationFrame(windFrame); }
+    else wcv.getContext("2d").clearRect(0, 0, wcv.width, wcv.height);
   };
 
   const drawWx = () => {
@@ -3013,9 +3062,8 @@ ${pts}
     document.getElementById("wx-when").innerHTML = fmtHour(T[i]) + (ml ? `<br><b class="wx-mod">${ml}</b>` : "");
     if (ml) document.getElementById("wxbar-at").innerHTML = `${fmtHour(T[i])} · <b class="wx-mod">${ml}</b>`;
     windHour = windHourIdx();
-    const windMsg = windOn && windHour < 0 ? " · viento AROME solo cubre ~2 días" : "";
-    const mapModel = (windOn && !tGrid) ? "viento: AROME 1,3 km"
-      : `mapa: ${WX_MODEL_NAME[wxModelEl.value] || "Open-Meteo"}${arrowsWanted() ? " · flechas: AROME 1,3 km" : ""}`;
+    const windMsg = "";
+    const mapModel = `mapa: ${WX_MODEL_NAME[wxModelEl.value] || "Open-Meteo"}${windOn ? ` · partículas: ${windHour >= 0 ? "AROME 1,3 km en Aran, " : ""}modelo fuera` : ""}`;
     const noVar = tGrid && document.getElementById("wxtemp").checked && !WXF.find(f => f.id === wxVarEl.value)?.custom && !tGrid.v?.[wxVarEl.value] ? " · ⚠ este modelo no da esta variable: elige otro" : "";
     document.getElementById("wxbar-src").textContent = `${mapModel}${noVar} · consultado ${new Date(g0.at).toLocaleString("es-ES", { hour: "2-digit", minute: "2-digit" })}${windMsg}`;
     document.getElementById("wxbar-src").classList.toggle("warn", !!(noVar || windMsg));   // los avisos se ven siempre
@@ -3066,7 +3114,7 @@ ${pts}
   });
   document.getElementById("wxtemp").addEventListener("change", () => window.__towns());
   // Flechas de direccion del viento (AROME 1,3 km, malla ~1,6 km) cuando el mapa del tiempo muestra viento o rachas
-  const arrowsWanted = () => document.getElementById("wxtemp").checked && /^wind_/.test(wxVarEl.value);
+  const arrowsWanted = () => false;   // sin flechas: las partículas ya dicen hacia dónde sopla (estilo Windy, Jorge 2026-12-13)
   const drawArrows = () => {
     const src = map.getSource("wxarrows"); if (!src) return;
     const on = arrowsWanted() && wField && windHour >= 0;
@@ -3092,11 +3140,6 @@ ${pts}
     map.addLayer({ id: "wxtemp", type: "raster", source: "wxtemp", layout: { visibility: "none" },
       paint: { "raster-opacity": 0.75, "raster-resampling": "linear", "raster-fade-duration": 0 } }, "contours-minor");
     wxLegend();   // aplica la opacidad propia de la variable elegida (la nieve de Windy va mas opaca)
-    map.addSource("windparts", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    map.addLayer({ id: "wxwind", type: "line", source: "windparts", layout: { visibility: "none", "line-cap": "round" },
-      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.2, 13, 2.4],
-        "line-color": ["interpolate", ["linear"], ["get", "sp"], 0, "#e0f3f8", 3, "#abd9e9", 6, "#ffffbf", 10, "#fdae61", 15, "#f46d43", 20, "#d73027", 28, "#a50026"],
-        "line-opacity": 0.9 } });
     // Icono de flecha (apunta hacia el norte = hacia donde sopla; se gira con la direccion)
     const ac = document.createElement("canvas"); ac.width = ac.height = 48; const ag = ac.getContext("2d");
     ag.beginPath(); ag.moveTo(24, 3); ag.lineTo(38, 22); ag.lineTo(29, 22); ag.lineTo(29, 45); ag.lineTo(19, 45); ag.lineTo(19, 22); ag.lineTo(10, 22); ag.closePath();
@@ -3113,18 +3156,17 @@ ${pts}
   const wxLayersToggle = async () => {
     window.__wxUi?.();
     const t = document.getElementById("wxtemp").checked, w = document.getElementById("wxwind").checked;
-    setVis("wxtemp", t); setVis("wxwind", w);
+    setVis("wxtemp", t);
     document.getElementById("legend-wxtemp").classList.toggle("on", t);
     document.getElementById("legend-wxwind").classList.toggle("on", w);
     wxBar.classList.toggle("on", t || w);
     if (t) await loadTemp();
-    if (w || (t && /^wind_/.test(wxVarEl.value))) await loadWind();
+    if (w || (t && /^wind_/.test(wxVarEl.value))) { await loadWind(); if (w && !t) await loadTemp(); loadRegion().then(() => { wfKey = ""; }); }
     const T = tGrid?.time || wField?.time;
     if (!T) { document.getElementById("wxbar-at").textContent = "Sin conexión y sin previsión guardada"; return; }
     wxBarHour.max = T.length - 1;
     if (!wxBarHour.dataset.init) { wxBarHour.value = nowIndex(T); wxBarHour.dataset.init = 1; }
-    if (w && !windOn) { windOn = true; parts = Array.from({ length: NP }, spawn); requestAnimationFrame(animateWind); }
-    if (!w) { windOn = false; map.getSource("windparts")?.setData({ type: "FeatureCollection", features: [] }); }
+    windStart(w);
     drawWx();
   };
   document.getElementById("wxtemp").addEventListener("change", wxLayersToggle);
@@ -3185,13 +3227,9 @@ ${pts}
         if (L !== TG) parts.push(`<span style="color:var(--muted)">malla gruesa ~25 km</span>`);
       }
     }
-    if ((document.getElementById("wxwind").checked || arrowsWanted()) && wField && windHour >= 0) {
-      const u = bilinear(WG, c[0], c[1], q => wField.u[windHour][q]), v = bilinear(WG, c[0], c[1], q => wField.v[windHour][q]);
-      if (u != null && v != null) {
-        const sp = Math.hypot(u, v) * 3.6, from = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
-        parts.push(`viento <b>${Math.round(sp)} km/h ${DIR16[Math.round(from / 22.5) % 16]}</b> (AROME)`);
-      }
-    }
+    if (windOn) { buildField(); const w = windAt(c[0], c[1]);
+      if (w) { const [u, v] = w, sp = Math.hypot(u, v) * 3.6, from = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
+        parts.push(`viento <b>${Math.round(sp)} km/h del ${DIR16[Math.round(from / 22.5) % 16]}</b> (${w[2]})`); } }
     if (!parts.length) return null;
     return parts.join(" · ") + `<br><span style="color:var(--muted)">${h != null ? Math.round(h).toLocaleString("es-ES") + " m · " : ""}${document.getElementById("wxbar-at").textContent} · previsión</span>`;
   };
@@ -3419,11 +3457,11 @@ ${pts}
     return +Object.entries(n).sort((a, b) => b[1] - a[1] || b[0] - a[0])[0][0];
   };
   // Viento en la tabla con los MISMOS colores que el mapa (Jorge 2026-12-07: antes no cuadraban)
-  const WIND_STOPS = [[0, [247, 251, 255]], [10, [198, 219, 239]], [20, [107, 174, 214]], [35, [255, 255, 178]], [50, [253, 141, 60]], [70, [227, 26, 28]], [100, [128, 0, 38]]];
+  const WIND_STOPS = [[0, [98, 113, 183]], [4, [57, 97, 159]], [11, [74, 148, 169]], [18, [77, 141, 123]], [25, [83, 165, 83]], [32, [53, 159, 53]], [40, [167, 157, 81]], [47, [159, 127, 58]], [54, [161, 108, 92]], [61, [129, 58, 78]], [68, [175, 80, 136]], [76, [117, 74, 147]], [86, [109, 97, 163]], [97, [68, 105, 141]], [104, [92, 144, 152]], [120, [125, 68, 165]]];   // los colores del mapa (Windy)
   const windBg = k => { if (k == null || k < 10) return ""; let i = 1; while (i < WIND_STOPS.length - 1 && k > WIND_STOPS[i][0]) i++;
     const [a, ca] = WIND_STOPS[i - 1], [b, cb] = WIND_STOPS[i], t = Math.max(0, Math.min(1, (k - a) / (b - a)));
     return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v) * t)).join(",")})`; };
-  const windStyle = k => windBg(k) && `background:${windBg(k)};color:${k >= 62 ? "#fff" : "#111"}`;
+  const windStyle = k => windBg(k) && `background:${windBg(k)};color:#fff`;
   const fmtN = (v, d = 0) => v == null ? "" : (Math.round(v * 10 ** d) / 10 ** d).toLocaleString("es-ES");
   const loadFc = async () => {
     if (fcBusy) return; fcBusy = true;
