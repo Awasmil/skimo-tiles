@@ -4862,7 +4862,10 @@ ${pts}
   // ---------- Visitas (Jorge 2026-12-13): quién entra y desde dónde, guardado en Supabase.
   // La clave pública solo permite AÑADIR visitas (RLS); para verlas hace falta el código de Jorge (función visits_list).
   // Ubicación: zona aproximada por la conexión (geojs.io, sin guardar la IP) y el GPS solo si ya se dio permiso de ubicación.
-  { const SB_URL = "https://lteawtehfqxrbgjffoga.supabase.co", SB_KEY = "sb_publishable_RDjBzL4J10jx2cmaX3X3PA_Nmq1p_xe";
+  { const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+    const map = window.__map;
+    const SB_URL = "https://lteawtehfqxrbgjffoga.supabase.co", SB_KEY = "sb_publishable_RDjBzL4J10jx2cmaX3X3PA_Nmq1p_xe";
     const sb = (path, body) => fetch(SB_URL + path, { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY,
       "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(body) });
     let dev = lsGet("skimo-device"); if (!dev) { dev = (crypto.randomUUID?.() || String(Math.random()).slice(2)).slice(0, 12); lsSet("skimo-device", dev); }
