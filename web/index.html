@@ -433,7 +433,8 @@
   .wx-days { position: relative; height: 16px; font-size: 11px; color: var(--muted); }
   .wx-days span { position: absolute; top: 0; border-left: 1px solid rgba(127,127,127,.5); padding-left: 3px; white-space: nowrap; }
   .wx-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-  .wx-models { display: flex; gap: 4px; }
+  .wx-models { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .wx-models button { flex: 0 0 auto; } b.wx-mod { color: #b86e00; font-weight: 700; }
   .wx-models button { border: 1px solid rgba(127,127,127,.45); background: transparent; color: var(--fg); border-radius: 14px; padding: 3px 10px;
     font: 600 12px system-ui, sans-serif; cursor: pointer; }
   .wx-models button.on { background: #e8a33d; border-color: #e8a33d; color: #000; }
@@ -1156,9 +1157,7 @@
       <option value="snow_state">Estado de la nieve (estimación)</option>
     </select>
     <select id="wxmodel" aria-label="Modelo del mapa del tiempo" style="width:100%;min-height:30px;margin:0 0 4px;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:transparent;color:var(--fg)">
-      <option value="grid.json">Modelo: mejor combinación (16 días)</option>
-      <option value="grid-arome.json">Modelo: AROME 1,3 km (~2 días)</option>
-      <option value="grid-ecmwf.json">Modelo: ECMWF IFS (~25 km, 15 días)</option>
+
     </select>
     <label style="padding:2px 0"><input type="checkbox" id="wxiso" checked> Isolíneas (líneas de igual valor)</label>
     <div class="ramp" id="wxramp"></div>
@@ -2570,8 +2569,19 @@ ${pts}
   };
   // Modelo del mapa: una malla por modelo (mejor combinación, AROME, ECMWF), todas con la misma rejilla
   const wxModelEl = document.getElementById("wxmodel");
-  wxModelEl.value = lsGet("skimo-wxmodel") || "grid.json"; if (!wxModelEl.value) wxModelEl.value = "grid.json";
-  const WX_MODEL_NAME = { "grid.json": "mejor combinación de Open-Meteo", "grid-arome.json": "AROME 1,3 km", "grid-ecmwf.json": "ECMWF IFS" };
+  // Modelos del mapa (Jorge 2026-12-13): los mismos que la tabla de previsión, y «Máx.» = en cada punto la nieve del modelo que más da
+  // [fichero, nombre corto, nombre largo, modelo de la tabla]
+  const MAP_MODELS = [["grid-max.json", "Máx.", "máximo de los modelos (nieve)", null], ["grid.json", "Mejor", "mejor combinación de Open-Meteo", "best_match"],
+    ["grid-arome.json", "AROME", "AROME 1,3 km", "meteofrance_arome_france_hd"], ["grid-icon.json", "ICON", "ICON-EU", "icon_eu"],
+    ["grid-ukmo.json", "UKMO", "UKMO", "ukmo_global_deterministic_10km"], ["grid-ecmwf.json", "ECMWF", "ECMWF IFS 9 km", "ecmwf_ifs"],
+    ["grid-gfs.json", "GFS", "GFS", "gfs_seamless"]];
+  const MODEL_SHORT = { best_match: "Mejor", meteofrance_arome_france_hd: "AROME", icon_eu: "ICON", ukmo_global_deterministic_10km: "UKMO", ecmwf_ifs: "ECMWF", gfs_seamless: "GFS" };
+  wxModelEl.innerHTML = MAP_MODELS.map(([f, , n]) => `<option value="${f}">Modelo: ${n}</option>`).join("");
+  wxModelEl.value = lsGet("skimo-wxmodel2") || "grid-max.json"; if (!wxModelEl.value) wxModelEl.value = "grid-max.json";
+  const WX_MODEL_NAME = Object.fromEntries(MAP_MODELS.map(([f, , n]) => [f, n]));
+  // Nombre del modelo que se está pintando a la hora i (con «Máx.», el que da más nieve en Baqueira en ese momento)
+  const mapModelLabel = i => { const m = MAP_MODELS.find(x => x[0] === wxModelEl.value); if (!m) return "";
+    const src = tGrid?.maxsrc?.[i]; return m[0] === "grid-max.json" && src ? `Máx. · ${MODEL_SHORT[src] || src}` : m[1]; };
   const loadTemp = () => tGridP ??= (async () => {
     const f = wxModelEl.value;
     tGrid = await getWx(f, f === "grid.json" ? "skimo-wx-grid3" : "skimo-wx-" + f);
@@ -2579,7 +2589,10 @@ ${pts}
     return tGrid;
   })();
   wxModelEl.onchange = async () => {
-    lsSet("skimo-wxmodel", wxModelEl.value);
+    lsSet("skimo-wxmodel2", wxModelEl.value);
+    // la tabla de previsión sigue al mapa (si ese modelo está en la tabla)
+    const fm = MAP_MODELS.find(x => x[0] === wxModelEl.value)?.[3];
+    if (fm && window.__fcModel && window.__fcModel.value !== fm) { window.__fcModel.value = fm; window.__fcModel.dispatchEvent(new Event("change")); }
     const T0 = tGrid?.time, t0 = T0?.[+wxBarHour.value];
     tGridP = null; await loadTemp();
     const T = tGrid?.time; if (!T) return;
@@ -2952,7 +2965,10 @@ ${pts}
     const g0 = tGrid || wField; if (!g0) return;
     const T = tGrid ? tGrid.time : wField.time, i = Math.min(+wxBarHour.value, T.length - 1);
     document.getElementById("wxbar-at").textContent = fmtHour(T[i]);
-    document.getElementById("wx-when").textContent = fmtHour(T[i]);
+    // el modelo que se pinta, siempre a la vista (Jorge 2026-12-13)
+    const ml = tGrid ? mapModelLabel(i) : "";
+    document.getElementById("wx-when").innerHTML = fmtHour(T[i]) + (ml ? `<br><b class="wx-mod">${ml}</b>` : "");
+    if (ml) document.getElementById("wxbar-at").innerHTML = `${fmtHour(T[i])} · <b class="wx-mod">${ml}</b>`;
     windHour = windHourIdx();
     const windMsg = windOn && windHour < 0 ? " · viento AROME solo cubre ~2 días" : "";
     const mapModel = (windOn && !tGrid) ? "viento: AROME 1,3 km"
@@ -3334,7 +3350,11 @@ ${pts}
   const fcEl = document.getElementById("fc"), fcToggle = document.getElementById("fc-toggle"), fcModelEl = document.getElementById("fc-model");
   fcModelEl.value = lsGet("skimo-fc-model") || "best_match";
   if (!fcModelEl.value) fcModelEl.value = "best_match";
-  fcModelEl.onchange = () => { lsSet("skimo-fc-model", fcModelEl.value); loadFc(); };
+  window.__fcModel = fcModelEl;
+  fcModelEl.onchange = () => { lsSet("skimo-fc-model", fcModelEl.value); loadFc();
+    // el mapa pinta el mismo modelo que la tabla, si hay malla de ese modelo (Jorge 2026-12-13)
+    const f = MAP_MODELS.find(x => x[3] === fcModelEl.value)?.[0];
+    if (f && wxModelEl.value !== f) { wxModelEl.value = f; wxModelEl.dispatchEvent(new Event("change")); } };
   const FC_DEF = { name: "Baqueira 1800", lon: 0.94541, lat: 42.69721 };   // punto al entrar (Jorge 2026-11-28)
   let fcLoc = FC_DEF /* al entrar siempre Baqueira 1800, no se recuerda el último punto */, fcData = JSON.parse(lsGet("skimo-fc") || "null"), fcBusy = false;
   const wmoIcon = (c, day = 1) => c == null ? "" : c === 0 ? (day ? "☀️" : "🌙") : c <= 2 ? (day ? "🌤️" : "☁️") : c === 3 ? "☁️" : c <= 48 ? "🌫️"
@@ -3557,8 +3577,7 @@ ${pts}
     if (!wt.checked) { wt.checked = true; wt.dispatchEvent(new Event("change")); }
   };
   varsEl.querySelectorAll(".vgrp.wxg").forEach(gr => gr.onclick = varsClick);   // cada grupo lleva su manejador: Agua y Viento van en otra caja (Jorge 2026-12-09)
-  modelsEl.innerHTML = [["grid.json", "Mejor"], ["grid-arome.json", "AROME"], ["grid-ecmwf.json", "ECMWF"]]
-    .map(([f, n]) => `<button type="button" data-f="${f}">${n}</button>`).join("");
+  modelsEl.innerHTML = MAP_MODELS.map(([f, n, l]) => `<button type="button" data-f="${f}" title="${l}">${n}</button>`).join("");
   modelsEl.onclick = e => {
     const b = e.target.closest("[data-f]"); if (!b) return;
     wxModelEl.value = b.dataset.f; wxModelEl.dispatchEvent(new Event("change"));
@@ -4349,7 +4368,7 @@ ${pts}
       g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)"; g.strokeText(nm, x + 7, y); g.fillStyle = "#fff"; g.fillText(nm, x + 7, y);
     }
     const tt = document.getElementById("pt-snap-t");
-    if (tt) tt.textContent = `Pirineo entero · nieve nueva acumulada en ${snapN} ${snapN === 1 ? "día" : "días"} (hasta ${new Date(T[ki]).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}) · estimación (Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.`;
+    if (tt) tt.innerHTML = `<b class="wx-mod">Modelo: ${typeof mapModelLabel === "function" ? mapModelLabel(ki) : ""}</b> (Aran; fuera, mejor combinación) · Pirineo entero · nieve nueva acumulada en ${snapN} ${snapN === 1 ? "día" : "días"} (hasta ${new Date(T[ki]).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}) · estimación (Open-Meteo; fuera de Aran malla de ~25 km). Más allá de 3–5 días, poco fiable.`;
   };
   window.__parteRender = async () => {
     const el = document.getElementById("parte"); if (!el || openSec !== "parte") return;
