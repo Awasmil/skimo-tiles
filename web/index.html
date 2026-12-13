@@ -912,6 +912,7 @@
   #wx-refresh { flex: 0 0 auto; font-size: 15px !important; line-height: 1; padding: 1px 8px !important; color: #1e3a5f; border-color: #1e3a5f !important; }
   #wx-refresh.spin { animation: wxspin 1s linear infinite; } @keyframes wxspin { to { transform: rotate(360deg); } }
   #acc .sh { display: none; }
+  .snowconv .sh { display: none; }
   @media (max-width: 600px) {   /* móvil: etiquetas cortas y sin negritas, para que quepa todo (Jorge 2026-12-13) */
     #acc .lg { display: none; } #acc .sh { display: inline; }
     #acc button, #acc button.on, .wx-models button, .wx-models button.on, .snowconv button, b.wx-mod, .wx-when, .wx-when b { font-weight: 400 !important; }
@@ -940,7 +941,12 @@
     .wxbar.windy:not(.wide) .wx-tl { grid-column: 2 / 4; }
     .wxbar.windy:not(.wide) #wxbar-src.warn { grid-column: 1 / 4; }
     .wxbar.windy:not(.wide) .snowconv { grid-column: 3; grid-row: 2; margin-left: 0; gap: 4px; padding-left: 6px; border-left: 1px solid rgba(127,127,127,.35); }
-    .wxbar.windy:not(.wide) .snowconv button { font-size: 13.5px; padding: 4px 8px !important; }
+    .wxbar.windy:not(.wide) .snowconv button { font-size: 13.5px; padding: 4px 9px !important; }
+    .wxbar.windy:not(.wide) .snowconv button:not(.on) { display: none; }   /* un solo botón: tocarlo alterna 1:10 / Temp. */
+    .wxbar.windy:not(.wide) .snowconv button.on::after { content: " ⇄"; font-size: 11px; opacity: .8; }
+    .snowconv .lg { display: none; } .snowconv .sh { display: inline; }
+    .wxbar.windy:not(.wide) .wx-models button { padding: 4px 9px; }
+    .wxbar.windy:not(.wide) #wx-refresh { padding: 2px 8px !important; }
     .wxbar.windy:not(.wide) .wx-legend { grid-column: 1 / 4; grid-row: 4; min-width: 0; }
     .wxbar.windy:not(.wide) .wx-legend .ramp { height: 8px; }
     .wxbar.windy:not(.wide) .wx-legend .ramp-ticks { font-size: 10.5px; }
@@ -2681,8 +2687,10 @@ ${pts}
   const scEl = document.getElementById("snowconv");
   const scMark = () => scEl.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === snowMode));
   scMark();
-  scEl.onclick = e => { const b = e.target.closest("[data-c]"); if (!b || b.dataset.c === snowMode) return;
-    snowMode = b.dataset.c; lsSet("skimo-snowconv", snowMode); scMark();
+  scEl.onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return;
+    // móvil: un solo botón (el elegido); tocarlo cambia al otro (Jorge 2026-12-13, en la fila de modelos)
+    if (b.dataset.c === snowMode) { if (!matchMedia("(max-width: 600px)").matches) return; snowMode = snowMode === "t" ? "w" : "t"; }
+    else snowMode = b.dataset.c; lsSet("skimo-snowconv", snowMode); scMark();
     applySnow(tGrid); rGrid?.boxes?.forEach(applySnow);
     drawWx(); window.__parteRender?.(); window.__renderFc?.(); };
   const wxModelEl = document.getElementById("wxmodel");
