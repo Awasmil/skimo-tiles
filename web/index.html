@@ -2583,6 +2583,26 @@ ${pts}
     return w ? sum / w : null;
   };
 
+  // Viento según la altura (Jorge 2026-12-13: «abajo del valle vs cumbres cambia mucho»). El modelo da el viento a 10 m sobre
+  // la cota media de su celda (~4 km); en crestas y cumbres el viento se acerca al de la atmósfera libre (850 hPa ≈ 1500 m,
+  // 700 hPa ≈ 3000 m) y en el fondo de los valles es menor. Estimación: no ve canales ni collados concretos.
+  const windAlt = (L, V, i, lon, lat, h, elev, gust) => {
+    const b = A => A ? bilinear(L, lon, lat, q => A[q]?.[i] ?? null) : null;
+    const v10 = b(V.wind_speed_10m); if (v10 == null) return null;
+    const g10 = b(V.wind_gusts_10m), w85 = b(V.wind_speed_850hPa), w70 = b(V.wind_speed_700hPa), hg = bilinear(L, lon, lat, q => elev[q]);
+    let mean = v10;
+    if (h != null && hg != null) {
+      if (h > hg && (w85 != null || w70 != null)) {
+        const f = w85 == null ? w70 : w70 == null ? w85 : w85 + (w70 - w85) * Math.min(1, Math.max(0, (h - 1500) / 1500));
+        const rise = Math.min(1, (h - hg) / 800);   // 800 m por encima de la cota media de la celda = cumbre expuesta
+        mean = v10 + (Math.max(v10, 0.8 * f) - v10) * rise;
+      } else if (h < hg) mean = v10 * Math.max(0.5, 1 - 0.5 * (hg - h) / 1000);   // fondo de valle: más resguardado
+    }
+    if (!gust) return mean;
+    const gr = g10 != null ? Math.min(2.5, Math.max(1.2, g10 / Math.max(v10, 3))) : 1.6;
+    return mean * gr;
+  };
+
   // Interpolación bicúbica (Catmull-Rom): campos suaves como Windy, sin las esquinas de la bilineal en mallas gruesas
   // (Jorge 2026-12-09: la nieve de la malla de ~25 km salía a bloques). Si falta algún nodo, bilineal.
   const bicubic = (L, lon, lat, f) => {
@@ -2667,9 +2687,9 @@ ${pts}
       note: "Estimación: modelo (~4 km) corregido a la cota de cada punto (−6,5 °C por 1000 m). Sin el efecto del sol según la orientación.",
       // 0 °C = azul; cuanto más frío, azul más oscuro. Por encima de 0, salto a tonos claros → cálidos
       stops: [[-20, [8, 16, 70]], [-10, [20, 50, 150]], [-5, [40, 95, 200]], [0, [80, 150, 230]], [1, [190, 225, 240]], [5, [255, 250, 190]], [10, [254, 215, 130]], [15, [252, 141, 89]], [20, [215, 48, 39]], [25, [165, 0, 38]]] },
-    { id: "wind_speed_10m", unit: "km/h", ticks: ["0", "20", "40", "60", "80", "100", "120 km/h"], note: "Viento medio a 10 m (colores como Windy). Partículas: hacia dónde sopla (AROME 1,3 km en Aran ~2 días; fuera, el modelo). Estimación: no resuelve aceleraciones en crestas y collados.",
+    { id: "wind_speed_10m", unit: "km/h", windAlt: true, ticks: ["0", "20", "40", "60", "80", "100", "120 km/h"], note: "Viento medio a 10 m según la altura de cada punto (en cumbres se acerca al viento en altura del modelo; en el fondo de los valles, menos). Colores como Windy. Partículas: hacia dónde sopla (AROME 1,3 km en Aran ~2 días; fuera, el modelo). Estimación: no resuelve aceleraciones en crestas y collados.",
       alpha: 250, opacity: 0.92, stops: [[0, [98, 113, 183]], [4, [57, 97, 159]], [11, [74, 148, 169]], [18, [77, 141, 123]], [25, [83, 165, 83]], [32, [53, 159, 53]], [40, [167, 157, 81]], [47, [159, 127, 58]], [54, [161, 108, 92]], [61, [129, 58, 78]], [68, [175, 80, 136]], [76, [117, 74, 147]], [86, [109, 97, 163]], [97, [68, 105, 141]], [104, [92, 144, 152]], [120, [125, 68, 165]]] },
-    { id: "wind_gusts_10m", unit: "km/h", ticks: ["0", "20", "40", "60", "80", "100", "120 km/h"], note: "Rachas del modelo (colores como Windy): en crestas pueden ser mayores. Partículas: hacia dónde sopla el viento medio. Estimación.",
+    { id: "wind_gusts_10m", unit: "km/h", windAlt: true, ticks: ["0", "20", "40", "60", "80", "100", "120 km/h"], note: "Rachas según la altura de cada punto: en cumbres y crestas, más (viento en altura × factor de racha del modelo). Colores como Windy. Partículas: hacia dónde sopla el viento medio. Estimación.",
       alpha: 250, opacity: 0.92, stops: [[0, [98, 113, 183]], [4, [57, 97, 159]], [11, [74, 148, 169]], [18, [77, 141, 123]], [25, [83, 165, 83]], [32, [53, 159, 53]], [40, [167, 157, 81]], [47, [159, 127, 58]], [54, [161, 108, 92]], [61, [129, 58, 78]], [68, [175, 80, 136]], [76, [117, 74, 147]], [86, [109, 97, 163]], [97, [68, 105, 141]], [104, [92, 144, 152]], [120, [125, 68, 165]]] },
     { id: "snow_acc", unit: "cm", min: 0.5, fadeTo: 3, smooth: true, even: true, ticks: ["cm", "2", "5", "10", "50", "1 m", "3 m"],
       note: "Nieve nueva acumulada desde ahora (elige 12 h … 16 días abajo, o mueve la barra). Más allá de 3–5 días es poco fiable. Sin color = nada.",
@@ -2923,7 +2943,7 @@ ${pts}
     const aranTouch = !(lonE < TG.lo0 || lonW > tgE || latN < TG.la0 || latS > tgN) && arr && useFine;
     if (!aranTouch && !boxes.length) return { data: await emptyTile };
     // nieve (sin corrección por cota): no hace falta esperar a bajar el relieve de la tesela
-    const el = !F.lapse ? { W: 256, H: NOELEV } : await tileElev(z, x, y);
+    const el = !F.lapse && !(F.windAlt && aranTouch) ? { W: 256, H: NOELEV } : await tileElev(z, x, y);
     if (!el) return { data: await emptyTile };
     // De lejos (z<=8) se calcula a media resolucion: la malla regional es de ~25 km y va 4 veces mas rapido
     const S = F.smooth ? (z <= 8 ? 4 : 2) : z <= 8 ? 2 : 1 /* nieve: campo suave, basta menos resolución */, W = el.W / S, c = new OffscreenCanvas(W, W), g = c.getContext("2d");
@@ -2940,7 +2960,7 @@ ${pts}
         const val = (Lx, vx, ex) => F.lapse ? bilinear(Lx, lon, lat, q => vx[q] == null ? null : vx[q] + LAPSE * (ex[q] - hPix))
           : F.smooth ? Math.max(0, bicubic(Lx, lon, lat, q => vx[q]) ?? NaN) : bilinear(Lx, lon, lat, q => vx[q]);
         let tf = null, wf = 0, tc = null, fade = 1;
-        if (tAt && inLat(TG, lon, lat)) { tf = val(TG, tAt, g0.elev);
+        if (tAt && inLat(TG, lon, lat)) { tf = F.windAlt && g0.v?.wind_speed_10m ? windAlt(TG, g0.v, hIdx, lon, lat, hPix, g0.elev, F.id === "wind_gusts_10m") : val(TG, tAt, g0.elev);
           if (F.smooth) {   // mezcla en óvalo (no en rectángulo): no se ve la caja de Aran
             const hw = (TG.nc - 1) * TG.dlo / 2, hh = (TG.nr - 1) * TG.dla / 2, r = Math.hypot((lon - TG.lo0 - hw) / hw, (lat - TG.la0 - hh) / hh);
             wf = Math.min(1, Math.max(0, (1 - r) / 0.5)); wf = wf * wf * (3 - 2 * wf);
@@ -2949,7 +2969,7 @@ ${pts}
         if (wf < 1) { let wPrev = 0; tc = null;
           for (const b of bAt) { if (!inLat(b.L, lon, lat)) continue; const v = val(b.L, b.v, b.elev); if (v == null || Number.isNaN(v)) continue;
             // franja de mezcla proporcional a la malla (Europa, 1°: ~2,5°): el borde de fuera se difumina, sin rectángulo (Jorge 2026-12-13)
-            let e = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : Math.max(0.35, 2.5 * b.L.dlo))); e = e * e * (3 - 2 * e);
+            let e = Math.min(1, Math.max(0, edge(b.L)) / (F.smooth ? 1.2 : Math.max(1.2, 2.5 * b.L.dlo))); e = e * e * (3 - 2 * e);
             if (tc == null) { tc = v; wPrev = e; if (tf == null) fade = e; if (e >= 1) break; }
             else { tc = tc * wPrev + v * (1 - wPrev); if (tf == null) fade = 1 - (1 - wPrev) * (1 - e); break; } } }
         const t = tf == null ? tc : tc == null ? tf : tf * wf + tc * (1 - wf);
@@ -3236,6 +3256,7 @@ ${pts}
       }
       if (val && h != null) {
         const v = F.lapse ? bilinear(L, c[0], c[1], q => val(q) == null ? null : val(q) + LAPSE * (ee[q] - h))
+                  : F.windAlt && L === TG ? windAlt(TG, tGrid.v, i, c[0], c[1], h, ee, F.id === "wind_gusts_10m")
                           : bilinear(L, c[0], c[1], val);
         if (v != null) parts.push(`<b>${(Math.round(v * (F.unit === "m" ? 0.1 : 10)) / (F.unit === "m" ? 0.1 : 10)).toLocaleString("es-ES")} ${F.unit}</b> ${wxVarEl.selectedOptions[0].text.replace(/ \(.*\)$/, "").replace(/^./, ch => ch.toLowerCase())}`);
         // Con "nieve que cae", dar tambien el total sumado desde ahora hasta la hora de la barra
@@ -3716,7 +3737,7 @@ ${pts}
     const snowOn = on && wxVarEl.value === "snow_acc";
     for (const id of ["wx-dim", "snow-water", "snow-border", "snow-resort", "snow-relief-w", "snow-relief-a"]) setVis(id, snowOn);
     // Con la nieve, solo los nombres principales (Jorge 2026-12-09: «hay demasiados»): picos ≥ 2800 m y refugios guardados
-    window.__snowNames?.(snowOn);   // nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
+    window.__snowNames?.(on);   // con cualquier mapa del tiempo, solo nombres principales (Jorge 2026-12-13: también con el viento) · nieve acumulada sobre mapa gris oscuro, como Windy (Jorge 2026-12-09)
     for (const [g, , vs] of WXG) {
       const gb = document.querySelector(`.wxg .btn-grp[data-g="${g}"]`); if (!gb) continue;
       const cur = vs.includes(wxVarEl.value) ? wxVarEl.value : (grpSel[g] || vs[0]);
