@@ -999,7 +999,6 @@
         <option value="icon_eu">ICON-EU (DWD, ~5 días)</option>
         <option value="ukmo_global_deterministic_10km">UKMO (Met Office, ~7 días)</option>
         <option value="ecmwf_ifs">ECMWF IFS 9 km (15 días)</option>
-        <option value="ecmwf_ifs025">ECMWF IFS 0,25° (~25 km, 15 días)</option>
         <option value="ecmwf_aifs025_single">ECMWF AIFS (IA, 15 días)</option>
         <option value="gfs_seamless">GFS (NOAA, 16 días)</option>
       </select></div>
@@ -2429,7 +2428,7 @@ ${pts}
   const WX_MODELS = [
     ["meteofrance_arome_france_hd", "AROME 1,3 km", "#e41a1c"], ["meteofrance_arome_france", "AROME 2,5 km", "#ff7f00"],
     ["meteofrance_arpege_europe", "ARPEGE", "#a65628"], ["knmi_harmonie_arome_europe", "HARMONIE", "#f781bf"],
-    ["icon_eu", "ICON-EU", "#377eb8"], ["ecmwf_ifs025", "ECMWF IFS", "#4daf4a"], ["ecmwf_aifs025_single", "ECMWF AIFS", "#984ea3"],
+    ["icon_eu", "ICON-EU", "#377eb8"], ["ecmwf_ifs", "ECMWF IFS 9 km", "#4daf4a"], ["ecmwf_aifs025_single", "ECMWF AIFS", "#984ea3"],
     ["ukmo_global_deterministic_10km", "UKMO", "#777777"], ["gfs_seamless", "GFS", "#17becf"]];
   const WX_VARS = ["temperature_2m", "wind_speed_10m", "wind_gusts_10m", "wind_direction_10m", "snowfall", "precipitation", "cloud_cover", "freezing_level_height"];
   const WX_UNIT = { temperature_2m: "°C", wind_speed_10m: "km/h", wind_gusts_10m: "km/h", snowfall: "cm", precipitation: "mm", cloud_cover: "%", freezing_level_height: "m" };
@@ -3348,7 +3347,7 @@ ${pts}
 
   // ---------- Previsión del punto (tipo Windy): 16 días, por días y cada 3 h, ocultable ----------
   const fcEl = document.getElementById("fc"), fcToggle = document.getElementById("fc-toggle"), fcModelEl = document.getElementById("fc-model");
-  fcModelEl.value = lsGet("skimo-fc-model") || "best_match";
+  fcModelEl.value = lsGet("skimo-fc-model") || "best_match"; if (!fcModelEl.value) fcModelEl.value = "ecmwf_ifs";   // el de 25 km se quitó (Jorge 2026-12-13)
   if (!fcModelEl.value) fcModelEl.value = "best_match";
   window.__fcModel = fcModelEl;
   fcModelEl.onchange = () => { lsSet("skimo-fc-model", fcModelEl.value); loadFc();
