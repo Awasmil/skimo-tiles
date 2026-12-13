@@ -993,7 +993,6 @@
       <select id="fc-model" aria-label="Modelo de la previsión del punto" style="font:inherit;max-width:60%">
         <option value="best_match">Mejor combinación (Open-Meteo, 16 días)</option>
         <option value="meteofrance_arome_france_hd">AROME 1,3 km (Météo-France, ~2 días)</option>
-        <option value="meteofrance_arome_france">AROME 2,5 km (Météo-France, ~2 días)</option>
         <option value="knmi_harmonie_arome_europe">HARMONIE (KNMI, ~2,5 días)</option>
         <option value="meteofrance_arpege_europe">ARPEGE (Météo-France, ~4 días)</option>
         <option value="icon_eu">ICON-EU (DWD, ~5 días)</option>
@@ -2426,7 +2425,7 @@ ${pts}
   };
   // ---------- Tiempo: previsiones de Open-Meteo (modelos, no medidas) ----------
   const WX_MODELS = [
-    ["meteofrance_arome_france_hd", "AROME 1,3 km", "#e41a1c"], ["meteofrance_arome_france", "AROME 2,5 km", "#ff7f00"],
+    ["meteofrance_arome_france_hd", "AROME 1,3 km", "#e41a1c"],
     ["meteofrance_arpege_europe", "ARPEGE", "#a65628"], ["knmi_harmonie_arome_europe", "HARMONIE", "#f781bf"],
     ["icon_eu", "ICON-EU", "#377eb8"], ["ecmwf_ifs", "ECMWF IFS 9 km", "#4daf4a"], ["ecmwf_aifs025_single", "ECMWF AIFS", "#984ea3"],
     ["ukmo_global_deterministic_10km", "UKMO", "#777777"], ["gfs_seamless", "GFS", "#17becf"]];
