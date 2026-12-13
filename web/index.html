@@ -3053,15 +3053,15 @@ ${pts}
   let WP = [], wcW = 0, wcH = 0, wdpr = 1, wMoving = false, wLast = 0;
   const wResize = () => { const r = map.getContainer().getBoundingClientRect(); wdpr = Math.min(2, devicePixelRatio || 1);
     wcW = r.width; wcH = r.height; wcv.width = Math.round(wcW * wdpr); wcv.height = Math.round(wcH * wdpr);
-    const n = Math.round(Math.min(3500, wcW * wcH / 230)); while (WP.length < n) WP.push({ age: 0 }); WP.length = n; };
-  const wSpawn = p => { const ll = map.unproject([Math.random() * wcW, Math.random() * wcH]); p.lon = ll.lng; p.lat = ll.lat; p.age = 30 + (Math.random() * 70 | 0); };
+    const n = Math.round(Math.min(1800, wcW * wcH / 650)); while (WP.length < n) WP.push({ age: 0 }); WP.length = n; };
+  const wSpawn = p => { const ll = map.unproject([Math.random() * wcW, Math.random() * wcH]); p.lon = ll.lng; p.lat = ll.lat; p.age = 60 + (Math.random() * 110 | 0); };
   const windFrame = ts => {
     if (!windOn) return; requestAnimationFrame(windFrame);
     if (ts - wLast < 33) return; wLast = ts;   // ~30 fotogramas por segundo
     const g = wcv.getContext("2d");
     if (wMoving) { g.clearRect(0, 0, wcv.width, wcv.height); return; }
     buildField();
-    g.globalCompositeOperation = "destination-in"; g.fillStyle = "rgba(0,0,0,.9)"; g.fillRect(0, 0, wcv.width, wcv.height);   // estela que se apaga
+    g.globalCompositeOperation = "destination-in"; g.fillStyle = "rgba(0,0,0,.95)"; g.fillRect(0, 0, wcv.width, wcv.height);   // estela larga que se apaga despacio
     g.globalCompositeOperation = "source-over";
     // Intensidad (Jorge 2026-12-13): cuanto más viento, más rápidas, más gruesas y más brillantes (4 clases)
     g.lineCap = "round"; const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
@@ -3078,7 +3078,7 @@ ${pts}
       if (b.x < 0 || b.y < 0 || b.x > wcW || b.y > wcH || Math.abs(b.x - a.x) > 30 || Math.abs(b.y - a.y) > 30) { p.age = 0; continue; }
       const P2 = paths[sp < 2 ? 0 : sp < 6 ? 1 : sp < 12 ? 2 : 3]; P2.moveTo(a.x * wdpr, a.y * wdpr); P2.lineTo(b.x * wdpr, b.y * wdpr);
     }
-    [[1, .45], [1.3, .75], [1.8, .9], [2.4, 1]].forEach(([w, al], k) => { g.lineWidth = w * wdpr; g.strokeStyle = `rgba(255,255,255,${al})`; g.stroke(paths[k]); });
+    [[0.9, .5], [1.1, .75], [1.5, .9], [2, 1]].forEach(([w, al], k) => { g.lineWidth = w * wdpr; g.strokeStyle = `rgba(255,255,255,${al})`; g.stroke(paths[k]); });
   };
   map.on("movestart", () => { wMoving = true; });
   map.on("moveend", () => { wMoving = false; WP.forEach(p => p.age = 0); });
