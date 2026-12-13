@@ -1,0 +1,45 @@
+name: Mallas del tiempo
+
+# Mapa del tiempo (Jorge 2026-12-13): cada 20 min se mira si Open-Meteo tiene una pasada nueva de algún modelo
+# (ECMWF, GFS, UKMO, AROME, ARPEGE) y solo entonces se regeneran las mallas de data/wx (y como mucho cada 3 h sin novedad).
+# Aquí (repo público) los minutos de Actions son gratis. Copia de skimo/scripts/wx_grids.py: si se cambia allí, copiarlo aquí.
+# El workflow hourly.yml de skimo queda de respaldo (solo si las mallas tienen más de 6 h).
+
+on:
+  schedule:
+    - cron: "4,24,44 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Regenerar ya (también la regional)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wx-grids
+  cancel-in-progress: false
+
+jobs:
+  grids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: ¿Hay pasada nueva?
+        id: chk
+        run: python3 scripts/wx_check.py data/wx
+      - name: Generar mallas
+        if: ${{ steps.chk.outputs.run == '1' || (github.event_name == 'workflow_dispatch' && inputs.force) }}
+        run: |
+          if [ "${{ steps.chk.outputs.region }}" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then export WX_REGION=1; fi
+          python3 scripts/wx_grids.py wx
+          mkdir -p data/wx && cp wx/*.json data/wx/ && cp runs-new.json data/wx/runs.json
+          git config user.name "skimo-bot"; git config user.email "actions@users.noreply.github.com"
+          git add data/wx
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -q -m "datos: mallas del tiempo $(date -u +%FT%H:%MZ)"
+          for i in 1 2 3 4 5; do git push -q && exit 0; git pull -q --rebase -X theirs || exit 1; sleep 5; done
+          exit 1
