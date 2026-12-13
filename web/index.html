@@ -433,6 +433,9 @@
   .wx-days { position: relative; height: 16px; font-size: 11px; color: var(--muted); }
   .wx-days span { position: absolute; top: 0; border-left: 1px solid rgba(127,127,127,.5); padding-left: 3px; white-space: nowrap; }
   .wx-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .snowconv { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+  .snowconv button { border: 1px solid rgba(127,127,127,.45); background: transparent; color: var(--fg); border-radius: 14px; padding: 2px 8px; font: inherit; font-size: 11px; cursor: pointer; }
+  .snowconv button.on { background: #1e3a5f; border-color: #1e3a5f; color: #fff; }
   .wx-models { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   .wx-models button { flex: 0 0 auto; } b.wx-mod { color: #b86e00; font-weight: 700; }
   .wx-models button { border: 1px solid rgba(127,127,127,.45); background: transparent; color: var(--fg); border-radius: 14px; padding: 3px 10px;
@@ -1006,7 +1009,7 @@
     <div class="fc-scroll" id="fc-scroll"><table class="fc-tab" id="fc-tab"></table></div>
     <div class="fc-note" id="fc-note">Previsión de modelo a la cota del punto. Estimación. Toca el mapa para cambiar de punto.</div>
   </div>
-  <div class="acc" id="acc" hidden>Acumular: <span id="acc-btns"></span></div>
+  <div class="acc" id="acc" hidden>Acumular: <span id="acc-btns"></span> <span class="snowconv" id="snowconv" role="radiogroup" aria-label="Cómo pasar agua a nieve"><button type="button" data-c="w" title="1 mm de agua = 1 cm de nieve, como Windy">1:10</button><button type="button" data-c="t" title="Según la temperatura: ~0,8 cm por mm cerca de 0 °C, 1 cm a −5 °C, hasta 1,5 cm con mucho frío">Según temp.</button></span></div>
   <div class="wx-top" style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px">
     <button type="button" id="fc-toggle" class="fc-toggle" aria-expanded="false">▴ Previsión</button>
     <b id="wxbar-at" style="flex:1">–</b><span style="color:var(--muted)" id="wxbar-src">Previsión de modelo</span></div>
@@ -2566,6 +2569,24 @@ ${pts}
     } catch { return JSON.parse(lsGet(cacheKey) || "null"); }
   };
   // Modelo del mapa: una malla por modelo (mejor combinación, AROME, ECMWF), todas con la misma rejilla
+  // Agua → nieve (Jorge 2026-12-13): «1:10» (1 mm = 1 cm, como Windy) o «Según temp.» (más en frío seco, menos en nieve húmeda).
+  // Las mallas traen las dos (snow_acc / snow_acc_t); aquí se elige cuál se usa en todo el visor. Siempre es una estimación.
+  let snowMode = lsGet("skimo-snowconv") || "t";
+  const ratioT = T => T == null ? 1 : T >= 0 ? 0.8 : T >= -5 ? 0.8 + 0.2 * -T / 5 : T >= -10 ? 1 + 0.3 * (-5 - T) / 5 : T >= -15 ? 1.3 + 0.2 * (-10 - T) / 5 : 1.5;
+  function applySnow(g) {
+    if (!g?.v) return;
+    g._sw ??= { snow_acc: g.v.snow_acc, snowfall: g.v.snowfall, maxsrc: g.maxsrc };
+    const t = snowMode === "t" && g.v.snow_acc_t;
+    g.v.snow_acc = t ? g.v.snow_acc_t : g._sw.snow_acc; g.v.snowfall = t ? (g.v.snowfall_t ?? g._sw.snowfall) : g._sw.snowfall;
+    g.maxsrc = t ? (g.maxsrc_t ?? g._sw.maxsrc) : g._sw.maxsrc;
+  }
+  const scEl = document.getElementById("snowconv");
+  const scMark = () => scEl.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === snowMode));
+  scMark();
+  scEl.onclick = e => { const b = e.target.closest("[data-c]"); if (!b || b.dataset.c === snowMode) return;
+    snowMode = b.dataset.c; lsSet("skimo-snowconv", snowMode); scMark();
+    applySnow(tGrid); rGrid?.boxes?.forEach(applySnow);
+    drawWx(); window.__parteRender?.(); window.__renderFc?.(); };
   const wxModelEl = document.getElementById("wxmodel");
   // Modelos del mapa (Jorge 2026-12-13): los mismos que la tabla de previsión, y «Máx.» = en cada punto la nieve del modelo que más da
   // [fichero, nombre corto, nombre largo, modelo de la tabla]
@@ -2582,7 +2603,7 @@ ${pts}
     const src = tGrid?.maxsrc?.[i]; return m[0] === "grid-max.json" && src ? `Máx. · ${MODEL_SHORT[src] || src}` : m[1]; };
   const loadTemp = () => tGridP ??= (async () => {
     const f = wxModelEl.value;
-    tGrid = await getWx(f, f === "grid.json" ? "skimo-wx-grid3" : "skimo-wx-" + f);
+    tGrid = await getWx(f, f === "grid.json" ? "skimo-wx-grid3" : "skimo-wx-" + f); applySnow(tGrid);
     if (!tGrid && f !== "grid.json") { wxModelEl.value = "grid.json"; tGridP = null; return loadTemp(); }   // aun no generada: la de siempre
     return tGrid;
   })();
@@ -2686,6 +2707,7 @@ ${pts}
       if (cache) try { await cache.put(REG_URL, r.clone()); } catch {}
       rGrid = await r.json();
     } catch { const r = cache && await cache.match(REG_URL); rGrid = r ? await r.json() : null; }
+    rGrid?.boxes?.forEach(applySnow);
     return rGrid;
   })();
   const inLat = (L, lon, lat) => lon >= L.lo0 && lon <= L.lo0 + (L.nc - 1) * L.dlo && lat >= L.la0 && lat <= L.la0 + (L.nr - 1) * L.dla;
@@ -3414,9 +3436,14 @@ ${pts}
     } catch (e) { if (!fcData) document.getElementById("fc-meta").textContent = "Sin conexión y sin previsión guardada"; }
     fcBusy = false; renderFc();
   };
-  const renderFc = () => {
+  const renderFc = window.__renderFc = () => {
     if (!fcData) return;
     const H = fcData.hourly, D = fcData.daily, loc = fcData.loc;
+    // Nieve con la misma conversión que el mapa (Open-Meteo da 0,7 cm por mm): se guarda la original y se recalcula (Jorge 2026-12-13)
+    if (H.snowfall) { H.snowfall_om ??= H.snowfall.slice();
+      H.snowfall = H.snowfall_om.map((v, i) => v == null ? null : Math.round(v / 0.7 * (snowMode === "t" ? ratioT(H.temperature_2m[i]) : 1) * 100) / 100);
+      if (D.snowfall_sum) { const by = {}; H.time.forEach((t, i) => { by[t.slice(0, 10)] = (by[t.slice(0, 10)] || 0) + (H.snowfall[i] || 0); });
+        D.snowfall_sum = D.time.map(d => Math.round((by[d] || 0) * 10) / 10); } }
     document.getElementById("fc-place").textContent = `${loc.name} · ${fcData.elev} m`;
     const nDays = fcData.daily.time.length, mOpt = [...fcModelEl.options].find(o => o.value === (fcData.model || "best_match"));
     document.getElementById("fc-meta").textContent = `consultado ${new Date(fcData.at).toLocaleString("es-ES", { weekday: "short", hour: "2-digit", minute: "2-digit" })} · ${nDays} días`;
