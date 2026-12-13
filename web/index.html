@@ -3042,7 +3042,8 @@ ${pts}
     buildField();
     g.globalCompositeOperation = "destination-in"; g.fillStyle = "rgba(0,0,0,.9)"; g.fillRect(0, 0, wcv.width, wcv.height);   // estela que se apaga
     g.globalCompositeOperation = "source-over";
-    g.lineWidth = 1.25 * wdpr; g.lineCap = "round"; g.strokeStyle = "rgba(255,255,255,.82)"; g.beginPath();
+    // Intensidad (Jorge 2026-12-13): cuanto más viento, más rápidas, más gruesas y más brillantes (4 clases)
+    g.lineCap = "round"; const paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
     const z = map.getZoom();
     for (const p of WP) {
       if (p.age-- <= 0 || p.lon == null) { wSpawn(p); continue; }
@@ -3054,9 +3055,9 @@ ${pts}
       p.lon += w[0] * dm / (111320 * cosL); p.lat += w[1] * dm / 110540;
       const b = map.project([p.lon, p.lat]);
       if (b.x < 0 || b.y < 0 || b.x > wcW || b.y > wcH || Math.abs(b.x - a.x) > 30 || Math.abs(b.y - a.y) > 30) { p.age = 0; continue; }
-      g.moveTo(a.x * wdpr, a.y * wdpr); g.lineTo(b.x * wdpr, b.y * wdpr);
+      const P2 = paths[sp < 2 ? 0 : sp < 6 ? 1 : sp < 12 ? 2 : 3]; P2.moveTo(a.x * wdpr, a.y * wdpr); P2.lineTo(b.x * wdpr, b.y * wdpr);
     }
-    g.stroke();
+    [[1, .45], [1.3, .75], [1.8, .9], [2.4, 1]].forEach(([w, al], k) => { g.lineWidth = w * wdpr; g.strokeStyle = `rgba(255,255,255,${al})`; g.stroke(paths[k]); });
   };
   map.on("movestart", () => { wMoving = true; });
   map.on("moveend", () => { wMoving = false; WP.forEach(p => p.age = 0); });
@@ -4077,13 +4078,15 @@ ${pts}
   { const secBox = secBtns.inicio?.parentElement, after = secBox?.querySelector(".btn-measure");
     const q = sel => document.querySelector(sel);
     if (secBox && after) {
-      after.before(q('.wxg[data-g="agua"]'), q('.wxg[data-g="viento"]'));
+      after.before(q('.wxg[data-g="agua"]'));
       const lg = [...secBox.querySelectorAll(".lgrp")], cam = sideBtns.webcams, camBox = cam?.parentElement;
       // Caja de abajo, de arriba abajo (Jorge 2026-12-09): Ubicación (Ir a Baqueira), Orientación, Parte, Aludes, Pendiente,
       // Nieve, Temperatura, Webcams. Estado de la nieve sube a la caja de arriba, tras Viento.
       after.before(q('.wxg[data-g="estado"]'));
       const parteCol = mkSecBtn("parte", "📋", "Parte del día"); parteCol.classList.add("btn-parte-col");
-      varsEl.append(secBtns.baqueira, secBox.querySelector(".btn-aspect"), parteCol, ...lg,
+      // Viento encima de Pendiente (Jorge 2026-12-13)
+      const iP = lg.findIndex(b => /Pendiente/.test(b.querySelector("button")?.getAttribute("aria-label") || b.textContent)), cut = iP < 0 ? lg.length : iP;
+      varsEl.append(secBtns.baqueira, secBox.querySelector(".btn-aspect"), parteCol, ...lg.slice(0, cut), q('.wxg[data-g="viento"]'), ...lg.slice(cut),
         q('.wxg[data-g="nieve"]'), q('.wxg[data-g="temp"]'), ...(cam ? [cam] : []));
       if (camBox && !camBox.children.length) camBox.remove();
     } }
