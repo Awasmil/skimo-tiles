@@ -947,11 +947,13 @@
     /* que quepan ⟳ Máx. AROME ECMWF y el botón de la nieve en una fila */
     body .wxbar.windy:not(.wide) { right: 80px; }
     .wxbar.windy.on:not(.wide) { column-gap: 4px; }
-    .wxbar.windy:not(.wide) .wx-models { gap: 4px; }
-    .wxbar.windy:not(.wide) .wx-models button { font-size: 13px; padding: 4px 6px; }
-    .wxbar.windy:not(.wide) #wx-refresh { padding: 2px 6px !important; }
-    .wxbar.windy:not(.wide) .snowconv { padding-left: 4px; }
-    .wxbar.windy:not(.wide) .snowconv button { font-size: 13px; padding: 4px 6px !important; border-style: dashed; }
+    /* todos los modelos a la vista (Jorge 2026-12-14): botones más pequeños y, si no caben, en dos líneas */
+    .wxbar.windy:not(.wide) .wx-models { gap: 4px; flex-wrap: wrap; overflow: visible; }
+    .wxbar.windy:not(.wide) .wx-models button { font-size: 12px; padding: 3px 7px; }
+    .wxbar.windy:not(.wide) #wx-refresh { font-size: 15px !important; padding: 1px 7px !important; }
+    .wxbar.windy:not(.wide) .snowconv { padding-left: 4px; align-self: center; }
+    .wxbar.windy:not(.wide) .snowconv button { font-size: 12px; padding: 3px 7px !important; border-style: dashed; }
+    .wxbar.windy:not(.wide) .acc button { font-size: 12.5px !important; padding: 3px 8px !important; }
     .wxbar.windy:not(.wide) .wx-legend { grid-column: 1 / 4; grid-row: 4; min-width: 0; }
     .wxbar.windy:not(.wide) .wx-legend .ramp { height: 8px; }
     .wxbar.windy:not(.wide) .wx-legend .ramp-ticks { font-size: 10.5px; }
