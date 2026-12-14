@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-13T18:20:23Z",
-"published": "2026-12-13T07:13:11Z",
-"date": "13/12/2026",
+"at": "2026-12-14T07:04:08Z",
+"published": "2026-12-14T06:56:13Z",
+"date": "14/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Tiempo estable y soleado con temperaturas dentro de las normales para mediados de diciembre.",
+"headline": "Jornadas soleadas y con temperaturas ligeramente por encima de las normales para mediados de diciembre. Cambios a la vista para el fin de semana.",
 "days": [
 {
-"title": "Domingo 13 de diciembre",
-"text": "A lo largo del día se impondrán los claros, aunque todavía podrán aparecer algunas residuales y dispersas nubes bajas. Brisas débiles del norte. Las temperaturas serán frías a primeras horas y dentro de las normales durante la jornada.",
+"title": "Lunes 14 de diciembre",
+"text": "Jornada muy soleada, con cielos despejados durante la mayor parte de la jornada. A últimas horas aparecerán algunas brumas en las zonas más bajas de la Val d'Aran que provocarán mar de nubes y que se disiparán durante la noche. Flujo de brisas débiles del norte. Temperaturas diurnas algo por encima de las habituales para estas fechas.",
 "temps": {
-"Bossòst": "0 °C / 10 °C",
-"Betlan": "0 °C / 9 °C"
+"Canejan": "1 °C / 10 °C",
+"Tredòs": "0 °C / 9 °C"
 }
 },
 {
-"title": "Lunes 14 de diciembre",
-"text": "Se mantendrá el tiempo estable. Durante la mañana tendremos sol con algunos intervalos de nubes altas y delgadas mientras que la tarde será soleada con algunos bancos de nieblas dispersas a últimas horas. Vientos flojos del norte. Temperaturas similares a las del domingo. De momento, no se esperan cambios a medio plazo, aunque se intuye un leve cambio de tendencia para el próximo viernes. Lo iremos siguiendo en próximos boletines.",
+"title": "Martes 15 de diciembre",
+"text": "Continuará el dominio del sol, aunque tendremos algunas finísimas bandas de nubes altas que cruzarán el cielo durante la jornada. Leves brisas del sur. Las temperaturas subirán ligeramente. Todo apunta a un leve cambio de tiempo el jueves 17, con algunas precipitaciones muy débiles. Varios modelos empiezan a abrir la puerta a entradas de norte que podría dejar nevadas a partir del domingo 20. Aunque todavía hay bastante incertidumbre, habrá que seguir de cerca la evolución de los próximos días.",
 "temps": {
-"Bossòst": "1 °C / 10 °C",
-"Betlan": "0 °C / 9 °C"
+"Canejan": "2 °C / 11 °C",
+"Tredòs": "1 °C / 10 °C"
 }
 }
 ]
