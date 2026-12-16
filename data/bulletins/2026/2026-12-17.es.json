@@ -1,0 +1,136 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "En la parte basal del manto de nieve antigua hay capas débiles de cristales facetados sobre todo en las laderas umbrías protegidas del viento. El viento del sur ha transportado la nieve antigua de débil cohesión. En particular cerca de los cordales, en canales y cubetas se formarán placas de viento adicionales. Los aludes de nieve seca son de tamaño en general pequeño pero fáciles de desencadenar.",
+    "highlights": "Capas débiles persistentes en las laderas umbrías protegidas del viento."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "E",
+      "W",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "persistent_weak_layers",
+     "snowpackStability": "very_poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "a9ff0f8a-69bc-4377-b01e-17193031d013",
+   "customData": {
+    "ALBINA": {
+     "mainDate": "2026-12-17",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "no_snow",
+        "no_snow",
+        "low",
+        "low",
+        "low",
+        "low",
+        "low"
+       ],
+       "ES-CT-L-02": [
+        "no_snow",
+        "no_snow",
+        "low",
+        "low",
+        "low",
+        "low",
+        "low"
+       ],
+       "ES-CT-L-03": [
+        "no_snow",
+        "no_snow",
+        "low",
+        "low",
+        "low",
+        "low",
+        "low"
+       ]
+      },
+      "dates": [
+       "2026-12-10",
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-12-16T16:00:00+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. El manto de nieve consiste en cristales facetados, con una superficie formada por nieve de débil cohesión que reposa sobre una costra. La parte inferior del manto es débil. <br/> <br/> En las laderas solanas: Solo hay un poco de nieve en altitud."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "A consecuencia de la nieve reciente y el viento, progresivo aumento del peligro de aludes de nieve seca.",
+     "tendencyType": "increasing",
+     "validTime": {
+      "endTime": "2026-12-18T16:00:00+00:00",
+      "startTime": "2026-12-17T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": false,
+   "validTime": {
+    "endTime": "2026-12-17T16:00:00+00:00",
+    "startTime": "2026-12-16T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "El jueves será nublado. El viento soplará moderado especialmente en el límite sur del Arán. Tarde: Caerá un po' di neve."
+   }
+  }
+ ]
+}
