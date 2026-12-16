@@ -1,0 +1,159 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "En la parte basal del manto de nieve antigua hay capas débiles de cristales facetados sobre todo en las laderas umbrías protegidas del viento. Estos pueden desencadenarse de manera aislada ya por sobrecargas débiles. Los aludes de nieve seca son de tamaño en general pequeño pero en algunos casos fáciles de desencadenar. <br/> En las laderas inclinadas solanas: A consecuencia del aumento de la temperatura diurna y la radiación solar, en el transcurso de la jornada son posibles algunas purgas de nieve sin cohesión.",
+    "highlights": "Capas débiles persistentes en las laderas umbrías protegidas del viento."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "E",
+      "W",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "persistent_weak_layers",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "e971a422-3f71-4c56-a087-6e41b22507d2",
+   "customData": {
+    "ALBINA": {
+     "bulletinPhotos": [
+      {
+       "copyright": "CLA",
+       "date": "2026-12-15",
+       "locationName": "Montpius",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/762d6182-80ac-4fcc-a071-497f11da0a76.webp"
+      },
+      {
+       "copyright": "CLA",
+       "date": "2026-12-15",
+       "locationName": "Montpius",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/85c99028-0647-4315-a5c8-18256a2fb399.webp"
+      },
+      {
+       "copyright": "CLA",
+       "date": "2026-12-15",
+       "locationName": "Gèles",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/f00eef04-f7b3-44fa-8db6-21bf16ecf4fc.webp"
+      }
+     ],
+     "mainDate": "2026-12-16",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "low",
+        "low",
+        "low",
+        "low"
+       ],
+       "ES-CT-L-02": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "low",
+        "low",
+        "low",
+        "low"
+       ],
+       "ES-CT-L-03": [
+        "no_snow",
+        "no_snow",
+        "no_snow",
+        "low",
+        "low",
+        "low",
+        "low"
+       ]
+      },
+      "dates": [
+       "2026-12-09",
+       "2026-12-10",
+       "2026-12-11",
+       "2026-12-12",
+       "2026-12-13",
+       "2026-12-14",
+       "2026-12-15"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-12-15T16:00:00+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. El manto de nieve consiste en cristales facetados, con una superficie formada por nieve de débil cohesión que reposa sobre una costra. La parte inferior del manto es débil. Los sonidos puntuales de \"whumpf\" y los tests de estabilidad confirman esta situación. <br/> <br/> En las laderas solanas: Solo hay un poco de nieve en altitud."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "A consecuencia de la nieve reciente y el viento, progresivo aumento del peligro de aludes de nieve seca.",
+     "tendencyType": "increasing",
+     "validTime": {
+      "endTime": "2026-12-17T16:00:00+00:00",
+      "startTime": "2026-12-16T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": false,
+   "validTime": {
+    "endTime": "2026-12-16T16:00:00+00:00",
+    "startTime": "2026-12-15T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "El miércoles será soleado. El viento soplará de moderado a fuerte."
+   }
+  }
+ ]
+}
