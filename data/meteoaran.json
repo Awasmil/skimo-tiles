@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-15T12:37:16Z",
-"published": "2026-12-15T07:23:47Z",
-"date": "15/12/2026",
+"at": "2026-12-16T08:05:09Z",
+"published": "2026-12-16T07:18:03Z",
+"date": "16/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Dos jornadas de estabilidad con inversión térmica, antes de un progresivo cambio de patrón que se consolidará a partir del domingo.",
+"headline": "Última jornada de anticiclón para abrir la puerta al tránsito de frentes, que a partir de domingo dejarán nevadas destacables en Aran.",
 "days": [
 {
-"title": "Martes 15 de diciembre",
-"text": "Jornada estable, luminosa y marcada por una inversión térmica en el Valle que se irá rompiendo de forma progresiva a lo largo de los próximos días. Durante el día el sol lucirá tamizado por finas bandas de nubes altas. Brisas de componente sur. Las temperaturas máximas alcanzarán valores algo por encima de las habituales sobre todo en zonas altas",
+"title": "Miércoles 16 de diciembre",
+"text": "Jornada estable, luminosa y suave en las horas centrales . El sol lucirá sutilmente tamizado por finas bandas de nubes altas . Vientos del sureste con alguna racha moderada en zonas elevadas. Inversión térmica a primeras horas en el Baish Aran, mientras que las temperaturas diurnas serán suaves recalentadas por el viento del sur.",
 "temps": {
-"Canejan": "1 °C / 11 °C",
-"Tredòs": "0 °C / 10 °C"
+"Canejan": "2 °C / 13 °C",
+"Tredòs": "1 °C / 11 °C"
 }
 },
 {
-"title": "Miércoles 16 de diciembre",
-"text": "Durante la jornada el sol dominará con finas bandas de nubes altas. Vientos del sur que se harán notar por momentos. Se irá rompiendo la inversión térmica y las temperaturas máximas experimentarán todavía un ligero ascenso. El jueves tendremos un ligero cambio de tiempo, con precipitaciones débiles que dejarán acumulaciones de nieve prácticamente testimoniales, debido al predominio de un flujo de componente suroeste. Este episodio marcará el inicio de un cambio de patrón atmosférico, ya que, a partir del domingo, se impondrá una circulación de componente norte, con el paso sucesivo de varios frentes que afectarán de lleno a la Val d’Aran y darán lugar a nuevas nevadas. Iremos siguiendo la evolución.",
+"title": "Jueves 17 de diciembre",
+"text": "Jornada de transición en la que se retirará el anticiclón dando paso a la entrada de sucesivos frentes . La mañana comenzará con sol alternando con bandas de nubes altas y algún copo despistado en cotas altas . Durante la tarde aumentará la nubosidad y se registrarán precipitaciones, sobre todo en la vertiente sur, que en el Valle podrían llegar a su sector más meridional de forma muy débil con una cota de nieve bajando de los 1.700 m a los 1.500 m y acumulaciones insignificantes. Las temperaturas máximas descenderán de forma apreciable Aunque el sábado tendremos algún leve anticipo, será a partir del domingo 20 y durante la primera mitad de la semana que viene, que el paso de sucesivos frentes asociados a situaciones sinópticas de noroeste nos dejarán nevadas destacables en la Val d'Aran.",
 "temps": {
-"Canejan": "2 °C / 12 °C",
-"Tredòs": "1 °C / 10 °C"
+"Canejan": "2 °C / 7 °C",
+"Tredòs": "1 °C / 6 °C"
 }
 }
 ]
