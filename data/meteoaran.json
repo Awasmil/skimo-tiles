@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-16T21:54:16Z",
-"published": "2026-12-16T07:18:03Z",
-"date": "16/12/2026",
+"at": "2026-12-17T10:26:19Z",
+"published": "2026-12-17T07:28:16Z",
+"date": "17/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Última jornada de anticiclón para abrir la puerta al tránsito de frentes, que a partir de domingo dejarán nevadas destacables en Aran.",
+"headline": "Dos jornadas variables con precipitaciones principalmente en la vertiente sur. Importante cambio el domingo por la tarde con nevadas abundantes.",
 "days": [
 {
-"title": "Miércoles 16 de diciembre",
-"text": "Jornada estable, luminosa y suave en las horas centrales . El sol lucirá sutilmente tamizado por finas bandas de nubes altas . Vientos del sureste con alguna racha moderada en zonas elevadas. Inversión térmica a primeras horas en el Baish Aran, mientras que las temperaturas diurnas serán suaves recalentadas por el viento del sur.",
+"title": "Jueves 17 de diciembre",
+"text": "La jornada comenzará con algunos claros con intervalos de nubes altas, la nubosidad irá aumentando a lo largo del día. Las precipitaciones serán débiles y se concentrarán principalmente en la vertiente sur del Pirineo y, de forma muy puntual y débil, podrán alcanzar la vertiente norte de la Val d’Aran, especialmente durante la tarde. La cota de nieve se situará entre los 1.700 y los 1.500 metros, con acumulaciones insignificantes. Brisas débiles del noreste. Las temperaturas mínimas han sido suaves mientras que las máximas se situarán en valores habituales para la época.",
 "temps": {
-"Canejan": "2 °C / 13 °C",
-"Tredòs": "1 °C / 11 °C"
+"Canejan": "4 °C / 9 °C",
+"Tredòs": "2 °C / 8 °C"
 }
 },
 {
-"title": "Jueves 17 de diciembre",
-"text": "Jornada de transición en la que se retirará el anticiclón dando paso a la entrada de sucesivos frentes . La mañana comenzará con sol alternando con bandas de nubes altas y algún copo despistado en cotas altas . Durante la tarde aumentará la nubosidad y se registrarán precipitaciones, sobre todo en la vertiente sur, que en el Valle podrían llegar a su sector más meridional de forma muy débil con una cota de nieve bajando de los 1.700 m a los 1.500 m y acumulaciones insignificantes. Las temperaturas máximas descenderán de forma apreciable Aunque el sábado tendremos algún leve anticipo, será a partir del domingo 20 y durante la primera mitad de la semana que viene, que el paso de sucesivos frentes asociados a situaciones sinópticas de noroeste nos dejarán nevadas destacables en la Val d'Aran.",
+"title": "Viernes 18 de diciembre",
+"text": "Tendremos una primera mitad del día con abundante nubosidad y algunos claros. Por la tarde volverá a aumentar la inestabilidad, con precipitaciones que seguirán siendo más frecuentes en la vertiente sur. En la Val d’Aran podrían registrarse algunas nevadas débiles y ocasionales, con una cota que descenderá hasta los 1.200-1.400 metros. Los espesores previstos seguirán siendo muy modestos, de 2 cm como máximo en cotas altas. Vientos muy flojos del sur que se irán reforzando a últimas horas. Temperaturas en leve descenso. ❄️ Llega un importante episodio de nevadas a la Val d'Aran. A partir del domingo 20 por la tarde, llegarán precipitaciones persistentes, que podrían intensificarse durante la noche. Hasta el amanecer del lunes podrían acumularse unos 40 cm de nieve en las zonas más favorecidas, con una cota que se situará alrededor de los 1.100 metros. Durante el lunes, la cota de nieve irá ascendiendo progresivamente, aunque las precipitaciones continuarán. El episodio se prolongará hasta el miércoles 23, con el paso de sucesivos frentes que podrían dejar acumulaciones de alrededor del metro en las cotas más elevadas. Seguiremos muy pendientes de la evolución de los modelos y de los posibles ajustes en los espesores.",
 "temps": {
-"Canejan": "2 °C / 7 °C",
-"Tredòs": "1 °C / 6 °C"
+"Canejan": "1 °C / 7 °C",
+"Tredòs": "-1 °C / 5 °C"
 }
 }
 ]
