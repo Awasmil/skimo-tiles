@@ -983,7 +983,7 @@
   @media (max-width: 600px) {
     body .wx-card.ma-only { left: auto !important; right: 10px !important; width: auto; padding: 0 14px !important; align-items: center; justify-content: center;
       font: 500 14px system-ui, sans-serif; color: #1e3a5f !important; }
-    body .stcard.forced { right: auto !important; width: min(330px, calc(100vw - 24px)); max-width: none !important; margin-top: 0 !important;
+    body .stcard.forced { right: auto !important; width: min(310px, calc(100vw - 76px)); max-width: none !important; margin-top: 0 !important;
       transform: translate(-50%, -100%); z-index: 6; }
   }
 </style>
@@ -3506,7 +3506,7 @@ ${pts}
   const showCard = open => { stCard.hidden = !open; stChip.hidden = open || ST_MOBILE; if (!open) { stCard.classList.remove("forced"); stCard.style.removeProperty("left"); stCard.style.removeProperty("top"); } if (!ST_MOBILE) lsSet("skimo-stcard", open ? "1" : "0"); };
   const placeSt = () => {
     if (!ST_MOBILE || stCard.hidden || !stCard.classList.contains("forced") || !stCurrent) return;
-    const p = map.project([stCurrent.lon, stCurrent.lat]), hw = stCard.offsetWidth / 2 + 8; stCard.style.setProperty("left", Math.min(Math.max(p.x, hw), innerWidth - hw) + "px", "important"); stCard.style.setProperty("top", (p.y - 24) + "px", "important");
+    const p = map.project([stCurrent.lon, stCurrent.lat]), hw = stCard.offsetWidth / 2 + 8; stCard.style.setProperty("left", Math.min(Math.max(p.x, hw), innerWidth - 52 - hw) + "px", "important"); stCard.style.setProperty("top", (p.y - 24) + "px", "important");
   };
   const renderStation = () => {
     const s = stCurrent, d = stData[s.id];
