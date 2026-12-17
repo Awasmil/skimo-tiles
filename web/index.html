@@ -979,6 +979,13 @@
     .wxbar.windy:not(.wide) .snowconv { grid-column: 3; grid-row: 3; border-left: 0; padding-left: 4px; }
     .wxbar.windy:not(.wide) .snowconv button { font-size: 11px; padding: 2px 6px !important; }
   }
+  /* Móvil (Jorge 2026-12-17): tarjeta de arriba = solo «Meteoaran ↗» a la derecha; tarjeta de estación encima del termómetro */
+  @media (max-width: 600px) {
+    body .wx-card.ma-only { left: auto !important; right: 10px !important; width: auto; padding: 0 14px !important; align-items: center; justify-content: center;
+      font: 500 14px system-ui, sans-serif; color: #1e3a5f !important; }
+    body .stcard.forced { right: auto !important; width: min(330px, calc(100vw - 24px)); max-width: none !important; margin-top: 0 !important;
+      transform: translate(-50%, -100%); z-index: 6; }
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -3478,8 +3485,10 @@ ${pts}
       if (measuring || wxMode) return;
       const s = STATIONS.find(x => x.id === e.features[0].properties.id);
       stCurrent = s; renderStation(); map.easeTo({ center: [s.lon, s.lat] });
-      if (ST_MOBILE) { stCard.classList.add("forced"); showCard(true); }   // móvil: la tarjeta solo sale al tocar un termómetro
+      if (ST_MOBILE) { stCard.classList.add("forced"); showCard(true); placeSt(); }   // móvil: la tarjeta solo sale al tocar un termómetro
     });
+    // Móvil (Jorge 2026-12-17): la tarjeta sale justo encima del termómetro tocado y lo sigue al mover el mapa
+    map.on("move", placeSt);
     map.on("mouseenter", "stations-dot", () => { if (!measuring) map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "stations-dot", () => { if (!measuring) map.getCanvas().style.cursor = ""; });
   });
@@ -3494,7 +3503,11 @@ ${pts}
   // Tarjeta flotante: la estacion mas cercana al centro del mapa
   const stCard = document.getElementById("stcard"), stChip = document.getElementById("stchip");
   const ST_MOBILE = matchMedia("(max-width: 600px)").matches;
-  const showCard = open => { stCard.hidden = !open; stChip.hidden = open || ST_MOBILE; if (!open) stCard.classList.remove("forced"); if (!ST_MOBILE) lsSet("skimo-stcard", open ? "1" : "0"); };
+  const showCard = open => { stCard.hidden = !open; stChip.hidden = open || ST_MOBILE; if (!open) { stCard.classList.remove("forced"); stCard.style.left = stCard.style.top = ""; } if (!ST_MOBILE) lsSet("skimo-stcard", open ? "1" : "0"); };
+  const placeSt = () => {
+    if (!ST_MOBILE || stCard.hidden || !stCard.classList.contains("forced") || !stCurrent) return;
+    const p = map.project([stCurrent.lon, stCurrent.lat]), hw = stCard.offsetWidth / 2 + 8; stCard.style.left = Math.min(Math.max(p.x, hw), innerWidth - hw) + "px"; stCard.style.top = (p.y - 24) + "px";
+  };
   const renderStation = () => {
     const s = stCurrent, d = stData[s.id];
     document.getElementById("st-name").textContent = s.name;
@@ -3930,6 +3943,8 @@ ${pts}
     if (/solead|despejad|sol\b|soleado/.test(t)) return "☀️";
     return "⛅"; };
   const renderCard = () => {
+    // Móvil (Jorge 2026-12-17): la tarjeta es solo un enlace a Meteoaran, sin datos (no se pisa con la hora del mapa)
+    if (matchMedia("(max-width: 600px)").matches) { cardEl.classList.add("ma-only"); cardEl.innerHTML = `<span>Meteoaran ↗</span>`; return; }
     // Tarjeta fija (Jorge 2026-11-29): refleja Meteoaran (sus días, símbolo según su texto y temperaturas de Salardú),
     // y no cambia al mover el cursor. El número grande: temperatura de ahora en Baqueira 1800 (modelo, corregida por cota).
     const ma = window.__maData?.();
@@ -3953,7 +3968,7 @@ ${pts}
   window.__wxCard = renderCard;
   window.__openFc = () => { if (wxMode) setWxMode(false); if (fcEl.hidden) setFcOpen(true); };
   cardEl.onclick = () => {   // la tarjeta muestra Meteoaran: abre su web (Jorge 2026-11-29); sin sus datos, la tabla de previsión
-    if (window.__maData?.()?.days?.length) { window.open("https://meteoaran.com/es/forecast", "_blank", "noopener"); return; }
+    if (cardEl.classList.contains("ma-only") || window.__maData?.()?.days?.length) { window.open("https://meteoaran.com/es/forecast", "_blank", "noopener"); return; }
     if (wxMode) setWxMode(false); setFcOpen(fcEl.hidden); };
   document.getElementById("fc-compare").onclick = () => { setFcOpen(false); setWxMode(true); };
   // ▶ Animar las horas
