@@ -3503,10 +3503,10 @@ ${pts}
   // Tarjeta flotante: la estacion mas cercana al centro del mapa
   const stCard = document.getElementById("stcard"), stChip = document.getElementById("stchip");
   const ST_MOBILE = matchMedia("(max-width: 600px)").matches;
-  const showCard = open => { stCard.hidden = !open; stChip.hidden = open || ST_MOBILE; if (!open) { stCard.classList.remove("forced"); stCard.style.left = stCard.style.top = ""; } if (!ST_MOBILE) lsSet("skimo-stcard", open ? "1" : "0"); };
+  const showCard = open => { stCard.hidden = !open; stChip.hidden = open || ST_MOBILE; if (!open) { stCard.classList.remove("forced"); stCard.style.removeProperty("left"); stCard.style.removeProperty("top"); } if (!ST_MOBILE) lsSet("skimo-stcard", open ? "1" : "0"); };
   const placeSt = () => {
     if (!ST_MOBILE || stCard.hidden || !stCard.classList.contains("forced") || !stCurrent) return;
-    const p = map.project([stCurrent.lon, stCurrent.lat]), hw = stCard.offsetWidth / 2 + 8; stCard.style.left = Math.min(Math.max(p.x, hw), innerWidth - hw) + "px"; stCard.style.top = (p.y - 24) + "px";
+    const p = map.project([stCurrent.lon, stCurrent.lat]), hw = stCard.offsetWidth / 2 + 8; stCard.style.setProperty("left", Math.min(Math.max(p.x, hw), innerWidth - hw) + "px", "important"); stCard.style.setProperty("top", (p.y - 24) + "px", "important");
   };
   const renderStation = () => {
     const s = stCurrent, d = stData[s.id];
