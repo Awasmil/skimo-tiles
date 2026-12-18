@@ -29,6 +29,7 @@ jobs:
       - name: Leer Meteoaran y guardar si hay parte nuevo
         run: |
           mkdir -p ma && python3 scripts/meteoaran.py ma/meteoaran.json
+          [ -f ma/meteoaran.json ] || exit 0   # de madrugada aún no hay previsión del día
           key () { python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(j.get('date',''),j.get('published',''),len(j.get('days',[])))" "$1" 2>/dev/null || true; }
           old=$(key data/meteoaran.json); new=$(key ma/meteoaran.json)
           echo "Antes: $old · ahora: $new"

@@ -33,6 +33,13 @@ try:
     i0 = lines.index("Más reciente")
     i1 = lines.index("Histórico", i0)
 except ValueError:
+    # De madrugada (antes de publicar la previsión del día) Meteoaran deja la página sin
+    # «Más reciente»: no es un fallo, se conserva la previsión anterior y no se avisa.
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    if datetime.now(ZoneInfo("Europe/Madrid")).hour < 11:
+        print("Meteoaran aún no ha publicado la previsión de hoy: se conserva la anterior.")
+        sys.exit(0)
     raise SystemExit("Aviso: Meteoaran ha cambiado el formato de la página (no encuentro «Más reciente» / «Histórico»)")
 date = next((x for x in lines[max(0, i0 - 3):i0] if re.fullmatch(r"\d{2}/\d{2}/\d{4}", x)), None)
 body = lines[i0 + 1:i1]
