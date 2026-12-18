@@ -986,6 +986,10 @@
     body .stcard.forced { right: auto !important; width: min(310px, calc(100vw - 76px)); max-width: none !important; margin-top: 0 !important;
       transform: translate(-50%, -100%); z-index: 6; }
   }
+  @media (min-width: 601px) {
+    .wx-card.ma-only { width: auto !important; min-width: 0 !important; padding: 0 18px !important; display: flex; align-items: center; justify-content: center;
+      font: 500 15px system-ui, sans-serif; color: #1e3a5f; cursor: pointer; }
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -3944,7 +3948,7 @@ ${pts}
     return "⛅"; };
   const renderCard = () => {
     // Móvil (Jorge 2026-12-17): la tarjeta es solo un enlace a Meteoaran, sin datos (no se pisa con la hora del mapa)
-    if (matchMedia("(max-width: 600px)").matches) { cardEl.classList.add("ma-only"); cardEl.innerHTML = `<span>Meteoaran ↗</span>`; return; }
+    cardEl.classList.add("ma-only"); cardEl.innerHTML = `<span>Meteoaran ↗</span>`; return;   // solo enlace (Jorge 2026-12-18: también en el ordenador)
     // Tarjeta fija (Jorge 2026-11-29): refleja Meteoaran (sus días, símbolo según su texto y temperaturas de Salardú),
     // y no cambia al mover el cursor. El número grande: temperatura de ahora en Baqueira 1800 (modelo, corregida por cota).
     const ma = window.__maData?.();
