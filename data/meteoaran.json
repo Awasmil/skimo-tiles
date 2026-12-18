@@ -1,25 +1,33 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-17T22:45:36Z",
-"published": "2026-12-17T07:28:16Z",
-"date": "17/12/2026",
+"at": "2026-12-18T07:06:15Z",
+"published": "2026-12-18T06:59:31Z",
+"date": "18/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Dos jornadas variables con precipitaciones principalmente en la vertiente sur. Importante cambio el domingo por la tarde con nevadas abundantes.",
+"headline": "Dos jornadas de transición, con viento del sur y ambiente suave. Cambio a partir del domingo con copiosas nevadas durante la noche.",
 "days": [
 {
-"title": "Jueves 17 de diciembre",
-"text": "La jornada comenzará con algunos claros con intervalos de nubes altas, la nubosidad irá aumentando a lo largo del día. Las precipitaciones serán débiles y se concentrarán principalmente en la vertiente sur del Pirineo y, de forma muy puntual y débil, podrán alcanzar la vertiente norte de la Val d’Aran, especialmente durante la tarde. La cota de nieve se situará entre los 1.700 y los 1.500 metros, con acumulaciones insignificantes. Brisas débiles del noreste. Las temperaturas mínimas han sido suaves mientras que las máximas se situarán en valores habituales para la época.",
+"title": "Viernes 18 de diciembre",
+"text": "Jornada bastante nublada a primeras horas con algunos momentos de sol en torno al mediodía. Por la tarde continuarán las nubes alternadas con algunos claros y se producirán anecdóticas precipitaciones débiles. Vientos flojos del sur. Las temperaturas se situarán en valores normales para la época.",
 "temps": {
-"Canejan": "4 °C / 9 °C",
-"Tredòs": "2 °C / 8 °C"
+"Canejan": "1 °C / 7 °C",
+"Tredòs": "0 °C / 6 °C"
 }
 },
 {
-"title": "Viernes 18 de diciembre",
-"text": "Tendremos una primera mitad del día con abundante nubosidad y algunos claros. Por la tarde volverá a aumentar la inestabilidad, con precipitaciones que seguirán siendo más frecuentes en la vertiente sur. En la Val d’Aran podrían registrarse algunas nevadas débiles y ocasionales, con una cota que descenderá hasta los 1.200-1.400 metros. Los espesores previstos seguirán siendo muy modestos, de 2 cm como máximo en cotas altas. Vientos muy flojos del sur que se irán reforzando a últimas horas. Temperaturas en leve descenso. ❄️ Llega un importante episodio de nevadas a la Val d'Aran. A partir del domingo 20 por la tarde, llegarán precipitaciones persistentes, que podrían intensificarse durante la noche. Hasta el amanecer del lunes podrían acumularse unos 40 cm de nieve en las zonas más favorecidas, con una cota que se situará alrededor de los 1.100 metros. Durante el lunes, la cota de nieve irá ascendiendo progresivamente, aunque las precipitaciones continuarán. El episodio se prolongará hasta el miércoles 23, con el paso de sucesivos frentes que podrían dejar acumulaciones de alrededor del metro en las cotas más elevadas. Seguiremos muy pendientes de la evolución de los modelos y de los posibles ajustes en los espesores.",
+"title": "Sábado 19 de diciembre",
+"text": "Jornada de nubosidad variable y temperaturas recalentadas en las horas centrales por el viento del sur. Durante la mañana el sol se combinará con intervalos de nubes bajas. Por la tarde se densificará la nubosidad con precipitaciones débiles y la cota de nieve irá bajando de 1.800 a 1.600 m, sin apenas acumulación. Vientos del sur moderados por momentos, sobre todo en zonas elevadas. Las temperaturas diurnas experimentarán un notable ascenso provocado por el viento de España.",
 "temps": {
-"Canejan": "1 °C / 7 °C",
-"Tredòs": "-1 °C / 5 °C"
+"Canejan": "2 °C / 12 °C",
+"Tredòs": "0 °C / 11 °C"
+}
+},
+{
+"title": "Domingo 20 de diciembre",
+"text": "Jornada con el viento virando progresivamente a componente norte y con precipitaciones muy intensas a últimas horas. Durante la mañana y primeras horas de la tarde el sol se alternará con nubes bajas y algún copo disperso en cotas altas. A últimas horas ganarán protagonismo las precipitaciones con la cota bajando a 1.200 m y de cara a la noche se intensificarán las nevadas con descenso de la cota hasta los 800 m y acumulaciones muy destacables de 20–25 cm en cotas altas. Vientos moderados virando a componente noroeste. Las temperaturas descenderán de forma contundente Las nevadas más destacables se esperan durante la noche del domingo al lunes y el martes, con un escenario de advección persistente de componente noroeste y norte en el que podrían acumularse en todo el episodio en torno a 1 m de nieve en cotas altas.",
+"temps": {
+"Canejan": "2 °C / 5 °C",
+"Tredòs": "-1 °C / 4 °C"
 }
 }
 ]
