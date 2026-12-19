@@ -1,0 +1,185 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "Las nuevas y las menos recientes acumulaciones de nieve venteada en general son fácilmente identificables y propensas al desencadenamiento. Los lugares peligrosos se encuentran en particular en las zonas protegidas del viento y cerca de los cordales, en canales y cubetas por encima de los 2000 m aproximadamente. Los aludes son de tamaño en general pequeño. <br/> En los sectores más afectados por las precipitaciones la probabilidad de desencadenamiento es mayor. Los aludes son en casos muy aislados de tamaño mediano aquí. <br/> Las observaciones sobre el terreno y los desencadenamientos de aludes confirman esta situación. En algunos lugares, los aludes pueden desencadenarse en las capas basales del manto de nieve. <br/> En cotas bajas: Con la subida de cota de la nevada, en particular en las laderas umbrías son posibles algunas purgas.",
+    "highlights": "La situación de aludes es ligeramente més peligrosa en los límites sur y este del Arán. Nieve venteada en cotas medias y altas. Capas débiles persistentes en las laderas umbrías protegidas del viento."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "E",
+      "W",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "moderate",
+     "elevation": {
+      "lowerBound": "2000"
+     },
+     "frequency": "some",
+     "problemType": "wind_slab",
+     "snowpackStability": "very_poor",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "aspects": [
+      "E",
+      "W",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 1,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "low",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "persistent_weak_layers",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "0be8ebbc-328f-4348-8df7-9102ad3ca85e",
+   "customData": {
+    "ALBINA": {
+     "bulletinPhotos": [
+      {
+       "copyright": "CLA",
+       "date": "2026-12-19",
+       "locationName": "Portilhon de Marimanha",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/ce17bd9c-c990-4a99-ad12-9b75647f1bc2.webp"
+      },
+      {
+       "copyright": "CLA",
+       "date": "2026-12-19",
+       "locationName": "Portilhon de Marimanha",
+       "microRegionId": "ES-CT-L-01",
+       "url": "file:///mnt/media_files_local/ES-CT-L/86ca1c25-9337-4711-885f-a71619bc53c3.webp"
+      }
+     ],
+     "mainDate": "2026-12-20",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "low",
+        "moderate",
+        "moderate"
+       ],
+       "ES-CT-L-02": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "low",
+        "moderate",
+        "moderate"
+       ],
+       "ES-CT-L-03": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "low",
+        "moderate",
+        "moderate"
+       ]
+      },
+      "dates": [
+       "2026-12-13",
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-17",
+       "2026-12-18",
+       "2026-12-19"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "elevation": {
+      "upperBound": "2000"
+     },
+     "mainValue": "low",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "elevation": {
+      "lowerBound": "2000"
+     },
+     "mainValue": "moderate",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "lang": "es",
+   "publicationTime": "2026-12-19T16:00:00+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: La nieve reciente y la nieve venteada descansan encima de un manto débil de nieve antigua. Nuevas acumulaciones de nieve venteada se formarán en las laderas cercanas a los cordales orientadas a norte, nordeste y este y generalmente en cotas altas. En la parte basal del manto de nieve hay capas débiles de cristales facetados. En cotas medias y altas están presentes de 20 a 30 cm de nieve, localmente aún más. <br/> En las laderas solanas: Solo hay un poco de nieve en altitud."
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "Con la intensificación de las nevadas, fuerte aumento del peligro de aludes de nieve seca.",
+     "tendencyType": "increasing",
+     "validTime": {
+      "endTime": "2026-12-21T16:00:00+00:00",
+      "startTime": "2026-12-20T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": false,
+   "validTime": {
+    "endTime": "2026-12-20T16:00:00+00:00",
+    "startTime": "2026-12-19T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "El domingo será nublado. El viento soplará de moderado a fuerte. Fino a lunedì mattina cadranno in molte aree, con el viento con rachas fuertes del noroeste, 40-50 cm di neve. El viento del sudoeste transportará intensamente la nieve reciente."
+   }
+  }
+ ]
+}
