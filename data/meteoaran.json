@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-19T23:50:50Z",
-"published": "2026-12-19T07:24:42Z",
-"date": "19/12/2026",
+"at": "2026-12-20T08:17:39Z",
+"published": "2026-12-20T07:55:16Z",
+"date": "20/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Sábado con temperaturas recalentadas y precipitaciones débiles. Nevadas intensas a partir de mañana por la tarde dando comienzo a un episodio que dejará alrededor del metro de nieve.",
+"headline": "Comienza el episodio de nevadas que se alargará hasta el martes por la noche, acumulaciones previstas de entre 80 y 100 cm. La previsión dibuja un episodio de nevadas persistentes desde hoy, domingo, hasta el martes 22, con una cota de nieve muy baja y acumulaciones de entre 80 cm y 1 m por encima de los 2200 m. La situación será más adversa durante la tarde y la noche del hoy domingo, y nuevamente durante la jornada del martes, tendremos una pequeña tregua el lunes. Se recomienda adelantar hoy la salida si viajáis en dirección sur, ir equipados con ruedas de contacto y cadenas y, en la medida de lo posible, evitar desplazamientos a partir del anochecer",
 "days": [
 {
-"title": "Sábado 19 de diciembre",
-"text": "Jornada de nubosidad variable y temperaturas todavía suaves en las horas centrales. Durante la mañana el sol predominará alternado con algunas nubes bajas. Por la tarde aumentará la nubosidad y se registrarán precipitaciones débiles con una cota de nieve bajando de 1.800 a 1.500 m y acumulaciones escasas en cotas altas. Vientos flojos a moderados de componente sur. Las temperaturas todavía estarán recalentadas por el viento de España.",
+"title": "Domingo 20 de diciembre",
+"text": "Jornada invernal, fría y con precipitaciones que irán ganando intensidad con el paso de las horas . Durante la mañana los cielos nubosos dejarán nevadas con la cota situada entre 1.200 y 1.300 m, pudiendo acumular algo más de 5 cm en cotas altas . Por la tarde se intensificarán las precipitaciones, con la cota bajando de 1.300 a 1.100 m y registros de alrededor de 15 cm por encima de 2.200 m . De cara a la noche persistirán las nevadas intensas con la cota descendiendo de 1.100 a 800 m y acumulaciones estimadas de 14–20 cm adicionales en zonas elevadas . Vientos moderados a fuertes de componente noroeste que a últimas horas provocarán torbeig. Las temperaturas se mantendrán por debajo de las habituales acentuando la sensación de frío por la acción del viento.",
 "temps": {
-"Canejan": "2 °C / 12 °C",
-"Tredòs": "2 °C / 11 °C"
+"Canejan": "0 °C / 5 °C",
+"Tredòs": "-1 °C / 4 °C"
 }
 },
 {
-"title": "Domingo 20 de diciembre",
-"text": "Jornada de cambio con nevadas que irán claramente a más con el paso de las horas. Durante la mañana tendremos algunos claros a primeras horas que se irán cubriendo, se producirán nevadas débiles, situándose la cota de nieve en 1.200 m. A partir de media tarde se intensificarán las precipitaciones manteniendo la cota en 1.200 m, con registros de 10–15 cm en cotas altas (a 2.500 m). De cara a la noche persistirán las nevadas intensas con la cota descendiendo de 1.100 a 800 m y sumando entre 15 y 20 cm adicionales por encima de los 2.200 m. Vientos moderados virando a componente norte e intensificándose a últimas horas provocando torbères. Las temperaturas descenderán de forma muy notable y agravando la sensación de frío debido al viento. ⚠Ante el empeoramiento previsto a partir de primeras horas de la tarde de mañana domingo, se recomienda adelantar la salida , especialmente si vais en dirección sur. Tambiénn se recomienda que vayáis equipados con ruedas de contacto y cadenas evitando, en la medida de lo posible, los desplazamientos durante las horas de mayor intensidad de precipitación prevista a partir del anochecer. ❄Este episodio de nieve que en total dejará alrededor del metro de nieve lo podríamos dividir en dos partes, la primera será a partir de mañana por la tarde hasta el lunes por la mañana y dejará unos espesores de alrededor de 40 cm en cotas elevadas. El lunes tendremos una tregua que se romperá durante la noche intensificándose las nevadas que se alargarán durante el martes y que podrían dejar más de 50 cm de nieve nueva",
+"title": "Lunes 21 de diciembre",
+"text": "Continuidad del ambiente frío e invernal con una ligera tregua relativa antes de una nueva reactivación de las nevadas a últimas horas . Durante la mañana se registrarán nevadas débiles con la cota ascendiendo de 800 a 1.100 m y sin apenas acumulaciones . Por la tarde continuarán las precipitaciones débiles manteniendo la cota en 1.300 m, sumando entre 3 y 5 cm adicionales en 2.500 m . De cara a la noche se intensificará la nevada con la cota descendiendo de 1.300 a 1.000 m y acumulaciones estimadas de 10–15 cm en cotas altas . Vientos débiles de componente norte. Las temperaturas continuarán siendo plenamente invernales.",
 "temps": {
-"Canejan": "2 °C / 5 °C",
-"Tredòs": "-1 °C / 4 °C"
+"Canejan": "0 °C / 4 °C",
+"Tredòs": "-1 °C / 3 °C"
 }
 }
 ]
