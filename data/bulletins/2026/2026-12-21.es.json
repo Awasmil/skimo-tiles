@@ -1,0 +1,212 @@
+{
+ "bulletins": [
+  {
+   "avalancheActivity": {
+    "comment": "A consecuencia de la nieve reciente y el viento, en el transcurso de la jornada son posibles avalanchas de nieve seca, sobre todo de tamaño mediano. Con el viento de moderado a fuerte del noroeste , se han formado abundantes placas de viento sobre todo en cotas medias y altas. Las nuevas acumulaciones de nieve venteada en general son fácilmente identificables y propensas al desencadenamiento. Los lugares peligrosos se encuentran en particular cerca de cordales, en canales y cubetas y cerca de los cordales, en canales y cubetas por encima de los 2000 m aproximadamente. Los aludes son a menudo de tamaño mediano. <br/> <br/> De manera aislada, los aludes de nieve seca pueden desencadenarse en las capas más profundas del manto de nieve en particular en zonas umbrías y protegidasdel viento. <br/> Las excursiones de montaña y las actividades fuera pista requieren mucha experiencia i y la máxima prudencia.",
+    "highlights": "La nieve reciente y las placas de viento a veces gruesas pueden fácilmente desencadenarse de manera natural o accidental."
+   },
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "SW",
+      "E",
+      "W",
+      "NW",
+      "N",
+      "SE",
+      "NE",
+      "S"
+     ],
+     "avalancheSize": 2,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "considerable",
+     "elevation": {
+      "lowerBound": "1800"
+     },
+     "frequency": "many",
+     "problemType": "new_snow",
+     "snowpackStability": "very_poor",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "aspects": [
+      "SW",
+      "E",
+      "N",
+      "SE",
+      "NE",
+      "S"
+     ],
+     "avalancheSize": 2,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "considerable",
+     "elevation": {
+      "lowerBound": "2000"
+     },
+     "frequency": "some",
+     "problemType": "wind_slab",
+     "snowpackStability": "very_poor",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "aspects": [
+      "E",
+      "NW",
+      "N",
+      "NE"
+     ],
+     "avalancheSize": 3,
+     "customData": {
+      "ALBINA": {
+       "avalancheType": "slab"
+      }
+     },
+     "dangerRatingValue": "moderate",
+     "elevation": {
+      "lowerBound": "2200"
+     },
+     "frequency": "few",
+     "problemType": "persistent_weak_layers",
+     "snowpackStability": "poor",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "bulletinID": "6532b059-8546-4ef2-b46c-71c76459611a",
+   "customData": {
+    "ALBINA": {
+     "bulletinPhotos": [
+      {
+       "copyright": "CLA",
+       "date": "2026-12-20",
+       "locationName": "Bonaigua",
+       "microRegionId": "ES-CT-L-02",
+       "url": "file:///mnt/media_files_local/ES-CT-L/0a1a47b7-c497-47bf-8704-ae6e7358e68b.webp"
+      },
+      {
+       "copyright": "CLA",
+       "date": "2026-12-20",
+       "locationName": "Bonaigua",
+       "microRegionId": "ES-CT-L-02",
+       "url": "file:///mnt/media_files_local/ES-CT-L/639c28c4-18e9-4a79-92c2-ecf984499457.webp"
+      }
+     ],
+     "mainDate": "2026-12-21",
+     "tendencyProgression": {
+      "dangerRatings": {
+       "ES-CT-L-01": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "moderate",
+        "moderate",
+        "moderate"
+       ],
+       "ES-CT-L-02": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "moderate",
+        "moderate",
+        "moderate"
+       ],
+       "ES-CT-L-03": [
+        "low",
+        "low",
+        "low",
+        "low",
+        "moderate",
+        "moderate",
+        "moderate"
+       ]
+      },
+      "dates": [
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-17",
+       "2026-12-18",
+       "2026-12-19",
+       "2026-12-20"
+      ]
+     }
+    },
+    "LWD_Tyrol": {
+     "dangerPatterns": []
+    }
+   },
+   "dangerRatings": [
+    {
+     "elevation": {
+      "upperBound": "1800"
+     },
+     "mainValue": "moderate",
+     "validTimePeriod": "all_day"
+    },
+    {
+     "elevation": {
+      "lowerBound": "1800"
+     },
+     "mainValue": "considerable",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "highlights": "Por encima del límite del bosque las condiciones de aludes son desfavorables.",
+   "lang": "es",
+   "publicationTime": "2026-12-20T16:04:53+00:00",
+   "regions": [
+    {
+     "name": "Límite sur de Aran",
+     "regionID": "ES-CT-L-02"
+    },
+    {
+     "name": "Vertiente sur de Aran",
+     "regionID": "ES-CT-L-03"
+    },
+    {
+     "name": "Norte y centro de Aran",
+     "regionID": "ES-CT-L-01"
+    }
+   ],
+   "snowpackStructure": {
+    "comment": "En las laderas umbrías: La nieve reciente y la nieve venteada descansan encima de un manto débil de nieve antigua. Nuevas acumulaciones de nieve venteada se formarán sobre todo cerca de los cordales y generalmente en cotas altas. En la parte basal del manto de nieve hay capas débiles de cristales facetados. <br/>"
+   },
+   "source": {
+    "provider": {
+     "name": "Centre de Lauegi d'Aran",
+     "website": "https://lauegi.report/es"
+    }
+   },
+   "tendency": [
+    {
+     "highlights": "Con la intensificación de las nevadas, adicional aumento del peligro de aludes de nieve seca.",
+     "tendencyType": "increasing",
+     "validTime": {
+      "endTime": "2026-12-22T16:00:00+00:00",
+      "startTime": "2026-12-21T16:00:00+00:00"
+     }
+    }
+   ],
+   "travelAdvisory": {
+    "highlights": "Actualmente, el servicio de predicción de aludes tiene información limitada. Por lo tanto, debe evaluarse detenidamente el peligro de aludes local."
+   },
+   "unscheduled": true,
+   "validTime": {
+    "endTime": "2026-12-21T16:00:00+00:00",
+    "startTime": "2026-12-20T16:00:00+00:00"
+   },
+   "weatherForecast": {
+    "comment": "El lunes será nublado. El viento soplará de moderado a fuerte. Fino a lunedì mattina cadranno in molte aree, con el viento con rachas fuertes del noroeste, 30-40 cm di neve. El viento del noroeste transportará intensamente la nieve reciente."
+   }
+  }
+ ]
+}
