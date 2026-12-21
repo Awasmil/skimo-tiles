@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-20T23:26:49Z",
-"published": "2026-12-20T07:55:16Z",
-"date": "20/12/2026",
+"at": "2026-12-21T09:33:00Z",
+"published": "2026-12-21T07:45:47Z",
+"date": "21/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Comienza el episodio de nevadas que se alargará hasta el martes por la noche, acumulaciones previstas de entre 80 y 100 cm. La previsión dibuja un episodio de nevadas desde hoy, domingo, hasta el martes 22, con una cota de nieve muy baja y acumulaciones de entre 80 cm y 1 m por encima de los 2200 m. La situación será más adversa durante la tarde y la noche de hoy domingo, y nuevamente durante la jornada del martes, tendremos una pequeña tregua el lunes. Se recomienda adelantar hoy la salida si viajáis en dirección sur, ir equipados con ruedas de contacto y cadenas y, en la medida de lo posible, evitar desplazamientos a partir del anochecer",
+"headline": "Lunes de tregua con nevadas débiles que se intensificarán durante el martes pudiendo dejar más de 40 cm en cotas altas. Acumulados durante el fin de semana más de 40 cm en 2500",
 "days": [
 {
-"title": "Domingo 20 de diciembre",
-"text": "Jornada invernal, fría y con precipitaciones que irán ganando intensidad con el paso de las horas . Durante la mañana los cielos nubosos dejarán nevadas con la cota situada entre 1.200 y 1.300 m, pudiendo acumular algo más de 5 cm en cotas altas . Por la tarde se intensificarán las precipitaciones, con la cota bajando de 1.300 a 1.100 m y registros de alrededor de 15 cm por encima de 2.200 m . De cara a la noche persistirán las nevadas intensas con la cota descendiendo de 1.100 a 800 m y acumulaciones estimadas de 14–20 cm adicionales en zonas elevadas . Vientos moderados a fuertes de componente noroeste que a últimas horas provocarán torbeig. Las temperaturas se mantendrán por debajo de las habituales acentuando la sensación de frío por la acción del viento.",
+"title": "Lunes 21 de diciembre",
+"text": "Durante la mañana tendremos nubosidad abundante aunque con algunos momentos en los que asomará el sol, se registrarán nevadas muy débiles con la cota subiendo de 800 a 1.200 m y sin apenas acumulaciones. La tarde continuará muy nublada con nevadas débiles, cota situada en 1.100 m y sumando como mucho unos 5 cm adicionales a 2.500 m. De cara a la noche se intensificará la precipitación con la cota ascendiendo durante la noche hacia los 1500 m y descendiendo de madrugada hacia los 900 m; acumulaciones estimadas de algo más de 10 cm por encima de los 2200 m. Vientos débiles de componente norte. Las temperaturas algo por debajo de las habituales",
 "temps": {
-"Canejan": "0 °C / 5 °C",
-"Tredòs": "-1 °C / 4 °C"
+"Gausac": "0 °C / 5 °C",
+"Bagergue": "-1 °C / 3 °C"
 }
 },
 {
-"title": "Lunes 21 de diciembre",
-"text": "Continuidad del ambiente frío e invernal con una ligera tregua relativa antes de una nueva reactivación de las nevadas a últimas horas . Durante la mañana se registrarán nevadas débiles con la cota ascendiendo de 800 a 1.100 m y sin apenas acumulaciones . Por la tarde continuarán las precipitaciones débiles manteniendo la cota en 1.300 m, sumando entre 3 y 5 cm adicionales en 2.500 m . De cara a la noche se intensificará la nevada con la cota descendiendo de 1.300 a 1.000 m y acumulaciones estimadas de 10–15 cm en cotas altas . Vientos débiles de componente norte. Las temperaturas continuarán siendo plenamente invernales.",
+"title": "Martes 22 de diciembre",
+"text": "Jornada de pleno temporal invernal, marcada por nevadas persistentes, ventisca y un descenso de la cota de nieve. Durante la mañana se registrarán nevadas con la cota en 700 m y acumulaciones de alrededor de 10 cm por encima de 2200 m. Por la tarde se intensificará el episodio con incremento del viento que provocará torbeig, manteniéndose la cota en 700 m, con registros de 11–16 cm adicionales en cotas altas. De cara a la noche continuarán las nevadas con la cota descendiendo de 700 a 500 m y nuevas acumulaciones estimadas de unos 10 cm a 2.200 m. Vientos de componente noroeste de moderados a fuertes. Las temperaturas se mantendrán bajas, incrementándose la sensación de frío por acción del viento. Acumulados durante el fin de semana: Estación Espesor Altitud Fuente Colomèrs 46 cm 2.558 m CGA Baqueira 40 cm 2.447 m AEMET Comalada 36 cm 2.072 m CGA Sasseuva 31 cm 2.226 m METEOCAT Bonaigua 26 cm 2.262 m METEOCAT Vielha 6 cm 975 m METEOCAT",
 "temps": {
-"Canejan": "0 °C / 4 °C",
-"Tredòs": "-1 °C / 3 °C"
+"Gausac": "0 °C / 4 °C",
+"Bagergue": "-2 °C / 1 °C"
 }
 }
 ]
