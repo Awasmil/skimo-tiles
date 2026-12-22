@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-21T22:33:08Z",
-"published": "2026-12-21T07:45:47Z",
-"date": "21/12/2026",
+"at": "2026-12-22T09:27:11Z",
+"published": "2026-12-22T07:34:26Z",
+"date": "22/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Lunes de tregua con nevadas débiles que se intensificarán durante el martes pudiendo dejar más de 40 cm en cotas altas. Acumulados durante el fin de semana más de 40 cm en 2500",
+"headline": "Martes invernal con nevadas que podrían dejar más de 30 cm, con torbeig durante la tarde.",
 "days": [
 {
-"title": "Lunes 21 de diciembre",
-"text": "Durante la mañana tendremos nubosidad abundante aunque con algunos momentos en los que asomará el sol, se registrarán nevadas muy débiles con la cota subiendo de 800 a 1.200 m y sin apenas acumulaciones. La tarde continuará muy nublada con nevadas débiles, cota situada en 1.100 m y sumando como mucho unos 5 cm adicionales a 2.500 m. De cara a la noche se intensificará la precipitación con la cota ascendiendo durante la noche hacia los 1500 m y descendiendo de madrugada hacia los 900 m; acumulaciones estimadas de algo más de 10 cm por encima de los 2200 m. Vientos débiles de componente norte. Las temperaturas algo por debajo de las habituales",
+"title": "Martes 22 de diciembre",
+"text": "Jornada con nevadas y muy desfavorable para actividades en montaña. Durante la mañana se registrarán nevadas con la cota bajando de 1.100 a 700 m y acumulaciones de algo más de 10 cm en cotas altas . Por la tarde se mantendrá la cota en 700 m, sumando entre 10 y 14 cm adicionales a 2.200 m y acompañados de torbères (ventisca) . De cara a la noche continuarán las nevadas perdiendo intensidad y cesando de madrugada, cota descendiendo de 700 a 500 m y acumulaciones estimadas de en torno a 5 cm cm . Vientos moderados, a fuertes de componente norte con rachas muy fuertes qué podrían superar los 100 km/h en zonas elevadas y expuestas. Las temperaturas se mantendrán bajas, descendiendo a lo largo de la jornada y acrecentándose la sensación de frío debido al viento.",
 "temps": {
-"Gausac": "0 °C / 5 °C",
-"Bagergue": "-1 °C / 3 °C"
+"Gausac": "0 °C / 3 °C",
+"Bagergue": "-2 °C / 1 °C"
 }
 },
 {
-"title": "Martes 22 de diciembre",
-"text": "Jornada de pleno temporal invernal, marcada por nevadas persistentes, ventisca y un descenso de la cota de nieve. Durante la mañana se registrarán nevadas con la cota en 700 m y acumulaciones de alrededor de 10 cm por encima de 2200 m. Por la tarde se intensificará el episodio con incremento del viento que provocará torbeig, manteniéndose la cota en 700 m, con registros de 11–16 cm adicionales en cotas altas. De cara a la noche continuarán las nevadas con la cota descendiendo de 700 a 500 m y nuevas acumulaciones estimadas de unos 10 cm a 2.200 m. Vientos de componente noroeste de moderados a fuertes. Las temperaturas se mantendrán bajas, incrementándose la sensación de frío por acción del viento. Acumulados durante el fin de semana: Estación Espesor Altitud Fuente Colomèrs 46 cm 2.558 m CGA Baqueira 40 cm 2.447 m AEMET Comalada 36 cm 2.072 m CGA Sasseuva 31 cm 2.226 m METEOCAT Bonaigua 26 cm 2.262 m METEOCAT Vielha 6 cm 975 m METEOCAT",
+"title": "Miércoles 23 de diciembre",
+"text": "Remisión del temporal. Tanto por la mañana como por la tarde predominará el sol con alguna banda fina de nubes altas . Vientos flojos de componente norte, moderados por momentos. El ambiente será muy frío, con heladas generalizadas y temperaturas que apenas se recuperarán durante el día. Os recomendamos consultar el boletín de peligro de aludes del Conselh Generau d’Aran, ya que el riesgo podría alcanzar puntualmente el nivel 4 (fuerte) en algunos sectores de la Val d’Aran. Actualización de los espesores de nieve acumulados durante este episodio: Estación Espesor Acumulado Altitud Fuente Colomèrs 13 cm 59 cm 2.558 m CGA Baqueira 15 cm 55 cm 2.447 m AEMET Comalada 10 cm 46 cm 2.072 m CGA Sasseuva 10 cm 41 cm 2.226 m METEOCAT Bonaigua 5 cm 31 cm 2.262 m METEOCAT Vielha 0 cm 6 cm 975 m METEOCAT",
 "temps": {
-"Gausac": "0 °C / 4 °C",
-"Bagergue": "-2 °C / 1 °C"
+"Gausac": "-2 °C / 4 °C",
+"Bagergue": "-4 °C / 2 °C"
 }
 }
 ]
