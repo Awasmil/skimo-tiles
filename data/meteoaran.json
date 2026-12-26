@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-24T23:43:12Z",
-"published": "2026-12-24T07:09:43Z",
-"date": "24/12/2026",
+"at": "2026-12-26T07:47:07Z",
+"published": "2026-12-26T06:44:12Z",
+"date": "26/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Hoy el tiempo importa poco. Montse, Sara y Álex, siempre en nuestros corazones. Desde MeteoAran queremos expresar nuestro más profundo pesar por el trágico accidente de helicóptero ocurrido ayer durante las labores de control de aludes, en el que perdieron la vida nuestras compañeras Montse y Sara y nuestro amigo Álex. Hoy es un día de tristeza para toda la Val d’Aran y, especialmente, para quienes compartían con ellos su pasión por la montaña y su compromiso con la seguridad de todos nosotros. Enviamos un fuerte abrazo a sus familias, seres queridos y compañeros de trabajo. Vuestro recuerdo permanecerá siempre entre nosotros. Descansad en paz.",
+"headline": "Sábado soleado y con temperaturas suaves. Domingo con un ligero cambio de tiempo y algunas pírricas nevadas en cotas altas.",
 "days": [
 {
-"title": "Jueves 24 de diciembre",
-"text": "Jornada estable, luminosa y suave en las horas centrales. Durante la jornada el sol lucirá tamizado por bandas de nubes altas. Vientos en calma. Las temperaturas máximas alcanzarán los 11 °C en Gausac y los 10 °C en Bagergue, con mínimas de -1 °C y -2 °C respectivamente.",
+"title": "Sábado 26 de diciembre",
+"text": "Jornada estable, luminosa y muy suave, bajo dominio anticiclónico y advección templada en altura. Durante la jornada el sol lucirá tamizado por finas bandas de nubes altas. Las temperaturas serán muy suaves para finales de diciembre.",
 "temps": {
-"Gausac": "-1 °C / 11 °C",
-"Bagergue": "-2 °C / 10 °C"
+"Gausac": "2 °C / 14 °C",
+"Bagergue": "1 °C / 12 °C"
 }
 },
 {
-"title": "Viernes 25 de diciembre",
-"text": "Continuidad de la estabilidad y los cielos soleados aunque con algo de nubosidad alta. Las temperaturas todavía ascenderán y se situarán bastante por encima de las que serían normales para estas fechas.",
+"title": "Domingo 27 de diciembre",
+"text": "La jornada será bastante nublada con algunos momentos en los que asomara al sol. Durante la mañana se registrarán precipitaciones débiles con la cota descendiendo de 1.700 a 1.200 m y sin a penas acumulaciones. Por la tarde continuarán los chubascos débiles y discontinuos con la cota recuperándose de 1.200 a 1.500 m, sumando escasos espesores de entre 1 y 3 cm a 2.500 m. De cara a la noche seguirán las precipitaciones con la cota subiendo hasta los 1.700 m y acumulaciones estimadas de 2–5 cm adicionales a 2.500 m. Vientos flojos a moderados de componente noroeste. Las temperaturas descenderán para situarse dentro de las normales para la época. Se vislumbra un posible cambio de tiempo durante la noche del miércoles 30, con una situación dominada, en principio, por vientos de componente oeste. No obstante, existe todavía bastante disparidad entre los distintos modelos meteorológicos, por lo que habrá que seguir de cerca su evolución durante los próximos días antes de concretar el alcance de este posible episodio de nieve.",
 "temps": {
-"Gausac": "3 °C / 13 °C",
-"Bagergue": "2 °C / 12 °C"
+"Gausac": "3 °C / 6 °C",
+"Bagergue": "1 °C / 4 °C"
 }
 }
 ]
