@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-26T23:56:54Z",
-"published": "2026-12-26T06:44:12Z",
-"date": "26/12/2026",
+"at": "2026-12-27T12:30:49Z",
+"published": "2026-12-27T07:20:56Z",
+"date": "27/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Sábado soleado y con temperaturas suaves. Domingo con un ligero cambio de tiempo y algunas pírricas nevadas en cotas altas.",
+"headline": "Domingo con algo de inestabilidad y precipitaciones muy débiles. Cambio de tendencia para Fin de Año.",
 "days": [
 {
-"title": "Sábado 26 de diciembre",
-"text": "Jornada estable, luminosa y muy suave, bajo dominio anticiclónico y advección templada en altura. Durante la jornada el sol lucirá tamizado por finas bandas de nubes altas. Las temperaturas serán muy suaves para finales de diciembre.",
+"title": "Domingo 27 de diciembre",
+"text": "Durante la jornada tendremos nubosidad abundante con algunos momentos en los que asomara el sol. Se producirán precipitaciones débiles de nieve, agua-nieve y lluvia, con una cota oscilando entre los 1.800 y los 1.400 m sin apenas acumulaciones. Vientos débiles con alguna racha moderada de componente noroeste. Las temperaturas descenderán y se situarán dentro de las habituales para finales de diciembre.",
 "temps": {
-"Gausac": "2 °C / 14 °C",
-"Bagergue": "1 °C / 12 °C"
+"Gausac": "2 °C / 7 °C",
+"Bagergue": "1 °C / 5 °C"
 }
 },
 {
-"title": "Domingo 27 de diciembre",
-"text": "La jornada será bastante nublada con algunos momentos en los que asomara al sol. Durante la mañana se registrarán precipitaciones débiles con la cota descendiendo de 1.700 a 1.200 m y sin a penas acumulaciones. Por la tarde continuarán los chubascos débiles y discontinuos con la cota recuperándose de 1.200 a 1.500 m, sumando escasos espesores de entre 1 y 3 cm a 2.500 m. De cara a la noche seguirán las precipitaciones con la cota subiendo hasta los 1.700 m y acumulaciones estimadas de 2–5 cm adicionales a 2.500 m. Vientos flojos a moderados de componente noroeste. Las temperaturas descenderán para situarse dentro de las normales para la época. Se vislumbra un posible cambio de tiempo durante la noche del miércoles 30, con una situación dominada, en principio, por vientos de componente oeste. No obstante, existe todavía bastante disparidad entre los distintos modelos meteorológicos, por lo que habrá que seguir de cerca su evolución durante los próximos días antes de concretar el alcance de este posible episodio de nieve.",
+"title": "Lunes 28 de diciembre",
+"text": "Empezaremos el día con abundante nubosidad y posibilidad de alguna precipitación débil a primeras horas. A lo largo de la mañana se irán abriendo claros, que ganarán protagonismo durante la tarde, cuando tendremos una mejoría progresiva. Vientos débiles del norte. Las temperaturas subirán levemente De cara a los próximos días: Se vislumbra un episodio de inestabilidad que comenzará durante la noche del miércoles 30 al jueves 31 y que parece que nos acompañará durante varios días. Habrá que seguir de cerca su evolución.",
 "temps": {
-"Gausac": "3 °C / 6 °C",
-"Bagergue": "1 °C / 4 °C"
+"Gausac": "3 °C / 9 °C",
+"Bagergue": "2 °C / 8 °C"
 }
 }
 ]
