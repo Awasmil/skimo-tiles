@@ -1,25 +1,25 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-27T23:45:22Z",
-"published": "2026-12-27T07:20:56Z",
-"date": "27/12/2026",
+"at": "2026-12-28T09:54:28Z",
+"published": "2026-12-28T07:26:01Z",
+"date": "28/12/2026",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Domingo con algo de inestabilidad y precipitaciones muy débiles. Cambio de tendencia para Fin de Año.",
+"headline": "Lunes con apertura progresiva de claros y temperaturas algo por encima de las normales. Martes soleado.",
 "days": [
 {
-"title": "Domingo 27 de diciembre",
-"text": "Durante la jornada tendremos nubosidad abundante con algunos momentos en los que asomara el sol. Se producirán precipitaciones débiles de nieve, agua-nieve y lluvia, con una cota oscilando entre los 1.800 y los 1.400 m sin apenas acumulaciones. Vientos débiles con alguna racha moderada de componente noroeste. Las temperaturas descenderán y se situarán dentro de las habituales para finales de diciembre.",
+"title": "Lunes 28 de diciembre",
+"text": "Durante la mañana el sol alternará con nubes bajas. Por la tarde se mantendrá la alternancia de claros, más frecuentes, y bancos de brumas dispersas. Durante la noche se formará mar de nubes en las zonas más bajas del Valle. Vientos débiles del norte. Las temperaturas se situarán algo por encima de las habituales.",
 "temps": {
-"Gausac": "2 °C / 7 °C",
-"Bagergue": "1 °C / 5 °C"
+"Vielha": "1 °C / 10 °C",
+"Salardú": "1 °C / 9 °C"
 }
 },
 {
-"title": "Lunes 28 de diciembre",
-"text": "Empezaremos el día con abundante nubosidad y posibilidad de alguna precipitación débil a primeras horas. A lo largo de la mañana se irán abriendo claros, que ganarán protagonismo durante la tarde, cuando tendremos una mejoría progresiva. Vientos débiles del norte. Las temperaturas subirán levemente De cara a los próximos días: Se vislumbra un episodio de inestabilidad que comenzará durante la noche del miércoles 30 al jueves 31 y que parece que nos acompañará durante varios días. Habrá que seguir de cerca su evolución.",
+"title": "Martes 29 de diciembre",
+"text": "Durante la mañana lucirá el sol sobre cielos despejados. Por la tarde continuará el predominio soleado con intervalos puntuales de nubes bajas en laderas. Vientos flojos de componente variable. Las temperaturas descenderán ligeramente. De cara a Fin de Año: Los modelos siguen mostrando una circulación de componente aponentado, con precipitaciones, débiles en general, a partir de la madrugada del jueves 31 y que se alargarían durante varias jornadas. Habrá que seguir atentos a los próximos boletines.",
 "temps": {
-"Gausac": "3 °C / 9 °C",
-"Bagergue": "2 °C / 8 °C"
+"Vielha": "1 °C / 8 °C",
+"Salardú": "-1 °C / 7 °C"
 }
 }
 ]
