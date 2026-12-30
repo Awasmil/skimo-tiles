@@ -2467,7 +2467,7 @@ ${pts}
         + `Peligro máx.: <span class="lvl" style="background:rgb(${DANGER_RGB[max] || [220, 220, 220]})">${DANGER_NAME[max] || "–"}</span>`
         + `<br>${lvls.map(r => `${DANGER_NAME[DANGER_LVL[r.mainValue]] || r.mainValue} ${elevTxt(r.elevation)}`).join("<br>")}`
         + `<ul>${b.avalancheProblems.filter(x => inPeriod(x, p)).map(x =>
-            `<li><b>${PROBLEM_NAME[x.problemType] || x.problemType}</b>: ${(x.aspects || []).map(a => SECTOR_ES[a]).join(" ")} · ${elevTxt(x.elevation)}</li>`).join("")}</ul>`
+            `<li><b>${PROBLEM_NAME[x.problemType] || x.problemType}</b>: ${(x.aspects || []).length ? x.aspects.map(a => SECTOR_ES[a]).join(" ") : "orientaciones no indicadas"} · ${elevTxt(x.elevation)}</li>`).join("")}</ul>`
         + (b.avalancheActivity?.highlights ? `<div>${b.avalancheActivity.highlights}</div>` : "")
         + `</div>`;
     }
