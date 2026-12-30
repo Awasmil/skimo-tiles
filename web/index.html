@@ -2421,9 +2421,20 @@ ${pts}
     const key = "skimo-bulletin-" + day;
     try {
       const r = await fetch(`https://static.avalanche.report/eaws_bulletins/${day}/${day}-ES-CT-L.es.json`, { cache: "no-cache" });
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
+      let j;
+      if (r.status === 404) {
+        // Desde el 24-dic-2026 el ICGC publica «temporalmente» el boletín de Aran (zona ES-CT-L-04) dentro del suyo
+        const r2 = await fetch(`https://static.avalanche.report/eaws_bulletins/${day}/${day}-ES-CT.json`, { cache: "no-cache" });
+        if (r2.status === 404) return null;
+        if (!r2.ok) throw new Error(r2.status);
+        const all = await r2.json();
+        const bs = (all.bulletins || []).filter(b => (b.regions || []).some(x => (x.regionID || "").startsWith("ES-CT-L")));
+        if (!bs.length) return null;
+        j = { bulletins: bs, icgc: true };
+      } else {
+        if (!r.ok) throw new Error(r.status);
+        j = await r.json();
+      }
       lsSet(key, JSON.stringify({ at: new Date().toISOString(), j }));
       return normBulletins({ at: new Date().toISOString(), j, cached: false });
     } catch {
@@ -2439,7 +2450,7 @@ ${pts}
   const renderBulletin = (day, res, isToday) => {
     const box = document.getElementById("bul");
     if (res === undefined) { box.innerHTML = `<span class="warn">Sin conexión y sin copia guardada del boletín del ${day}.</span>`; return; }
-    if (!res) { box.innerHTML = `No hay boletín del Lauegi para el ${new Date(day).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}.`
+    if (!res) { box.innerHTML = `No hay boletín de aludes de Aran para el ${new Date(day).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}.`
       + (isToday ? " La temporada de aludes suele ir de diciembre a mayo." : ""); return; }
     const bs = res.j.bulletins, hasLater = bs.some(b => b.dangerRatings.some(r => r.validTimePeriod === "later"));
     document.getElementById("bul-period").hidden = !hasLater;
@@ -2462,7 +2473,8 @@ ${pts}
     }
     const at = new Date(res.at).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     html += `<div class="src">Consultado ${at}${res.cached ? " (copia guardada, sin conexión)" : ""} · `
-      + `<a href="https://lauegi.report/es" target="_blank" rel="noopener">Boletín completo en lauegi.report</a> · © Centre de Lauegi d'Aran, CC BY 4.0</div>`;
+      + (res.j.icgc ? `<a href="https://bpa.icgc.cat" target="_blank" rel="noopener">Boletín completo del ICGC</a> · © ICGC, CC BY 4.0 · el ICGC publica temporalmente el boletín de Aran (el Lauegi no publica)</div>`
+        : `<a href="https://lauegi.report/es" target="_blank" rel="noopener">Boletín completo en lauegi.report</a> · © Centre de Lauegi d'Aran, CC BY 4.0</div>`);
     box.innerHTML = html;
   };
 
@@ -2471,7 +2483,7 @@ ${pts}
     bulDateHook();
     document.getElementById("bul").textContent = "Cargando boletín…";
     const res = await fetchBulletin(day);
-    bulletins = res?.j?.bulletins || null;
+    bulletins = res?.j?.bulletins || null; window.__bulIcgc = !!res?.j?.icgc;
     renderBulletin(day, res, isToday);
     bulVersion++;
     map.getSource("danger")?.setTiles([`danger://{z}/{x}/{y}?v=${bulVersion}`]);
@@ -4356,7 +4368,7 @@ ${pts}
     if (roadsBtn) roadsBtn.querySelector(".rdot").style.background = ROAD_COL[worst];
     roadsRow.innerHTML = d.roads.map(r => `<span><span class="dot" style="background:${ROAD_COL[r.color] || "#999"}"></span><b>${r.name}</b>: ${r.status}</span>`).join("");
     roadsDet.innerHTML = d.roads.map(r => `<div><b>${r.name}</b> (${r.road}) · ${r.status}`
-      + (r.incidents.length ? `<ul>${r.incidents.map(i => `<li>PK ${i.pk.filter(x => x != null).map(x => String(x).replace(".", ",")).join("–")}: ${caEs(i.desc)}`
+      + (r.incidents.length ? `<ul>${r.incidents.map(i => `<li>PK ${i.pk.filter(x => x != null).map(x => String(x).replace(".", ",")).join("–")}${i.fuera ? " (fuera del puerto, hacia Esterri: no cambia el estado)" : ""}: ${caEs(i.desc)}`
         + (i.cause ? ` · ${caEs(i.cause)}` : "") + (i.schedule ? ` · horario: ${caEs(i.schedule)}` : "") + (i.dir ? ` · ${caEs(i.dir)}` : "")
         + (i.since ? ` · desde ${new Date(i.since).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}` : "") + `</li>`).join("")}</ul>` : " · sin incidencias<br>")
       + `</div>`).join("")
@@ -4707,13 +4719,14 @@ ${pts}
       const lv = [...new Set(bulletins.flatMap(b => b.dangerRatings.filter(r => inPeriod(r, p)).map(r => `${DANGER_NAME[DANGER_LVL[r.mainValue]] || r.mainValue} ${elevTxt(r.elevation)}`)))];
       const hi = bulletins.map(b => b.avalancheActivity?.highlights).filter(Boolean)[0];
       const pub = bulletins[0].publicationTime;
-      H.push(`<div class="pt-blk"><h3>Aludes · Lauegi <span class="lvl" style="background:rgb(${DANGER_RGB[mx] || [220, 220, 220]})">${DANGER_NAME[mx] || "–"}</span></h3>
+      const icgc = window.__bulIcgc;
+      H.push(`<div class="pt-blk"><h3>Aludes · ${icgc ? "ICGC (sustituye al Lauegi)" : "Lauegi"} <span class="lvl" style="background:rgb(${DANGER_RGB[mx] || [220, 220, 220]})">${DANGER_NAME[mx] || "–"}</span></h3>
         <div class="pt-sub">Boletín del ${bulDay ? new Date(bulDay + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }) : "–"} · publicado ${fmtAt(pub)}</div>
         <div>${lv.join(" · ")}</div>
         ${probs.filter(q => !["favourable_situation", "no_distinct_avalanche_problem"].includes(q.problemType)).map(q => `<div class="pt-prob">${rose(q.aspects || [], q.problemType === "wind_slab" ? "#e0262b" : "#fb8c2b")}<div><b>${PROBLEM_NAME[q.problemType] || q.problemType}</b>${q.problemType === "wind_slab" ? " (placas)" : ""}<br>${(q.aspects || []).map(a => SECTOR_ES[a]).join(" ") || "todas las orientaciones"} · ${elevTxt(q.elevation)}</div></div>`).join("") || "<div>Sin problemas definidos.</div>"}
         ${hi ? `<div class="pt-txt">${firstSentences(hi.replace(/<[^>]+>/g, " "), 2)}</div>` : ""}
-        <div class="pt-src"><a href="https://lauegi.report/es" target="_blank" rel="noopener">Boletín completo ↗</a> · © Centre de Lauegi d'Aran, CC BY 4.0 · rayado en el mapa con ⚠️</div></div>`);
-    } else H.push(`<div class="pt-blk"><h3>Aludes · Lauegi</h3><div>No hay boletín cargado para hoy (la temporada suele ir de diciembre a mayo). <a href="https://lauegi.report/es" target="_blank" rel="noopener">lauegi.report ↗</a></div></div>`);
+        <div class="pt-src">${icgc ? `<a href="https://bpa.icgc.cat" target="_blank" rel="noopener">Boletín completo del ICGC ↗</a> · © ICGC, CC BY 4.0 · el ICGC publica temporalmente el boletín de Aran` : `<a href="https://lauegi.report/es" target="_blank" rel="noopener">Boletín completo ↗</a> · © Centre de Lauegi d'Aran, CC BY 4.0`} · rayado en el mapa con ⚠️</div></div>`);
+    } else H.push(`<div class="pt-blk"><h3>Aludes</h3><div>No hay boletín cargado para hoy (la temporada suele ir de diciembre a mayo). <a href="https://lauegi.report/es" target="_blank" rel="noopener">lauegi.report ↗</a></div></div>`);
     // 2) Nieve: estación Cap de Vaquèira + tipo de nieve
     const d = stData["9988B"], snowpack = bulletins?.map(b => b.snowpackStructure?.comment).filter(Boolean)[0];
     H.push(`<div class="pt-blk"><h3>Nieve</h3>
