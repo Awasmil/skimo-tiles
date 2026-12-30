@@ -64,6 +64,16 @@ while k < len(body):
     k += 1
 for d in out["days"]: d["text"] = " ".join(d["text"])
 if not out["days"]:
-    raise SystemExit("Aviso: Meteoaran sin días de previsión (¿formato nuevo?)")
+    # 25 y 29-dic-2026: a ratos la página sale sin los días (solo titular). Si la previsión guardada
+    # tiene menos de 36 h se conserva sin avisar; si es más vieja, sí es un fallo (¿formato nuevo?).
+    try:
+        prev = json.load(urllib.request.urlopen("https://raw.githubusercontent.com/Awasmil/skimo-tiles/main/data/meteoaran.json", timeout=30))
+        age = time.time() - time.mktime(time.strptime(prev.get("at", ""), "%Y-%m-%dT%H:%M:%SZ")) + time.timezone
+    except Exception:
+        age = 1e9
+    if age < 36 * 3600:
+        print(f"Meteoaran sin días ahora mismo; se conserva la previsión guardada (de hace {age / 3600:.0f} h).")
+        sys.exit(0)
+    raise SystemExit("Aviso: Meteoaran sin días de previsión desde hace más de 36 h (¿formato nuevo?)")
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print("Meteoaran", date, "·", len(out["days"]), "días ·", out["headline"][:80])

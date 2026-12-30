@@ -35,7 +35,8 @@ jobs:
         if: ${{ steps.chk.outputs.run == '1' || (github.event_name == 'workflow_dispatch' && inputs.force) }}
         run: |
           if [ "${{ steps.chk.outputs.region }}" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then export WX_REGION=1; fi
-          python3 scripts/wx_grids.py wx
+          # Si Open-Meteo corta por exceso de peticiones (429) no es un fallo: la siguiente vuelta (20 min) lo reintenta
+          python3 scripts/wx_grids.py wx || { echo "Open-Meteo no ha respondido: se reintenta en la próxima vuelta."; exit 0; }
           mkdir -p data/wx && cp wx/*.json data/wx/ && cp runs-new.json data/wx/runs.json
           git config user.name "skimo-bot"; git config user.email "actions@users.noreply.github.com"
           git add data/wx
