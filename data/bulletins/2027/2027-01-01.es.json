@@ -1,0 +1,88 @@
+{
+ "bulletins": [
+  {
+   "avalancheProblems": [
+    {
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+     ],
+     "avalancheSize": 2,
+     "elevation": {
+      "lowerBound": "2100"
+     },
+     "problemType": "wind_slab"
+    },
+    {
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "W",
+      "NW"
+     ],
+     "avalancheSize": 3,
+     "elevation": {
+      "lowerBound": "2100"
+     },
+     "problemType": "persistent_weak_layers"
+    },
+    {
+     "aspects": [
+      "N",
+      "NE",
+      "E",
+      "SE",
+      "S",
+      "SW",
+      "W",
+      "NW"
+     ],
+     "avalancheSize": 2,
+     "elevation": {
+      "lowerBound": "2100"
+     },
+     "problemType": "new_snow"
+    }
+   ],
+   "bulletinID": "ES-CT-L-04_2026-12-31 00:00:00+01:00",
+   "customData": {
+    "ALBINA": {
+     "mainDate": "2027-01-01"
+    }
+   },
+   "dangerRatings": [
+    {
+     "mainValue": "considerable",
+     "validTimePeriod": "all_day"
+    }
+   ],
+   "publicationTime": "2026-12-31T00:00:00+01:00",
+   "regions": [
+    {
+     "regionID": "ES-CT-L-04"
+    }
+   ],
+   "source": {
+    "provider": {
+     "name": "ICGC",
+     "website": "https://bpa.icgc.cat"
+    }
+   },
+   "tendency": [
+    {}
+   ],
+   "validTime": {
+    "endTime": "2027-01-02T23:59:59.999999+01:00",
+    "startTime": "2027-01-01T00:00:00+01:00"
+   }
+  }
+ ],
+ "icgc": true
+}
