@@ -1,33 +1,33 @@
 {
 "img": "meteoaran.png",
-"at": "2026-12-31T22:22:24Z",
-"published": "2026-12-31T07:33:41Z",
-"date": "31/12/2026",
+"at": "2027-01-01T08:24:45Z",
+"published": "2027-01-01T08:21:52Z",
+"date": "01/01/2027",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Fin de Año y Año Nuevo bastante nublados y con precipitaciones débiles y dispersas. Reactivación de las nevadas a partir del sábado 2 por la tarde.",
+"headline": "Tres jornadas con nevadas débiles, puntualmente moderadas, que podrían dejar 25 cm por encima de los 2.000 m y que llegarán a gran parte de la Val d'Aran.",
 "days": [
 {
-"title": "Jueves 31 de diciembre",
-"text": "Jornada bastante nublada con algunos momentos en los que asomará el sol. Durante la jornada se registrarán nevadas débiles con una cota oscilando entre los 1.100 y los 800 m por lo que podrá nevar en buena parte de la Val d’Aran Poca acumulación de 5 a 10 cm en cota 2.200. Vientos débiles, puntualmente moderados de componente noroeste. Temperaturas algo por debajo de las habituales.",
-"temps": {
-"Vielha": "0 °C / 6 °C",
-"Salardú": "-1 °C / 5 °C"
-}
-},
-{
 "title": "Viernes 1 de enero",
-"text": "Durante la mañana se alternarán los claros con intervalos nubosos y algún chubasco aislado. Por la tarde se registrarán precipitaciones muy débiles con la cota subiendo hacia los 1.900 m y sin apenas acumulaciones. De cara a la noche persistirán las precipitaciones muy débiles. Vientos flojos de componente suroeste. Las temperaturas máximas se recuperarán.",
+"text": "Claros a primeras horas que darán paso a cielos cubriéndose durante la mañana, con nubosidad abundante y alguna nevada aislada en torno al mediodía. Por la tarde se registrarán precipitaciones con la cota subiendo de 1.500 a 1.800 m y acumulaciones de algo más de 5 cm por encima de los 2.000 m. De cara a la noche persistirán las precipitaciones de forma más débil, con la cota situada en 1.900 m. Vientos flojos del suroeste. Las temperaturas máximas se recuperarán respecto a la jornada de ayer.",
 "temps": {
-"Vielha": "1 °C / 8 °C",
-"Salardú": "-2 °C / 7 °C"
+"Vielha": "-2 °C / 8 °C",
+"Salardú": "-3 °C / 7 °C"
 }
 },
 {
 "title": "Sábado 2 de enero",
-"text": "Jornada bastante nublada y con precipitaciones que Irán ganando protagonismo con el paso de las horas. Durante la mañana se registrarán precipitaciones débiles con la cota en 1.600 m. Por la tarde se intensificarán las precipitaciones con descenso de la cota de 1.600 a 900 m, sumando entre 5 y 8 cm a 2.500 m. De cara a la noche se consolidará el episodio invernal con la cota descendiendo hasta los 600 m y acumulaciones estimadas de 9–12 cm adicionales en 2.500 m. Vientos moderados a fuertes virando a noroeste. Las temperaturas serán similares a la jornada anterior aunque descendiendo notablemente durante la tarde.",
+"text": "Cielos cubiertos y jornada que se tornará plenamente invernal. Durante la mañana se registrarán precipitaciones con cota en 1.600 m y acumulaciones de 2–5 cm a 2.500 m. Por la tarde se reforzarán los chubascos con la cota descendiendo de 1.600 a 900 m, sumando algo más de 5 cm a 2.200 m. De cara a la noche se consolidará el temporal con la cota desplomándose de 900 a 500 m y acumulaciones estimadas de alrededor de 10 cm en cotas altas. Vientos del noroeste reforzándose a últimas horas. Las temperaturas irán cayendo de forma acusada por la tarde tras una madrugada y primeras horas suaves",
 "temps": {
-"Vielha": "1 °C / 8 °C",
-"Salardú": "-2 °C / 7 °C"
+"Vielha": "0 °C / 8 °C",
+"Salardú": "-1 °C / 7 °C"
+}
+},
+{
+"title": "Domingo 3 de enero",
+"text": "Continuará la situación de nevadas, con cielos cubiertos y precipitaciones débiles o moderadas durante buena parte de la jornada. La cota de nieve se situará alrededor de los 600 metros, por lo que podrá nevar en todos los pueblos de la Val d’Aran. Vientos moderados del noroeste durante la madrugada y débiles durante la jornada. Las temperaturas se mantendrán muy bajas, sin apenas variación a lo largo de la jornada. El acumulado conjunto de las tres jornadas podrá superar los 25 cm por encima de los 2.000 m.",
+"temps": {
+"Vielha": "-1 °C / 3 °C",
+"Salardú": "-2 °C / 2 °C"
 }
 }
 ]
