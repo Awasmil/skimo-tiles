@@ -1,6 +1,10 @@
 {
  "bulletins": [
   {
+   "avalancheActivity": {
+    "comment": "S'espera un episodi de nevades amb vent de NW i W per als propers dies.\nAmb l'episodi de neu i vent s'espera la formació de plaques de vent en totes orientacions, però més freqüents en S i E, sota colls i carenes i en canals i conquetes. Les noves plaques faran mal contacte amb un mantell previ sovint amb presència de crostes o capes febles superficials, i localment podran cedir de forma natural provocant allaus de mida mitjana.\nA la base del mantell persisteixen els nivells febles, sobretot en obagues, on podem trobar un mantell facetat i incohesiu. De forma accidental sobretot, es poden desencadenar allaus que impliquin mantell fins aquests nivells febles. Aquestes podrien assolir mida 3, gran.\nAixí mateix, són probables allaus naturals de neu recent en llocs poc afectats o arrecerats del vent, en vessants de més pendent, i qualsevol orientació, més probables de cara a dissabte.",
+    "highlights": "MARCAT (3)"
+   },
    "avalancheProblems": [
     {
      "aspects": [
@@ -69,6 +73,9 @@
      "regionID": "ES-CT-L-04"
     }
    ],
+   "snowpackStructure": {
+    "comment": "Amb les nevades previstes la distribució i gruixos de neu augmentarà progressivament durant els propers dies."
+   },
    "source": {
     "provider": {
      "name": "ICGC",
@@ -76,7 +83,9 @@
     }
    },
    "tendency": [
-    {}
+    {
+     "comment": "Les nevades amb fort vent continuaran els propers dies provocant la formació de noves plaques de vent, i engruixint les prèvies, així com l'increment del gruix del mantell en llocs no afectats o arrecerats del vent. Perill: EN AUGMENT."
+    }
    ],
    "validTime": {
     "endTime": "2027-01-02T23:59:59.999999+01:00",
