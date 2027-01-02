@@ -3513,6 +3513,7 @@ ${pts}
   const openStation = s => {
     if (s.id === "9988B") {
       document.getElementById("st-frame").src = ARANTEC_9988B; document.getElementById("st-open").href = ARANTEC_9988B; stPanel.classList.add("on");
+      if (ST_MOBILE) showCard(false);   // móvil: la tarjeta flotante no queda encima del panel (Jorge 2027-01-02)
     } else window.open(`https://www.aemet.es/es/eltiempo/observacion/ultimosdatos?l=${s.id}`, "_blank", "noopener");
   };
 
