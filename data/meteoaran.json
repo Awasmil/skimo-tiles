@@ -1,22 +1,14 @@
 {
 "img": "meteoaran.png",
-"at": "2027-01-01T23:02:41Z",
-"published": "2027-01-01T08:21:52Z",
-"date": "01/01/2027",
+"at": "2027-01-02T08:42:38Z",
+"published": "2027-01-02T08:00:05Z",
+"date": "02/01/2027",
 "url": "https://meteoaran.com/es/forecast",
-"headline": "Tres jornadas con nevadas débiles, puntualmente moderadas, que podrían dejar 25 cm por encima de los 2.000 m y que llegarán a gran parte de la Val d'Aran.",
+"headline": "Cielos bastante nubosos con precipitaciones que serán más intensas de madrugada. Descenso de temperaturas y de la cota de nieve a lo largo del día. Acumulaciones de más de 30 cm hasta el lunes.",
 "days": [
 {
-"title": "Viernes 1 de enero",
-"text": "Claros a primeras horas que darán paso a cielos cubriéndose durante la mañana, con nubosidad abundante y alguna nevada aislada en torno al mediodía. Por la tarde se registrarán precipitaciones con la cota subiendo de 1.500 a 1.800 m y acumulaciones de algo más de 5 cm por encima de los 2.000 m. De cara a la noche persistirán las precipitaciones de forma más débil, con la cota situada en 1.900 m. Vientos flojos del suroeste. Las temperaturas máximas se recuperarán respecto a la jornada de ayer.",
-"temps": {
-"Vielha": "-2 °C / 8 °C",
-"Salardú": "-3 °C / 7 °C"
-}
-},
-{
 "title": "Sábado 2 de enero",
-"text": "Cielos cubiertos y jornada que se tornará plenamente invernal. Durante la mañana se registrarán precipitaciones con cota en 1.600 m y acumulaciones de 2–5 cm a 2.500 m. Por la tarde se reforzarán los chubascos con la cota descendiendo de 1.600 a 900 m, sumando algo más de 5 cm a 2.200 m. De cara a la noche se consolidará el temporal con la cota desplomándose de 900 a 500 m y acumulaciones estimadas de alrededor de 10 cm en cotas altas. Vientos del noroeste reforzándose a últimas horas. Las temperaturas irán cayendo de forma acusada por la tarde tras una madrugada y primeras horas suaves",
+"text": "Jornada de cambio a temporal invernal con acusado descenso de temperaturas durante la tarde. Nubosidad abundante con algún momento en el que asomará tímidamente el sol sobre todo por la tarde. Durante la mañana se registrarán precipitaciones con la cota alrededor de 1.500 m y acumulaciones de en torno a 5 cm en cotas altas. Por la tarde continuarán los chubascos con el descenso de la cota de 1.500 a 700 m, sumando otros 5 cm. De cara a la noche se intensificarán las nevadas que llegarán a todas las cotas con acumulaciones estimadas de más de 15 cm por encima de los 2.000 m, alrededor de 5 en cota 1.000. Vientos del noroeste moderados por momentos. Las temperaturas serán suaves a primeras horas y durante la mañana, descendiendo bruscamente durante la tarde.",
 "temps": {
 "Vielha": "0 °C / 8 °C",
 "Salardú": "-1 °C / 7 °C"
@@ -24,10 +16,10 @@
 },
 {
 "title": "Domingo 3 de enero",
-"text": "Continuará la situación de nevadas, con cielos cubiertos y precipitaciones débiles o moderadas durante buena parte de la jornada. La cota de nieve se situará alrededor de los 600 metros, por lo que podrá nevar en todos los pueblos de la Val d’Aran. Vientos moderados del noroeste durante la madrugada y débiles durante la jornada. Las temperaturas se mantendrán muy bajas, sin apenas variación a lo largo de la jornada. El acumulado conjunto de las tres jornadas podrá superar los 25 cm por encima de los 2.000 m.",
+"text": "Durante la mañana alternará nubosidad con claros esporádicos, se producirán nevadas con una cota situada sobre lo 600 m, con acumulaciones de unos 5 cm en cotas altas. Por la tarde aumentará la nubosidad y tendremos una tregua con cese de las precipitaciones. De cara a la noche se reactivarán las nevadas con la cota oscilando entre los 800 y 1.200 m y registros estimados de más de 10 cm adicionales a 2.500 m. Vientos flojos de componente norte. Las temperaturas serán bajas con la sensación de frío incrementada por el viento. Entre hoy y el lunes se podrían acumular más de 30 cm por encima de los 2000 m y de 5 a 10 cm en cota 1.000 m.",
 "temps": {
 "Vielha": "-1 °C / 3 °C",
-"Salardú": "-2 °C / 2 °C"
+"Salardú": "-3 °C / 3 °C"
 }
 }
 ]
